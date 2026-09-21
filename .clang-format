@@ -1,0 +1,17 @@
+BasedOnStyle: Microsoft
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 120
+BreakBeforeBraces: Allman
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortLambdasOnASingleLine: None
+SortIncludes: Never
+IncludeBlocks: Preserve
+NamespaceIndentation: All
+SeparateDefinitionBlocks: Always
+PointerAlignment: Left
+DerivePointerAlignment: false

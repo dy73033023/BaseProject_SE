@@ -1,0 +1,1131 @@
+#include "stdafx.h"
+#include "LevelOneGame.h"
+#include <algorithm>
+#include <cmath>
+#include <iostream>
+
+namespace
+{
+    const Color White(.85f, .88f, .83f), Gold(.93f, .71f, .35f), Muted(.51f, .62f, .60f);
+    const int MaximumLevel = 5;
+
+    float Length(Vec2 value)
+    {
+        return std::sqrt(value.x * value.x + value.y * value.y);
+    }
+
+    Vec2 Unit(Vec2 value)
+    {
+        const float length = Length(value);
+        return length > .001f ? value * (1.f / length) : Vec2();
+    }
+
+    unsigned char NormalizeKey(unsigned char key)
+    {
+        return key >= 'A' && key <= 'Z' ? key + ('a' - 'A') : key;
+    }
+} // namespace
+
+LevelOneGame::LevelOneGame(Renderer& target) : renderer(target)
+{
+    enemies.draw = [this](const Enemy& actor)
+    {
+        DrawActor(actor, 2);
+    };
+    items.draw = [this](const Item& actor)
+    {
+        DrawActor(actor, 1);
+    };
+    effects.draw = [this](const Effect& actor)
+    {
+        DrawEffect(actor);
+    };
+    playerActor.draw = [this](const Actor& actor)
+    {
+        DrawActor(actor, 3);
+    };
+    worldRoot.update = [this](float dt)
+    {
+        UpdateGameplay(dt);
+    };
+    scene.Create("LevelOne.HUD", ActorLayer::UserInterface).draw = [this](const Actor& actor)
+    {
+        renderer.SetScreenOffset(actor.WorldPosition());
+        DrawHud();
+        renderer.SetScreenOffset({});
+    };
+    std::wcout << models.Status() << std::endl;
+    Reset();
+}
+
+float LevelOneGame::MaximumHealth() const
+{
+    return 100.f + (level - 1) * 15.f + vitality * 20.f;
+}
+
+float LevelOneGame::MaximumArmor() const
+{
+    return 100.f + (level - 1) * 10.f + protection * 20.f;
+}
+
+float LevelOneGame::AttackDamage() const
+{
+    return 22.f + (level - 1) * 4.f + power * 5.f;
+}
+
+int LevelOneGame::RequiredExperience() const
+{
+    return 100 + (level - 1) * 50;
+}
+
+void LevelOneGame::Notify(const std::wstring& text)
+{
+    toast = text;
+    toastTime = 5;
+}
+
+void LevelOneGame::Reset()
+{
+    seed = std::random_device{}();
+    random.seed(seed);
+    map.Generate(seed);
+    BuildScene();
+    RebuildNavigation();
+    player = camera = map.Spawn();
+    enemies.clear();
+    items.clear();
+    effects.clear();
+    level = 1;
+    experience = totalExperience = points = kills = power = vitality = protection = 0;
+    health = armor = 100;
+    magazine = 24;
+    reserve = 144;
+    grenades = 3;
+    time = shotCooldown = meleeCooldown = reloadTime = parryTime = parryCooldown = 0;
+    dodgeTime = dodgeCooldown = damageDelay = injury = spawnTime = navigationTime = 0;
+    intro = true;
+    paused = statsOpen = dead = completed = false;
+    ClearInput();
+
+    // Supplies occupy the same reachable cell centers used by actors.
+    std::vector<Vec2> locations = map.Floors();
+    std::shuffle(locations.begin(), locations.end(), random);
+    for (int i = 0; i < 36 && i < int(locations.size()); ++i)
+    {
+        items.push_back({locations[i], static_cast<ItemKind>(i % 4)});
+    }
+    items.push_back({player + Vec2(96, 0), ItemKind::Ammo});
+    SpawnEnemies(14);
+    Notify(L"티라니드를 처치하고 성장하십시오. 능력치 창은 I 키입니다.");
+}
+
+void LevelOneGame::Respawn()
+{
+    player = camera = map.Spawn();
+    health = MaximumHealth();
+    armor = MaximumArmor();
+    magazine = 24;
+    reserve = std::max(reserve, 72);
+    grenades = std::max(grenades, 1);
+    dead = false;
+    damageDelay = injury = reloadTime = dodgeTime = parryTime = 0;
+    enemies.RemoveIf(
+        [&](const Enemy& enemy)
+        {
+            return Length(enemy.position - player) < 420;
+        });
+    ClearInput();
+    Notify(L"집결지에서 재정비했습니다. 획득한 경험치와 능력치는 유지됩니다.");
+}
+
+void LevelOneGame::ClearInput()
+{
+    for (bool& key : keys)
+    {
+        key = false;
+    }
+    firing = moving = false;
+}
+
+void LevelOneGame::Aim(Vec2 screen)
+{
+    aim = screen;
+}
+
+void LevelOneGame::Mouse(int button, bool down)
+{
+    if (button == 0)
+    {
+        firing = down && !intro && !paused && !statsOpen && !dead;
+    }
+}
+
+void LevelOneGame::Key(unsigned char key, bool down)
+{
+    key = NormalizeKey(key);
+    const bool pressed = down && !keys[key];
+    keys[key] = down;
+    if (!pressed)
+    {
+        return;
+    }
+
+    if (intro)
+    {
+        if (key == 13 || key == 'e')
+        {
+            intro = false;
+            ClearInput();
+        }
+        return;
+    }
+
+    if (dead)
+    {
+        if (key == 'r')
+        {
+            Respawn();
+        }
+        return;
+    }
+
+    if (key == 27)
+    {
+        if (statsOpen)
+        {
+            statsOpen = false;
+        }
+        else
+        {
+            paused = !paused;
+        }
+        ClearInput();
+        return;
+    }
+
+    if (key == 'i' && !paused)
+    {
+        statsOpen = !statsOpen;
+        ClearInput();
+        return;
+    }
+
+    if (statsOpen)
+    {
+        if (key >= '1' && key <= '3')
+        {
+            SpendPoint(key - '0');
+        }
+        return;
+    }
+
+    if (paused)
+    {
+        return;
+    }
+
+    if (key == 'f')
+    {
+        Melee();
+    }
+    else if (key == 'e')
+    {
+        Interact();
+    }
+    else if (key == 'g')
+    {
+        ThrowGrenade();
+    }
+    else if (key == 'r' && magazine < 24 && reserve > 0 && reloadTime <= 0)
+    {
+        reloadTime = 1.4f;
+    }
+    else if (key == 'c' && parryCooldown <= 0)
+    {
+        parryTime = .45f;
+        parryCooldown = 1.1f;
+    }
+    else if (key == ' ' && dodgeCooldown <= 0)
+    {
+        dodgeDirection = facing;
+        dodgeTime = .22f;
+        dodgeCooldown = .9f;
+    }
+    else if (key == 'n' && completed)
+    {
+        Reset();
+    }
+}
+
+Vec2 LevelOneGame::Project(Vec2 world, float height) const
+{
+    const Vec2 relative = world + scene.DrawingParentOffset() - camera;
+    return {640 + (relative.x - relative.y) * .8f, 435 + (relative.x + relative.y) * .4f - height};
+}
+
+Vec2 LevelOneGame::AimDirection() const
+{
+    const Vec2 delta = aim - Project(player, 45);
+    const Vec2 direction = Unit({delta.x / .8f + delta.y / .4f, delta.y / .4f - delta.x / .8f});
+    return Length(direction) > .01f ? direction : facing;
+}
+
+void LevelOneGame::Move(Vec2& position, Vec2 delta)
+{
+    const Vec2 horizontal = position + Vec2(delta.x, 0);
+    if (!scene.Blocked(horizontal, 18))
+    {
+        position = horizontal;
+    }
+    const Vec2 vertical = position + Vec2(0, delta.y);
+    if (!scene.Blocked(vertical, 18))
+    {
+        position = vertical;
+    }
+}
+
+void LevelOneGame::SpawnEnemies(int count)
+{
+    const auto& floors = map.Floors();
+    std::uniform_int_distribution<int> choose(0, int(floors.size()) - 1);
+    for (int attempt = 0; attempt < 200 && count > 0 && enemies.size() < 28; ++attempt)
+    {
+        const Vec2 position = floors[choose(random)];
+        const float distance = Length(position - player);
+        if (distance < 420 || distance > 1050 || scene.Blocked(position, 18))
+        {
+            continue;
+        }
+
+        bool occupied = false;
+        for (const Enemy& enemy : enemies)
+        {
+            occupied = occupied || Length(position - enemy.position) < 48;
+        }
+        if (occupied)
+        {
+            continue;
+        }
+
+        Enemy enemy;
+        enemy.position = position;
+        enemy.elite = random() % 5 == 0;
+        enemy.health = enemy.maximumHealth = enemy.elite ? 160.f : 65.f;
+        enemies.push_back(enemy);
+        --count;
+    }
+}
+
+void LevelOneGame::GainExperience(int amount)
+{
+    totalExperience += amount;
+    if (level >= MaximumLevel)
+    {
+        return;
+    }
+
+    experience += amount;
+    while (level < MaximumLevel && experience >= RequiredExperience())
+    {
+        experience -= RequiredExperience();
+        ++level;
+        ++points;
+        health = std::min(MaximumHealth(), health + 15);
+        armor = std::min(MaximumArmor(), armor + 10);
+        Notify(L"레벨 " + std::to_wstring(level) + L" 달성 · 공격력 +4 / 체력 +15 / 방어구 +10 · I로 성장 포인트 배분");
+    }
+
+    if (level == MaximumLevel)
+    {
+        experience = 0;
+    }
+}
+
+void LevelOneGame::SpendPoint(int choice)
+{
+    if (points <= 0)
+    {
+        return;
+    }
+
+    --points;
+    if (choice == 1)
+    {
+        ++power;
+    }
+    else if (choice == 2)
+    {
+        ++vitality;
+        health += 20;
+    }
+    else
+    {
+        ++protection;
+        armor += 20;
+    }
+
+    if (level == MaximumLevel && points == 0)
+    {
+        completed = true;
+        Notify(L"첫 레벨 목표 달성! 사냥을 계속하거나 N 키로 새 구역을 시작할 수 있습니다.");
+    }
+}
+
+void LevelOneGame::Hit(Enemy& enemy, float damage)
+{
+    if (enemy.health <= 0)
+    {
+        return;
+    }
+
+    enemy.health -= damage;
+    enemy.flash = .16f;
+    if (enemy.health > 0)
+    {
+        return;
+    }
+
+    ++kills;
+    GainExperience(enemy.elite ? 50 : 20);
+    if (items.size() < 100)
+    {
+        items.push_back({enemy.position, static_cast<ItemKind>(random() % 4)});
+    }
+}
+
+void LevelOneGame::Damage(float damage)
+{
+    if (dodgeTime > 0 || dead)
+    {
+        return;
+    }
+
+    const float absorbed = std::min(armor, damage);
+    armor -= absorbed;
+    health -= damage - absorbed;
+    damageDelay = 0;
+    injury = .75f;
+    if (health <= 0)
+    {
+        health = 0;
+        dead = true;
+        ClearInput();
+    }
+}
+
+void LevelOneGame::Shoot()
+{
+    if (shotCooldown > 0 || reloadTime > 0 || dodgeTime > 0)
+    {
+        return;
+    }
+    if (magazine <= 0)
+    {
+        if (reserve > 0)
+        {
+            reloadTime = 1.4f;
+        }
+        return;
+    }
+
+    --magazine;
+    shotCooldown = .16f;
+    facing = AimDirection();
+    Vec2 end = player;
+    for (float distance = 8; distance <= 760; distance += 8)
+    {
+        const Vec2 sample = player + facing * distance;
+        if (scene.Blocked(sample, 2))
+        {
+            break;
+        }
+        end = sample;
+    }
+
+    float closest = Length(end - player);
+    Enemy* hit = nullptr;
+    for (Enemy& enemy : enemies)
+    {
+        if (enemy.health <= 0)
+        {
+            continue;
+        }
+        const Vec2 relative = enemy.position - player;
+        const float along = relative.x * facing.x + relative.y * facing.y;
+        if (along > 0 && along < closest && Length(relative - facing * along) < (enemy.elite ? 30 : 23))
+        {
+            hit = &enemy;
+            closest = along;
+        }
+    }
+
+    if (hit)
+    {
+        Hit(*hit, AttackDamage());
+        end = player + facing * closest;
+    }
+    effects.push_back({player, end, .12f, false});
+}
+
+void LevelOneGame::Melee()
+{
+    if (meleeCooldown > 0 || dodgeTime > 0)
+    {
+        return;
+    }
+    meleeCooldown = .55f;
+    facing = AimDirection();
+    for (Enemy& enemy : enemies)
+    {
+        const Vec2 relative = enemy.position - player;
+        const Vec2 direction = Unit(relative);
+        if (Length(relative) < 125 && direction.x * facing.x + direction.y * facing.y > -.15f &&
+            scene.ClearLine(player, enemy.position))
+        {
+            Hit(enemy, AttackDamage() * 1.8f);
+            enemy.stagger = .45f;
+        }
+    }
+    effects.push_back({player, player + facing * 110, .18f, false, true});
+}
+
+void LevelOneGame::ThrowGrenade()
+{
+    if (grenades <= 0)
+    {
+        Notify(L"수류탄 보급품이 필요합니다.");
+        return;
+    }
+
+    --grenades;
+    const Vec2 direction = AimDirection();
+    Vec2 target = player;
+    for (float distance = 8; distance <= 300; distance += 8)
+    {
+        if (scene.Blocked(player + direction * distance, 2))
+        {
+            break;
+        }
+        target = player + direction * distance;
+    }
+    // The delayed effect detonates in Update, and wall visibility limits splash damage.
+    effects.push_back({player, target, .65f, true});
+}
+
+void LevelOneGame::Interact()
+{
+    for (Enemy& enemy : enemies)
+    {
+        if (enemy.health > 0 && enemy.health <= enemy.maximumHealth * .3f && Length(enemy.position - player) < 110 &&
+            scene.ClearLine(player, enemy.position))
+        {
+            Hit(enemy, enemy.health);
+            armor = std::min(MaximumArmor(), armor + 35);
+            Notify(L"처형 · 방어구 35 회복");
+            return;
+        }
+    }
+
+    auto nearest = items.end();
+    float distance = 95;
+    for (auto item = items.begin(); item != items.end(); ++item)
+    {
+        const float current = Length(item->position - player);
+        if (current < distance && scene.ClearLine(player, item->position))
+        {
+            nearest = item;
+            distance = current;
+        }
+    }
+    if (nearest == items.end())
+    {
+        Notify(L"가까운 보급품 또는 약해진 적에게 접근하십시오.");
+        return;
+    }
+
+    bool acquired = false;
+    if (nearest->kind == ItemKind::Health && health < MaximumHealth())
+    {
+        health = std::min(MaximumHealth(), health + 45);
+        acquired = true;
+        Notify(L"의료 보급품 획득 · 체력 45 회복");
+    }
+    else if (nearest->kind == ItemKind::Armor && armor < MaximumArmor())
+    {
+        armor = std::min(MaximumArmor(), armor + 50);
+        acquired = true;
+        Notify(L"방어구 보급품 획득 · 방어구 50 회복");
+    }
+    else if (nearest->kind == ItemKind::Ammo && reserve < 240)
+    {
+        reserve = std::min(240, reserve + 48);
+        acquired = true;
+        Notify(L"탄약 획득 · 예비 탄약 48 보충");
+    }
+    else if (nearest->kind == ItemKind::Grenade && grenades < 5)
+    {
+        ++grenades;
+        acquired = true;
+        Notify(L"수류탄 획득");
+    }
+
+    if (acquired)
+    {
+        items.erase(nearest);
+    }
+    else
+    {
+        Notify(L"이미 가득 차 있습니다. 보급품은 바닥에 남습니다.");
+    }
+}
+
+void LevelOneGame::UpdateEnemies(float dt)
+{
+    navigationTime -= dt;
+    if (navigationTime <= 0)
+    {
+        RebuildNavigation();
+        navigation.UpdateTarget(player);
+        navigationTime = .2f;
+    }
+
+    for (Enemy& enemy : enemies)
+    {
+        if (enemy.health <= 0 || dead)
+        {
+            continue;
+        }
+
+        enemy.cooldown = std::max(0.f, enemy.cooldown - dt);
+        enemy.flash = std::max(0.f, enemy.flash - dt);
+        enemy.stagger = std::max(0.f, enemy.stagger - dt);
+        if (enemy.stagger > 0)
+        {
+            continue;
+        }
+
+        const float distance = Length(enemy.position - player);
+        if (enemy.windup > 0)
+        {
+            enemy.windup -= dt;
+            if (enemy.windup <= 0)
+            {
+                enemy.cooldown = 1.35f;
+                if (distance < 95 && scene.ClearLine(enemy.position, player))
+                {
+                    if (parryTime > 0)
+                    {
+                        enemy.stagger = 1.4f;
+                        Hit(enemy, AttackDamage());
+                        armor = std::min(MaximumArmor(), armor + 12);
+                        Notify(L"패링 성공 · 적 경직 / 방어구 회복");
+                    }
+                    else
+                    {
+                        Damage(enemy.elite ? 32.f : 18.f);
+                    }
+                }
+            }
+        }
+        else if (distance < 72 && enemy.cooldown <= 0 && scene.ClearLine(enemy.position, player))
+        {
+            enemy.windup = enemy.elite ? .7f : .55f;
+        }
+        else if (distance > 52)
+        {
+            const Vec2 direction = Unit(navigation.Waypoint(enemy.position) - enemy.position);
+            Move(enemy.position, direction * (enemy.elite ? 95.f : 120.f) * dt);
+        }
+    }
+}
+
+void LevelOneGame::UpdateGameplay(float dt)
+{
+    if (intro || paused || statsOpen || dead)
+    {
+        return;
+    }
+
+    time += dt;
+    damageDelay += dt;
+    for (float* timer :
+         {&shotCooldown, &meleeCooldown, &parryTime, &parryCooldown, &dodgeTime, &dodgeCooldown, &toastTime, &injury})
+    {
+        *timer = std::max(0.f, *timer - dt);
+    }
+
+    if (damageDelay > 5)
+    {
+        armor = std::min(MaximumArmor(), armor + dt * 12);
+    }
+    if (reloadTime > 0)
+    {
+        reloadTime -= dt;
+        if (reloadTime <= 0)
+        {
+            const int transferred = std::min(24 - magazine, reserve);
+            magazine += transferred;
+            reserve -= transferred;
+        }
+    }
+
+    const float horizontal = float(keys['d']) - float(keys['a']);
+    const float vertical = float(keys['s']) - float(keys['w']);
+    const Vec2 direction = Unit({horizontal + vertical, vertical - horizontal});
+    moving = Length(direction) > .01f;
+    if (moving)
+    {
+        facing = direction;
+    }
+    Move(player, dodgeTime > 0 ? dodgeDirection * (730.f * dt) : direction * (240.f * dt));
+    camera = camera + (player - camera) * std::min(1.f, dt * 8);
+    if (firing)
+    {
+        Shoot();
+    }
+
+    for (Effect& effect : effects)
+    {
+        const float previous = effect.life;
+        effect.life -= dt;
+        if (effect.explosion && previous > .25f && effect.life <= .25f)
+        {
+            for (Enemy& enemy : enemies)
+            {
+                if (Length(enemy.position - (effect.to + effect.position - effect.from)) < 180 &&
+                    scene.ClearLine((effect.to + effect.position - effect.from), enemy.position))
+                {
+                    Hit(enemy, AttackDamage() * 4);
+                }
+            }
+        }
+    }
+    effects.RemoveIf(
+        [](const Effect& effect)
+        {
+            return effect.life <= 0;
+        });
+
+    UpdateEnemies(dt);
+    enemies.RemoveIf(
+        [](const Enemy& enemy)
+        {
+            return enemy.health <= 0;
+        });
+    spawnTime -= dt;
+    if (spawnTime <= 0)
+    {
+        SpawnEnemies(4);
+        spawnTime = 6;
+    }
+}
+
+void LevelOneGame::DrawWorld()
+{
+    scene.Draw(ActorLayer::Background, ActorLayer::Atmosphere);
+}
+
+void LevelOneGame::DrawActor(const Actor& entry, int kind)
+{
+    const int variant = (kind == 0 || kind == 4) ? static_cast<const Placement&>(entry).variant : 0;
+
+    const Vec2 screen = Project(entry.position);
+    if (screen.x < -180 || screen.x > 1460 || screen.y < -100 || screen.y > 1020)
+    {
+        return;
+    }
+
+    if (kind == 0)
+    {
+        const Vec2 playerScreen = Project(player - scene.DrawingParentOffset());
+        const bool obscuresPlayer =
+            std::abs(screen.x - playerScreen.x) < 95 && screen.y > playerScreen.y && screen.y < playerScreen.y + 95;
+        const float opacity = obscuresPlayer ? .32f : 1.f;
+        const float shade = .85f + (variant % 4) * .08f;
+        renderer.Model(models.Get(ModelCache::Ruin), screen, 1, 0, Color(shade, shade, shade, opacity), 1, 1);
+        if (variant % 2 == 0)
+        {
+            renderer.Model(models.Get(ModelCache::Fern), screen + Vec2(-36, -30), 1, .35f, Color(1, 1, 1, opacity), .8f,
+                           3);
+        }
+        if (variant % 5 == 0)
+        {
+            const Vec2 a = screen + Vec2(-26, -130);
+            const Vec2 b = a + Vec2(52, 0);
+            const Vec2 c = b + Vec2(0, 85);
+            const Vec2 d = a + Vec2(0, 85);
+            renderer.MaterialQuad(a, b, c, d, {0, 0}, {1, 0}, {1, 1}, {0, 1}, 7, Color(1, 1, 1, opacity));
+            const Vec2 smoke = screen + Vec2(-55, -265);
+            renderer.MaterialQuad(smoke, smoke + Vec2(130, 0), smoke + Vec2(130, 220), smoke + Vec2(0, 220), {0, 0},
+                                  {1, 0}, {1, 1}, {0, 1}, 10, Color(1, 1, 1, opacity));
+        }
+    }
+    else if (kind == 1)
+    {
+        const Item& item = static_cast<const Item&>(entry);
+        const Color colors[] = {Color(.4f, 1, .5f), Color(1, .8f, .3f), Color(.4f, .7f, 1), Color(1, .4f, .2f)};
+        const wchar_t* names[] = {L"의료품", L"탄약", L"방어구", L"수류탄"};
+        const int kind = static_cast<int>(item.kind);
+        renderer.SoftEllipse(screen, 28, 13, colors[kind].Shade(.6f));
+        renderer.Model(models.Get(ModelCache::Supply), screen, 1, 0, colors[kind]);
+        if (Length(item.position - player) < 95 && scene.ClearLine(player, item.position))
+        {
+            renderer.Text(screen.x - 34, screen.y - 48, std::wstring(L"E · ") + names[kind], White, .65f);
+        }
+    }
+    else if (kind == 2)
+    {
+        const Enemy& enemy = static_cast<const Enemy&>(entry);
+        renderer.SoftEllipse(screen, enemy.elite ? 38.f : 27.f, 13, Color(0, 0, 0, .55f));
+        renderer.SoftEllipse(screen + Vec2(20, 13), 42, 16, Color(0, 0, 0, .24f));
+        const float mirror = player.x - player.y < enemy.position.x - enemy.position.y ? -1.f : 1.f;
+        const Color tint = enemy.flash > 0 ? Color(2, 2, 2) : (enemy.elite ? Color(1.3f, .8f, .9f) : Color());
+        renderer.Model(models.Get(ModelCache::Creature), screen, mirror,
+                       enemy.windup > 0 || enemy.stagger > 0 ? 0.f : 1.f, tint, enemy.elite ? 1.3f : 1.f, 2);
+        renderer.Rect(screen.x - 25, screen.y - 86, 50, 4, Color(.15f, .1f, .1f));
+        renderer.Rect(screen.x - 25, screen.y - 86, 50 * enemy.health / enemy.maximumHealth, 4, Color(.7f, .2f, .12f));
+        if (enemy.windup > 0)
+        {
+            for (int segment = 0; segment < 24; ++segment)
+            {
+                const float a = segment * 6.2831853f / 24;
+                const float b = (segment + 1) * 6.2831853f / 24;
+                renderer.Line(screen + Vec2(std::cos(a) * 37, std::sin(a) * 17),
+                              screen + Vec2(std::cos(b) * 37, std::sin(b) * 17), 1.5f, Color(1.2f, .4f, .08f, .8f));
+            }
+            renderer.Text(screen.x - 25, screen.y - 113, L"공격!", Gold, .7f);
+        }
+        else if (enemy.health <= enemy.maximumHealth * .3f)
+        {
+            renderer.Text(screen.x - 29, screen.y - 110, L"E 처형", Gold, .7f);
+        }
+    }
+    else if (kind == 4)
+    {
+        const bool foliage = variant % 2 == 0;
+        renderer.Model(models.Get(foliage ? ModelCache::Fern : ModelCache::Rubble), screen,
+                       variant % 4 == 0 ? -1.f : 1.f, foliage ? .45f : 0.f, Color(), foliage ? .6f : .75f,
+                       foliage ? 3 : 1);
+    }
+    else if (kind == 5)
+    {
+        renderer.SoftEllipse(screen, 53, 24, Color(.1f, .65f, .6f, .16f));
+        renderer.Model(models.Get(ModelCache::Beacon), screen, 1, 0);
+    }
+    else
+    {
+        renderer.SoftEllipse(screen, 33, 15, Color(0, 0, 0, .65f));
+        renderer.SoftEllipse(screen + Vec2(28, 17), 49, 19, Color(0, 0, 0, .28f));
+        const float recoil = shotCooldown > .1f ? (shotCooldown - .1f) * 45 : 0;
+        const float mirror = facing.x - facing.y < 0 ? -1.f : 1.f;
+        renderer.Model(models.Get(ModelCache::Marine), screen + Vec2(-mirror * recoil, 0), mirror, moving ? 1.f : .08f,
+                       dodgeTime > 0 ? Color(.5f, .8f, 1, .65f) : Color());
+        if (parryTime > 0)
+        {
+            renderer.SoftEllipse(screen + Vec2(0, -40), 47, 52, Color(.2f, .55f, 1.f, .25f));
+        }
+    }
+}
+
+void LevelOneGame::DrawEffect(const Effect& effect)
+{
+
+    if (effect.melee)
+    {
+        const Vec2 direction = Unit((effect.to + effect.position - effect.from) - effect.position);
+        const float angle = std::atan2(direction.y, direction.x);
+        for (int segment = 0; segment < 12; ++segment)
+        {
+            const float a = angle - 1.15f + segment * .19f;
+            const float b = a + .19f;
+            renderer.Line(Project(effect.position + Vec2(std::cos(a), std::sin(a)) * 100, 35),
+                          Project(effect.position + Vec2(std::cos(b), std::sin(b)) * 100, 35), 4,
+                          Color(1.5f, 1.3f, .75f, effect.life * 4));
+        }
+    }
+    else if (!effect.explosion)
+    {
+        renderer.Line(Project(effect.position, 43), Project((effect.to + effect.position - effect.from), 30), 7,
+                      Color(2, .7f, .15f, .12f));
+        renderer.Line(Project(effect.position, 43), Project((effect.to + effect.position - effect.from), 30), 3,
+                      Color(2.5f, 1.4f, .4f));
+        renderer.SoftEllipse(Project(effect.position, 43), 24, 14, Color(3, 1.6f, .35f, effect.life * 3));
+        renderer.SoftEllipse(Project((effect.to + effect.position - effect.from), 30), 15, 12,
+                             Color(2, .55f, .1f, effect.life * 3));
+    }
+    else if (effect.life > .25f)
+    {
+        const float fraction = std::min(1.f, (.65f - effect.life) / .4f);
+        const Vec2 position =
+            effect.position + ((effect.to + effect.position - effect.from) - effect.position) * fraction;
+        renderer.Ellipse(Project(position, 25 + std::sin(fraction * 3.14159f) * 100), 5, 5, Gold);
+    }
+    else
+    {
+        renderer.SoftEllipse(Project((effect.to + effect.position - effect.from)), 180, 80,
+                             Color(3, 1.1f, .1f, effect.life * 3));
+        const Vec2 flame = Project((effect.to + effect.position - effect.from)) + Vec2(-60, -130);
+        renderer.MaterialQuad(flame, flame + Vec2(120, 0), flame + Vec2(120, 150), flame + Vec2(0, 150), {0, 0}, {1, 0},
+                              {1, 1}, {0, 1}, 7, Color(1, 1, 1, effect.life * 4));
+    }
+}
+
+void LevelOneGame::DrawAtmosphere()
+{
+    // Undo the quarter-view projection for a continuous world-space fog overlay.
+    const auto worldAt = [&](float x, float y)
+    {
+        const float sx = (x - 640) / .8f;
+        const float sy = (y - 435) / .4f;
+        return camera + Vec2((sx + sy) * .5f, (sy - sx) * .5f);
+    };
+    renderer.MaterialQuad({0, 0}, {1280, 0}, {1280, 800}, {0, 800}, worldAt(0, 0), worldAt(1280, 0), worldAt(1280, 800),
+                          worldAt(0, 800), 9, Color());
+
+    // Deterministic rain does not consume the gameplay random generator.
+    for (int drop = 0; drop < 90; ++drop)
+    {
+        const float x = std::fmod(drop * 137.f + time * 74 - camera.x * .08f, 1400.f);
+        const float y = std::fmod(drop * 83.f + time * 390 - camera.y * .08f, 920.f);
+        const Vec2 start(x < 0 ? x + 1400 : x, y < 0 ? y + 920 : y);
+        renderer.Line(start, start + Vec2(-7, 20), .7f, Color(.52f, .65f, .66f, .13f));
+    }
+}
+
+void LevelOneGame::DrawHud()
+{
+    renderer.Rect(20, 18, 800, 92, Color(.025f, .045f, .05f, .94f));
+    renderer.Rect(20, 18, 800, 2, Gold.Shade(.7f));
+    renderer.Rect(20, 18, 3, 92, Gold.Shade(.7f));
+    renderer.Text(38, 28, L"첫 레벨 · 카다쿠 외곽 사냥 구역", Gold, 1);
+    renderer.Text(38, 63,
+                  completed ? L"목표 달성 · 계속 사냥 가능 / N 새 구역 (성장 초기화)"
+                            : L"목표: 성장 레벨 5 달성 → I 키로 성장 포인트를 모두 배분",
+                  White, .8f);
+
+    renderer.Rect(1088, 12, 164, 187, Color(.018f, .03f, .03f, .96f));
+    renderer.Rect(1088, 12, 164, 2, Gold.Shade(.6f));
+    renderer.Text(1101, 173, L"주변 생체 신호", Muted, .62f);
+    const float mini = 4.f;
+    for (int y = 0; y < LevelMap::Width; ++y)
+    {
+        for (int x = 0; x < LevelMap::Width; ++x)
+        {
+            renderer.Rect(1100 + x * mini, 24 + y * mini, mini, mini,
+                          map.IsWall(x, y) ? Color(.08f, .1f, .1f) : Color(.26f, .34f, .31f));
+        }
+    }
+    for (const Enemy& enemy : enemies)
+    {
+        renderer.Rect(1100 + enemy.position.x / LevelMap::CellSize * mini - 1,
+                      24 + enemy.position.y / LevelMap::CellSize * mini - 1, 3, 3, Color(1, .25f, .15f));
+    }
+    renderer.Ellipse({1100 + player.x / LevelMap::CellSize * mini, 24 + player.y / LevelMap::CellSize * mini}, 3, 3,
+                     Gold);
+
+    renderer.Rect(20, 639, 1240, 144, Color(.025f, .045f, .05f, .95f));
+    renderer.Rect(20, 639, 1240, 2, Gold.Shade(.5f));
+    renderer.Rect(535, 653, 1, 42, Color(.25f, .31f, .28f));
+    renderer.Rect(970, 653, 1, 42, Color(.25f, .31f, .28f));
+    renderer.Text(990, 653, L"타이투스", Gold, .9f);
+    renderer.Text(990, 684, L"볼터 · 전투 준비", Muted, .62f);
+    renderer.Text(38, 653, L"체력 " + std::to_wstring(int(health)) + L" / " + std::to_wstring(int(MaximumHealth())),
+                  White, .8f);
+    renderer.Rect(38, 685, 230, 7, Color(.18f, .12f, .12f));
+    renderer.Rect(38, 685, 230 * health / MaximumHealth(), 7, Color(.75f, .23f, .18f));
+    renderer.Text(290, 653, L"방어구 " + std::to_wstring(int(armor)) + L" / " + std::to_wstring(int(MaximumArmor())),
+                  White, .8f);
+    renderer.Rect(290, 685, 230, 7, Color(.1f, .16f, .2f));
+    renderer.Rect(290, 685, 230 * armor / MaximumArmor(), 7, Color(.3f, .6f, .85f));
+    renderer.Text(550, 653,
+                  L"탄약 " + std::to_wstring(magazine) + L" / " + std::to_wstring(reserve) + L"   수류탄 " +
+                      std::to_wstring(grenades) + (reloadTime > 0 ? L"   재장전 중" : L""),
+                  White, .8f);
+    renderer.Text(38, 703,
+                  L"성장 레벨 " + std::to_wstring(level) + L"   경험치 " +
+                      (level == MaximumLevel
+                           ? std::wstring(L"최대 레벨")
+                           : std::to_wstring(experience) + L" / " + std::to_wstring(RequiredExperience())) +
+                      L"   처치 " + std::to_wstring(kills) + L"   성장 포인트 " + std::to_wstring(points),
+                  Gold, .8f);
+    renderer.Rect(38, 735, 1180, 5, Color(.15f, .18f, .17f));
+    const float progress = level == MaximumLevel ? 1.f : float(experience) / RequiredExperience();
+    renderer.Rect(38, 735, 1180 * progress, 5, Gold);
+    for (int division = 1; division < 10; ++division)
+    {
+        renderer.Rect(38 + division * 118, 735, 1, 5, Color(.025f, .045f, .05f));
+    }
+    renderer.Text(38, 750,
+                  L"WASD 이동 · 마우스 사격 · F 근접 · C 패링 · Space 회피 · E 획득/처형 · G 수류탄 · R 재장전 · I "
+                  L"능력치 · Tab 튜토리얼",
+                  Muted, .65f);
+
+    if (toastTime > 0)
+    {
+        renderer.Rect(25, 578, 1200, 43, Color(.02f, .035f, .04f, .9f));
+        renderer.Text(40, 587, toast, Gold, .73f);
+    }
+
+    if (intro || statsOpen || paused || dead)
+    {
+        renderer.Rect(0, 0, 1280, 800, Color(0, 0, 0, .72f));
+        renderer.Rect(210, 155, 860, 460, Color(.035f, .055f, .06f, .98f));
+        renderer.Rect(210, 155, 860, 3, Gold);
+        renderer.Rect(230, 175, 1, 420, Gold.Shade(.3f));
+        if (intro)
+        {
+            renderer.Text(250, 185, L"첫 레벨 · 전투와 성장", Gold, 1.3f);
+            renderer.Text(250, 245, L"타이투스의 사냥 구역. 티라니드를 처치하고 보급품을 확보하십시오.", White, .83f);
+            renderer.Text(250, 290, L"경험치 → 자동 능력치 상승 → 성장 포인트 배분", White, 1);
+            renderer.Text(250, 338, L"성장 레벨 5와 포인트 배분 완료가 이번 구역의 목표입니다.", White, .85f);
+            renderer.Text(250, 381, L"I 키: 능력치 확인·배분 (시간 정지) / Tab: 기존 튜토리얼", Muted, .8f);
+            renderer.Text(250, 425, L"비에 잠긴 폐허. 불길 너머에서 군체의 움직임이 감지됩니다.", Muted, .8f);
+            renderer.Text(250, 470, L"이번 성장 규칙은 RPG 프로토타입용입니다. 진행은 현재 실행 동안 유지됩니다.",
+                          Muted, .72f);
+            renderer.Text(250, 535, L"Enter 또는 E · 시작", Gold, 1);
+        }
+        else if (statsOpen)
+        {
+            renderer.Text(250, 185, L"능력치 · 성장 포인트 " + std::to_wstring(points), Gold, 1.2f);
+            renderer.Text(250, 242,
+                          L"성장 레벨 " + std::to_wstring(level) + L" / 5   누적 경험치 " +
+                              std::to_wstring(totalExperience),
+                          White, .9f);
+            renderer.Text(250, 287, L"레벨마다 공격력 +4 / 최대 체력 +15 / 최대 방어구 +10 자동 적용", Muted, .8f);
+            renderer.Text(250, 337, L"1 · 화력 +5       현재 공격력 " + std::to_wstring(int(AttackDamage())), White, 1);
+            renderer.Text(250, 387, L"2 · 생존 +20     현재 최대 체력 " + std::to_wstring(int(MaximumHealth())), White,
+                          1);
+            renderer.Text(250, 437, L"3 · 방호 +20     현재 최대 방어구 " + std::to_wstring(int(MaximumArmor())), White,
+                          1);
+            renderer.Text(250, 496, L"번호 키로 포인트 1 사용 · 선택 즉시 전투 수치에 반영됩니다.", Muted, .8f);
+            renderer.Text(250, 548, L"I 또는 Esc · 돌아가기", Gold, .9f);
+        }
+        else
+        {
+            renderer.Text(250, 250, dead ? L"타이투스가 쓰러졌습니다" : L"일시 정지", Gold, 1.3f);
+            renderer.Text(250, 340, dead ? L"R · 집결지에서 재정비 (경험치와 능력치 유지)" : L"Esc · 계속하기", White,
+                          .95f);
+            renderer.Text(250, 405, L"Tab · 튜토리얼 전환", Muted, .85f);
+        }
+    }
+    if (!intro && !paused && !statsOpen && !dead)
+    {
+        const float spread = 5 + shotCooldown * 24;
+        renderer.Line(aim + Vec2(-spread - 6, 0), aim + Vec2(-spread, 0), 1.5f, Gold);
+        renderer.Line(aim + Vec2(spread, 0), aim + Vec2(spread + 6, 0), 1.5f, Gold);
+        renderer.Line(aim + Vec2(0, -spread - 6), aim + Vec2(0, -spread), 1.5f, Gold);
+        renderer.Line(aim + Vec2(0, spread), aim + Vec2(0, spread + 6), 1.5f, Gold);
+    }
+}
+
+void LevelOneGame::Draw()
+{
+    renderer.Begin();
+    renderer.SetTime(time);
+    DrawWorld();
+    renderer.Composite(time, injury);
+    scene.Draw(ActorLayer::UserInterface, ActorLayer::Overlay);
+
+    renderer.End();
+}
+
+void LevelOneGame::Update(float dt)
+{
+    scene.Update(dt);
+}
+
+void LevelOneGame::BuildScene()
+{
+    scene.DestroyChildren(sceneryRoot.Id());
+    for (int y = 0; y < LevelMap::Width; ++y)
+    {
+        for (int x = 0; x < LevelMap::Width; ++x)
+        {
+            const Vec2 center = map.Center(x, y);
+            const int variant = (x * 13 + y * 7 + int(seed % 97)) % 19;
+            Actor& tile = scene.Create("GroundTile", ActorLayer::Ground, center, sceneryRoot.Id());
+            tile.draw = [this](const Actor& actor)
+            {
+                const Vec2 center = actor.position;
+                const Vec2 screen = Project(center);
+                if (screen.x < -180 || screen.x > 1460 || screen.y < -100 || screen.y > 1020)
+                {
+                    return;
+                }
+                const float half = LevelMap::CellSize * .5f;
+                const Vec2 a = center + Vec2(-half, -half), b = center + Vec2(half, -half);
+                const Vec2 c = center + Vec2(half, half), d = center + Vec2(-half, half);
+                const int material = Length(actor.WorldPosition() - map.Spawn()) < 230 ? 2 : 8;
+                renderer.MaterialQuad(Project(a), Project(b), Project(c), Project(d), a, b, c, d, material,
+                                      Color(.9f, .97f, 1.f));
+            };
+            if (map.IsWall(x, y))
+            {
+                std::unique_ptr<Placement> wall(new Placement({}, variant));
+                wall->name = "Ruin";
+                wall->collidable = true;
+                wall->collisionHalfSize = {48, 48};
+                wall->draw = [this](const Actor& actor)
+                {
+                    DrawActor(actor, 0);
+                };
+                Actor& ruin = scene.Add(std::move(wall), tile.Id());
+                Actor& shadow = scene.Create("Ruin.Shadow", ActorLayer::Shadows, {}, ruin.Id());
+                shadow.draw = [this, variant](const Actor& actor)
+                {
+                    const Vec2 screen = Project(actor.position);
+                    if (screen.x < -250 || screen.x > 1530 || screen.y < -180 || screen.y > 1020)
+                    {
+                        return;
+                    }
+                    renderer.SoftEllipse(screen + Vec2(45, 26), 104, 34, Color(0, 0, 0, .28f));
+                    renderer.SoftEllipse(screen + Vec2(8, 10), 76, 29, Color(0, 0, 0, .48f));
+                    if (variant % 5 == 0)
+                    {
+                        renderer.SoftEllipse(screen, 135, 60, Color(1.6f, .5f, .06f, .13f));
+                    }
+                };
+            }
+            else if (Length(center - map.Spawn()) > 260 && variant % 3 == 0)
+            {
+                std::unique_ptr<Placement> dressing(new Placement({-30, 28}, variant));
+                dressing->name = "FoliageOrRubble";
+                dressing->draw = [this](const Actor& actor)
+                {
+                    DrawActor(actor, 4);
+                };
+                scene.Add(std::move(dressing), tile.Id());
+            }
+        }
+    }
+    Actor& camp = scene.Create("Camp", ActorLayer::GroundDetail, map.Spawn(), sceneryRoot.Id());
+    camp.draw = [this](const Actor& actor)
+    {
+        renderer.SoftEllipse(Project(actor.position), 170, 72, Color(.12f, .35f, .30f, .3f));
+    };
+    scene.Create("Beacon", ActorLayer::World, {-96, -96}, camp.Id()).draw = [this](const Actor& actor)
+    {
+        DrawActor(actor, 5);
+    };
+    scene.Create("Weather", ActorLayer::Atmosphere, {}, sceneryRoot.Id()).draw = [this](const Actor&)
+    {
+        DrawAtmosphere();
+    };
+    scene.CollectGarbage();
+}
+
+void LevelOneGame::RebuildNavigation()
+{
+    navigation.Reset(LevelMap::Width, LevelMap::CellSize, 18);
+    for (ActorId id : scene.Colliders())
+    {
+        const Actor* actor = scene.Find(id);
+        if (!actor || !actor->IsActive() || !actor->collidable)
+        {
+            continue;
+        }
+        const Vec2 center = actor->WorldPosition();
+        const Vec2 half = actor->collisionHalfSize - Vec2(1, 1);
+        navigation.BlockRectangle(center - half, center + half);
+    }
+}
