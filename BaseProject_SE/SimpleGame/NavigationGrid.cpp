@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Profiler.h"
 #include "NavigationGrid.h"
 #include <algorithm>
 #include <cmath>
@@ -13,6 +14,7 @@ namespace
 
 void NavigationGrid::Reset(int cells, float cellSize, float actorRadius)
 {
+    PROFILE_SCOPE("navigation.reset");
     width = std::max(1, cells);
     size = std::max(1.f, cellSize);
     clearance = std::max(0.f, actorRadius);
@@ -70,6 +72,7 @@ void NavigationGrid::BlockRectangle(Vec2 minimum, Vec2 maximum)
 
 void NavigationGrid::UpdateTarget(Vec2 p)
 {
+    PROFILE_SCOPE("navigation.update_target");
     goal = p;
     int target = Cell(p);
     if (target < 0)
@@ -98,6 +101,7 @@ void NavigationGrid::UpdateTarget(Vec2 p)
     }
     if (target == targetCell)
         return;
+    PROFILE_COUNT("navigation.search_count", 1);
     targetCell = target;
     std::fill(distance.begin(), distance.end(), Unreachable);
     using Node = std::pair<int, int>;
@@ -106,6 +110,7 @@ void NavigationGrid::UpdateTarget(Vec2 p)
     queue.push({0, target});
     while (!queue.empty())
     {
+        PROFILE_COUNT("navigation.visited_node_count", 1);
         Node current = queue.top();
         queue.pop();
         if (current.first != distance[current.second])
@@ -177,6 +182,7 @@ bool NavigationGrid::ClearLine(Vec2 a, Vec2 b) const
 
 Vec2 NavigationGrid::Waypoint(Vec2 p) const
 {
+    PROFILE_SCOPE("navigation.waypoint");
     if (targetCell < 0)
         return p;
     if (ClearLine(p, goal))
@@ -201,4 +207,10 @@ Vec2 NavigationGrid::Waypoint(Vec2 p) const
                 best = next;
         }
     return distance[best] < Unreachable ? Center(best) : p;
+}
+
+bool NavigationGrid::Reachable(Vec2 position) const
+{
+    const int cell = Cell(position);
+    return cell >= 0 && !blocked[cell] && distance[cell] < Unreachable;
 }

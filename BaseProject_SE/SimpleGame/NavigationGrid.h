@@ -11,6 +11,7 @@ class NavigationGrid
     void BlockRectangle(Vec2 minimum, Vec2 maximum);
     void UpdateTarget(Vec2 target);
     Vec2 Waypoint(Vec2 position) const;
+    bool Reachable(Vec2 position) const;
 
   private:
     int width = 0, targetCell = -1;

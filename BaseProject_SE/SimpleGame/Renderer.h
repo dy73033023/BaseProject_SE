@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <chrono>
 #include "Dependencies/glew.h"
 
 struct Vec2
@@ -75,6 +76,13 @@ class Renderer
     void Begin();
     void Composite(float time, float injury = 0);
     void End();
+
+    unsigned int LastFrameDrawCalls() const
+    {
+        return lastFrameDrawCalls;
+    }
+
+    void DrawFrameStats();
     void Triangle(Vec2 a, Vec2 b, Vec2 c, Color color);
     void Quad(Vec2 a, Vec2 b, Vec2 c, Vec2 d, Color color);
     void Rect(float x, float y, float width, float height, Color color);
@@ -97,6 +105,8 @@ class Renderer
     {
         float x, y, r, g, b, a, u, v;
         float localX = 0, localY = 0;
+        float mode = 0, material = 0;
+        float textureSlot = 0;
     };
 
     struct TextImage
@@ -111,9 +121,21 @@ class Renderer
     GLuint bloomFbo[2] = {}, bloomTexture[2] = {};
     bool targetsReady = false, worldPass = true;
     std::vector<GLuint> ownedTextures;
+    std::map<std::wstring, GLuint> textureCache;
+
+    struct GpuFrame
+    {
+        GLuint queries[4] = {};
+        unsigned long long frame = 0;
+        bool pending = false;
+    };
+
+    GpuFrame gpuFrames[8];
+    int activeGpuFrame = -1;
+    void BeginGpuProfile();
+    void GpuMarker(int marker);
     std::map<GLuint, std::vector<float>> atlasRowEdges;
-    GLint textured = -1;
-    GLint materialLocation = -1, clockLocation = -1;
+    GLint clockLocation = -1;
     GLint screenOffsetLocation = -1;
 
     struct PostLocations
@@ -121,13 +143,24 @@ class Renderer
         GLint source = -1, bloom = -1, effect = -1, direction = -1, clock = -1, injury = -1;
     } postLocations;
 
-    GLuint batchTexture = 0;
+    GLuint batchTextures[8] = {};
+    int batchTextureCount = 0, batchTextureSlot = 0;
+    Vec2 screenOffset;
     int batchMode = 0, batchMaterial = 0;
     unsigned long long textClock = 0;
+    unsigned int frameDrawCalls = 0, lastFrameDrawCalls = 0;
+    bool hasCompletedFrame = false;
+    std::chrono::steady_clock::time_point frameStarted;
+    double sampleSeconds = 0, slowestFrameMs = 0;
+    unsigned int sampledFrames = 0;
+    std::wstring frameTimingText = L"프레임 측정 중...";
     int viewportX = 0, viewportY = 0, viewportW = 1280, viewportH = 800, windowH = 800;
     std::vector<Vertex> vertices;
+    size_t stampedVertices = 0;
     std::map<std::wstring, TextImage> textCache;
     void Flush();
+    void StampVertices();
+    void SubmitTriangles(GLsizei count);
     void SelectBatch(GLuint texture = 0, int mode = 0, int material = 0);
     bool CreateTargets();
     void Fullscreen(GLuint source, GLuint bloom, int effect, Vec2 direction, float time, float injury);

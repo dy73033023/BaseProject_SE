@@ -10,7 +10,8 @@ Actor::Actor(Vec2 location) : position(location)
 // are never copied. The scene assigns a fresh ID on insertion.
 Actor::Actor(const Actor& other)
     : position(other.position), name(other.name), layer(other.layer), enabled(other.enabled), visible(other.visible),
-      collisionHalfSize(other.collisionHalfSize), collidable(other.collidable)
+      collisionHalfSize(other.collisionHalfSize), collisionRadius(other.collisionRadius),
+      staticCollider(other.staticCollider), renderHalfSize(other.renderHalfSize), collidable(other.collidable)
 {
 }
 
@@ -48,6 +49,8 @@ Vec2 Actor::WorldPosition() const
 
 void Actor::SetWorldPosition(Vec2 location)
 {
+    if (graph)
+        graph->InvalidateCollisionIndex();
     const Actor* ancestor = graph ? graph->Find(parent) : nullptr;
     position = ancestor ? location - ancestor->WorldPosition() : location;
 }

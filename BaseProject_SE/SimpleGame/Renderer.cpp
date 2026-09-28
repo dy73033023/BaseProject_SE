@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Profiler.h"
 #define NOMINMAX
 #include <windows.h>
 #include <wincodec.h>
@@ -8,6 +9,7 @@
 #include <cmath>
 #include <cstddef>
 #include <iostream>
+#include <cwchar>
 
 #pragma comment(lib, "opengl32.lib")
 #pragma comment(lib, "gdi32.lib")
@@ -17,6 +19,7 @@
 void Renderer::Model(const std::vector<ModelVertex>& mesh, Vec2 origin, float mirror, float movement, Color tint,
                      float scale, int surface)
 {
+    PROFILE_COUNT("render.model_request_count", 1);
     SelectBatch(0, 4, surface);
     for (const ModelVertex& vertex : mesh)
     {
@@ -111,12 +114,11 @@ Renderer::Renderer(int width, int height)
         program = 0;
         return;
     }
-    textured = glGetUniformLocation(program, "textured");
-    materialLocation = glGetUniformLocation(program, "material");
     clockLocation = glGetUniformLocation(program, "clock");
     screenOffsetLocation = glGetUniformLocation(program, "screenOffset");
     glUseProgram(program);
-    glUniform1i(glGetUniformLocation(program, "image"), 0);
+    const GLint textureUnits[] = {0, 1, 2, 3, 4, 5, 6, 7};
+    glUniform1iv(glGetUniformLocation(program, "images[0]"), 8, textureUnits);
     glGenVertexArrays(1, &vao);
     glGenBuffers(1, &vbo);
     glBindVertexArray(vao);
@@ -129,6 +131,8 @@ Renderer::Renderer(int width, int height)
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, u));
     glEnableVertexAttribArray(3);
     glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, localX));
+    glEnableVertexAttribArray(4);
+    glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, mode));
     postProgram = Link(RenderShaders::PostVertex, RenderShaders::PostFragment);
     if (postProgram)
     {
@@ -146,6 +150,9 @@ Renderer::Renderer(int width, int height)
 
 Renderer::~Renderer()
 {
+    for (auto& frame : gpuFrames)
+        if (frame.queries[0])
+            glDeleteQueries(4, frame.queries);
     for (const auto& entry : textCache)
         glDeleteTextures(1, &entry.second.id);
     for (GLuint texture : ownedTextures)
@@ -185,9 +192,31 @@ Vec2 Renderer::MousePosition(int x, int y) const
 
 void Renderer::Begin()
 {
+    PROFILE_SCOPE("render.begin");
+    BeginGpuProfile();
+    const auto now = std::chrono::steady_clock::now();
+    if (hasCompletedFrame)
+    {
+        const double seconds = std::chrono::duration<double>(now - frameStarted).count();
+        sampleSeconds += seconds;
+        slowestFrameMs = std::max(slowestFrameMs, seconds * 1000);
+        ++sampledFrames;
+        if (sampleSeconds >= .5)
+        {
+            wchar_t text[128] = {};
+            std::swprintf(text, 128, L"FPS %.0f · 평균 %.1fms · 최대 %.1fms", sampledFrames / sampleSeconds,
+                          sampleSeconds * 1000 / sampledFrames, slowestFrameMs);
+            frameTimingText = text;
+            sampleSeconds = slowestFrameMs = 0;
+            sampledFrames = 0;
+        }
+    }
+    frameStarted = now;
+    frameDrawCalls = 0;
     vertices.clear();
+    stampedVertices = 0;
     worldPass = true;
-    batchTexture = 0;
+    batchTextureCount = batchTextureSlot = 0;
     batchMode = batchMaterial = 0;
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glClearColor(.012f, .020f, .024f, 1);
@@ -204,35 +233,101 @@ void Renderer::Begin()
 
 void Renderer::End()
 {
+    PROFILE_SCOPE("render.end");
     if (worldPass)
         Composite(0);
     Flush();
+
+    // Capture after the final UI batch, including the statistics overlay itself.
+    GpuMarker(3);
+    if (activeGpuFrame >= 0)
+    {
+        gpuFrames[activeGpuFrame].pending = true;
+        activeGpuFrame = -1;
+    }
+    lastFrameDrawCalls = frameDrawCalls;
+    hasCompletedFrame = true;
+}
+
+void Renderer::DrawFrameStats()
+{
+    const std::wstring count = hasCompletedFrame ? std::to_wstring(LastFrameDrawCalls()) : L"--";
+    Rect(850, 208, 400, 58, {.02f, .035f, .04f, .88f});
+    Rect(850, 208, 3, 58, {.93f, .71f, .35f, 1});
+    Text(862, 214, L"직전 프레임 Draw Call: " + count, {.85f, .88f, .83f, 1}, .64f);
+    Text(862, 238, frameTimingText, {.75f, .83f, .8f, 1}, .64f);
+}
+
+void Renderer::SubmitTriangles(GLsizei count)
+{
+    if (count <= 0)
+        return;
+
+    // Count actual submissions, not the primitives accumulated in a batch.
+    PROFILE_COUNT("render.draw_call_count", 1);
+    PROFILE_COUNT("render.submitted_vertex_count", count);
+    glDrawArrays(GL_TRIANGLES, 0, count);
+    ++frameDrawCalls;
 }
 
 void Renderer::SelectBatch(GLuint texture, int mode, int material)
 {
-    // Preserve painter order. Only adjacent draws with identical state are combined.
-    if (texture != batchTexture || mode != batchMode || material != batchMaterial || vertices.size() > 65536)
+    StampVertices();
+    // Keep painter order across up to eight atlas/text textures.
+    if (vertices.size() > 65536)
+    {
+        PROFILE_COUNT("render.vertex_limit_flush_count", 1);
         Flush();
-    batchTexture = texture;
+    }
+    batchTextureSlot = 0;
+    if (texture)
+    {
+        while (batchTextureSlot < batchTextureCount && batchTextures[batchTextureSlot] != texture)
+            ++batchTextureSlot;
+        if (batchTextureSlot == 8)
+        {
+            PROFILE_COUNT("render.texture_limit_flush_count", 1);
+            Flush();
+            batchTextureSlot = 0;
+        }
+        if (batchTextureSlot == batchTextureCount)
+            batchTextures[batchTextureCount++] = texture;
+    }
     batchMode = mode;
     batchMaterial = material;
 }
 
+void Renderer::StampVertices()
+{
+    for (; stampedVertices < vertices.size(); ++stampedVertices)
+    {
+        vertices[stampedVertices].mode = static_cast<float>(batchMode);
+        vertices[stampedVertices].material = static_cast<float>(batchMaterial);
+        vertices[stampedVertices].textureSlot = static_cast<float>(batchTextureSlot);
+    }
+}
+
 void Renderer::Flush()
 {
+    PROFILE_SCOPE("render.batch_upload");
     if (vertices.empty())
         return;
+    StampVertices();
     glUseProgram(program);
     glBindVertexArray(vao);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    PROFILE_COUNT("render.upload_bytes", vertices.size() * sizeof(Vertex));
     glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(Vertex), vertices.data(), GL_STREAM_DRAW);
+    for (int slot = 0; slot < batchTextureCount; ++slot)
+    {
+        glActiveTexture(GL_TEXTURE0 + slot);
+        glBindTexture(GL_TEXTURE_2D, batchTextures[slot]);
+    }
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, batchTexture);
-    glUniform1i(textured, batchMode);
-    glUniform1i(materialLocation, batchMaterial);
-    glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(vertices.size()));
+    SubmitTriangles(static_cast<GLsizei>(vertices.size()));
     vertices.clear();
+    stampedVertices = 0;
+    batchTextureCount = 0;
 }
 
 void Renderer::Triangle(Vec2 a, Vec2 b, Vec2 c, Color k)
@@ -274,6 +369,7 @@ void Renderer::Ellipse(Vec2 p, float rx, float ry, Color k)
 
 Renderer::TextImage Renderer::CreateText(const std::wstring& value)
 {
+    PROFILE_SCOPE("text.rasterize_upload");
     TextImage result;
     HDC dc = CreateCompatibleDC(nullptr);
     if (!dc)
@@ -327,12 +423,15 @@ Renderer::TextImage Renderer::CreateText(const std::wstring& value)
 
 void Renderer::Text(float x, float y, const std::wstring& value, Color k, float scale)
 {
+    PROFILE_COUNT("render.text_request_count", 1);
     if (value.empty())
         return;
-    Flush();
     auto it = textCache.find(value);
+    PROFILE_COUNT("text.request_count", 1);
     if (it == textCache.end())
     {
+        PROFILE_COUNT("text.cache_miss_count", 1);
+        Flush(); // A cache eviction must never delete a texture still referenced by a pending batch.
         // Dynamic timers must not grow the cache indefinitely during long sessions.
         if (textCache.size() >= 256)
         {
@@ -342,6 +441,7 @@ void Renderer::Text(float x, float y, const std::wstring& value, Color k, float 
                                                return a.second.lastUsed < b.second.lastUsed;
                                            });
             glDeleteTextures(1, &oldest->second.id);
+            PROFILE_COUNT("text.eviction_count", 1);
             textCache.erase(oldest);
         }
         it = textCache.emplace(value, CreateText(value)).first;
@@ -352,10 +452,12 @@ void Renderer::Text(float x, float y, const std::wstring& value, Color k, float 
         return;
     SelectBatch(t.id, 1);
     float w = t.width * scale, h = t.height * scale;
-    vertices = {{x, y, k.r, k.g, k.b, k.a, 0, 0},         {x + w, y, k.r, k.g, k.b, k.a, 1, 0},
-                {x + w, y + h, k.r, k.g, k.b, k.a, 1, 1}, {x, y, k.r, k.g, k.b, k.a, 0, 0},
-                {x + w, y + h, k.r, k.g, k.b, k.a, 1, 1}, {x, y + h, k.r, k.g, k.b, k.a, 0, 1}};
-    Flush();
+    vertices.insert(vertices.end(), {{x, y, k.r, k.g, k.b, k.a, 0, 0},
+                                     {x + w, y, k.r, k.g, k.b, k.a, 1, 0},
+                                     {x + w, y + h, k.r, k.g, k.b, k.a, 1, 1},
+                                     {x, y, k.r, k.g, k.b, k.a, 0, 0},
+                                     {x + w, y + h, k.r, k.g, k.b, k.a, 1, 1},
+                                     {x, y + h, k.r, k.g, k.b, k.a, 0, 1}});
 }
 
 void Renderer::DrawSolidRect(float x, float y, float, float size, float r, float g, float b, float a)
@@ -365,6 +467,7 @@ void Renderer::DrawSolidRect(float x, float y, float, float size, float r, float
 
 bool Renderer::CreateTargets()
 {
+    PROFILE_SCOPE("render.create_targets");
     glGenFramebuffers(1, &sceneFbo);
     glBindFramebuffer(GL_FRAMEBUFFER, sceneFbo);
     glGenRenderbuffers(1, &sceneColor);
@@ -406,13 +509,17 @@ void Renderer::SetTime(float time)
 
 void Renderer::SetScreenOffset(Vec2 offset)
 {
+    if (screenOffset.x == offset.x && screenOffset.y == offset.y)
+        return;
     Flush();
+    screenOffset = offset;
     glUseProgram(program);
     glUniform2f(screenOffsetLocation, offset.x, offset.y);
 }
 
 void Renderer::Fullscreen(GLuint source, GLuint bloom, int effect, Vec2 direction, float time, float injury)
 {
+    PROFILE_SCOPE("render.postprocess_pass");
     glUseProgram(postProgram);
     glBindVertexArray(vao);
     glActiveTexture(GL_TEXTURE0);
@@ -425,14 +532,16 @@ void Renderer::Fullscreen(GLuint source, GLuint bloom, int effect, Vec2 directio
     glUniform2f(postLocations.direction, direction.x, direction.y);
     glUniform1f(postLocations.clock, time);
     glUniform1f(postLocations.injury, injury);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    SubmitTriangles(3);
 }
 
 void Renderer::Composite(float time, float injury)
 {
+    PROFILE_SCOPE("render.postprocess");
     if (!worldPass)
         return;
     Flush();
+    GpuMarker(1);
     worldPass = false;
     glBindFramebuffer(GL_READ_FRAMEBUFFER, sceneFbo);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, resolveFbo);
@@ -450,6 +559,7 @@ void Renderer::Composite(float time, float injury)
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(viewportX, viewportY, viewportW, viewportH);
     Fullscreen(sceneTexture, bloomTexture[0], 2, {}, time, injury);
+    GpuMarker(2);
     glActiveTexture(GL_TEXTURE0);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -457,6 +567,7 @@ void Renderer::Composite(float time, float injury)
 
 void Renderer::SoftEllipse(Vec2 center, float rx, float ry, Color c)
 {
+    PROFILE_COUNT("render.soft_ellipse_request_count", 1);
     SelectBatch();
     // Smooth vertex alpha, not concentric opaque rings. Used for shadows and emissive light pools.
     const int segments = 48;
@@ -479,6 +590,7 @@ void Renderer::MaterialQuad(Vec2 a, Vec2 b, Vec2 c, Vec2 d, Vec2 ta, Vec2 tb, Ve
 
 void Renderer::Sprite(GLuint texture, Vec2 p, Vec2 size, int col, int row, int columns, int rows, Color k)
 {
+    PROFILE_COUNT("render.sprite_request_count", 1);
     if (!texture)
         return;
     SelectBatch(texture, 2);
@@ -501,6 +613,14 @@ void Renderer::Sprite(GLuint texture, Vec2 p, Vec2 size, int col, int row, int c
 
 GLuint Renderer::LoadTexture(const std::wstring& filename)
 {
+    PROFILE_SCOPE("texture.decode_upload");
+    const auto cached = textureCache.find(filename);
+    if (cached != textureCache.end())
+    {
+        PROFILE_COUNT("texture.cache_hit_count", 1);
+        return cached->second;
+    }
+    PROFILE_COUNT("texture.cache_miss_count", 1);
     // WIC decodes PNG and preserves straight alpha without a new third-party dependency.
     HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     IWICImagingFactory* factory = nullptr;
@@ -543,6 +663,7 @@ GLuint Renderer::LoadTexture(const std::wstring& filename)
             glGenTextures(1, &texture);
             glBindTexture(GL_TEXTURE_2D, texture);
             glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+            PROFILE_COUNT("texture.upload_bytes", static_cast<double>(w) * h * 4);
             glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -567,6 +688,8 @@ GLuint Renderer::LoadTexture(const std::wstring& filename)
         CoUninitialize();
     if (!texture)
         std::wcerr << L"그래픽 자산을 읽지 못했습니다: " << filename << std::endl;
+    if (texture)
+        textureCache[filename] = texture;
     return texture;
 }
 
@@ -594,4 +717,45 @@ void Renderer::SpriteShadow(GLuint texture, Vec2 ground, float width, float leng
         for (int i = 0; i < 6; ++i)
             vertices.push_back({points[i].x, points[i].y, .003f, .007f, .006f, opacity / 3, uv[i].x, uv[i].y});
     }
+}
+
+void Renderer::BeginGpuProfile()
+{
+    if (!Profiler::Get().Enabled() || !Profiler::Get().InFrame())
+        return;
+    PROFILE_SCOPE("profiler.gpu_poll");
+    for (auto& frame : gpuFrames)
+    {
+        if (!frame.pending)
+            continue;
+        GLint available = GL_FALSE;
+        glGetQueryObjectiv(frame.queries[3], GL_QUERY_RESULT_AVAILABLE, &available);
+        if (!available)
+            continue;
+        GLuint64 timestamps[4] = {};
+        for (int i = 0; i < 4; ++i)
+            glGetQueryObjectui64v(frame.queries[i], GL_QUERY_RESULT, &timestamps[i]);
+        Profiler::Get().Gpu(frame.frame, (timestamps[1] - timestamps[0]) / 1000000.0,
+                            (timestamps[2] - timestamps[1]) / 1000000.0, (timestamps[3] - timestamps[2]) / 1000000.0);
+        frame.pending = false;
+    }
+    for (int i = 0; i < 8; ++i)
+    {
+        auto& frame = gpuFrames[i];
+        if (frame.pending)
+            continue;
+        if (!frame.queries[0])
+            glGenQueries(4, frame.queries);
+        frame.frame = Profiler::Get().FrameId();
+        activeGpuFrame = i;
+        GpuMarker(0);
+        return;
+    }
+    PROFILE_COUNT("profiler.gpu_ring_full_count", 1);
+}
+
+void Renderer::GpuMarker(int marker)
+{
+    if (activeGpuFrame >= 0)
+        glQueryCounter(gpuFrames[activeGpuFrame].queries[marker], GL_TIMESTAMP);
 }

@@ -3,7 +3,7 @@
 #include "TutorialGame.h"
 #include <memory>
 
-// Retain each scene's state while switching. The old tutorial is loaded on demand.
+// Both environments use the same gameplay runtime and retain state while switching.
 class GameSession
 {
   public:

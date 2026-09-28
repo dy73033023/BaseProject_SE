@@ -8,16 +8,21 @@ layout(location = 0) in vec2 pos;
 layout(location = 1) in vec4 color;
 layout(location = 2) in vec2 uv;
 layout(location = 3) in vec2 localPosition;
+layout(location = 4) in vec3 drawStyle;
+flat out int textured;
+flat out int material;
+flat out int textureSlot;
 out vec2 modelPosition;
 out vec4 tint;
 out vec2 texcoord;
-uniform int textured;
 uniform vec2 screenOffset;
-uniform int material;
 uniform float clock;
 
 void main()
 {
+    textured = int(drawStyle.x);
+    material = int(drawStyle.y);
+    textureSlot = int(drawStyle.z);
     vec2 animated = pos + screenOffset;
     if (textured == 4)
     {
@@ -37,10 +42,35 @@ in vec4 tint;
 in vec2 texcoord;
 out vec4 result;
 in vec2 modelPosition;
-uniform sampler2D image;
-uniform int textured;
-uniform int material;
+uniform sampler2D images[8];
+flat in int textureSlot;
+flat in int textured;
+flat in int material;
 uniform float clock;
+
+vec4 sampleImage(vec2 coordinate)
+{
+    // GLSL 3.3 requires constant sampler-array indices.
+    switch (textureSlot)
+    {
+    case 0:
+        return texture(images[0], coordinate);
+    case 1:
+        return texture(images[1], coordinate);
+    case 2:
+        return texture(images[2], coordinate);
+    case 3:
+        return texture(images[3], coordinate);
+    case 4:
+        return texture(images[4], coordinate);
+    case 5:
+        return texture(images[5], coordinate);
+    case 6:
+        return texture(images[6], coordinate);
+    default:
+        return texture(images[7], coordinate);
+    }
+}
 
 float hash(vec2 p)
 {
@@ -104,12 +134,12 @@ void main()
     }
     if (textured == 1)
     {
-        result.a *= texture(image, texcoord).r;
+        result.a *= sampleImage(texcoord).r;
         return;
     }
     if (textured == 2)
     {
-        result *= texture(image, texcoord);
+        result *= sampleImage(texcoord);
         if (result.a < .008)
             discard;
         return;

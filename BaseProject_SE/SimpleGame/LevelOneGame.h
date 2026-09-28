@@ -1,5 +1,6 @@
 #pragma once
 #include "LevelMap.h"
+#include "LevelDefinition.h"
 #include "ModelCache.h"
 #include "ActorCollection.h"
 #include <random>
@@ -7,7 +8,7 @@
 class LevelOneGame
 {
   public:
-    explicit LevelOneGame(Renderer& renderer);
+    explicit LevelOneGame(Renderer& renderer, unsigned int fixedSeed = 0, LevelDefinition definition = {});
     void Update(float dt);
     void Draw();
     void Key(unsigned char key, bool down);
@@ -16,6 +17,8 @@ class LevelOneGame
     void ClearInput();
 
   private:
+    friend struct GameplayContractTests;
+
     struct Enemy : Actor
     {
         float health = 65;
@@ -66,16 +69,27 @@ class LevelOneGame
         }
     };
 
+    LevelDefinition definition;
     Renderer& renderer;
     SceneGraph scene;
     Actor& worldRoot = scene.Create("LevelOne.World", ActorLayer::World);
     Actor& sceneryRoot = scene.Create("LevelOne.Scenery", ActorLayer::World, {}, worldRoot.Id());
     Actor& playerActor = scene.Create("Titus", ActorLayer::World, {}, worldRoot.Id());
     ModelCache models;
+    GLuint marineAtlas = 0, enemyAtlas = 0, environmentAtlas = 0;
     LevelMap map;
+
+    struct MinimapSpan
+    {
+        int x, y, length;
+    };
+
+    std::vector<MinimapSpan> minimapWalls;
+    void BuildMinimap();
     NavigationGrid navigation;
     std::mt19937 random;
     unsigned int seed = 0;
+    unsigned int fixedSeed = 0;
     Vec2& player = playerActor.position;
     Vec2 camera, aim = Vec2(800, 420), facing = Vec2(1, 0), dodgeDirection;
     ActorCollection<Enemy> enemies{scene, worldRoot.Id(), "Tyranid", ActorLayer::World};
@@ -92,6 +106,7 @@ class LevelOneGame
     float parryTime = 0, parryCooldown = 0, dodgeTime = 0, dodgeCooldown = 0;
     float damageDelay = 0, injury = 0, spawnTime = 0, navigationTime = 0, toastTime = 0;
     std::wstring toast;
+    std::unique_ptr<LevelEnvironment> environment;
 
     void Reset();
     void Respawn();

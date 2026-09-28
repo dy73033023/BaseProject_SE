@@ -25,3 +25,13 @@ BaseProject_SE/x64/Debug/Assets/
 BaseProject_SE/x64/Release/Assets/
 BaseProject_SE/Debug/Assets/
 BaseProject_SE/Release/Assets/
+
+# Local rendering/performance captures
+BaseProject_SE/x64/Debug/*-level.bmp
+BaseProject_SE/x64/Debug/*-tutorial.bmp
+
+# Bounded runtime profiling output
+**/Profiles/
+
+# Python profiling summary tool cache
+**/__pycache__/

@@ -1,11 +1,33 @@
 #include "stdafx.h"
+#include "Profiler.h"
 #include "LevelMap.h"
 #include <algorithm>
 #include <cmath>
 #include <queue>
 
-constexpr float LevelMap::CellSize;
-const int LevelMap::Width;
+void LevelMap::Configure(int width, float cellSize, Vec2 start)
+{
+    Width = width;
+    CellSize = cellSize;
+    spawn = start;
+    walls.assign(Width * Width, 0);
+    floors.clear();
+}
+
+void LevelMap::RestrictToReachable(const NavigationGrid& navigation)
+{
+    PROFILE_SCOPE("map.reachable_cells");
+    floors.clear();
+    for (int y = 0; y < Width; ++y)
+        for (int x = 0; x < Width; ++x)
+        {
+            const Vec2 p = Center(x, y);
+            const bool reachable = navigation.Reachable(p);
+            walls[y * Width + x] = !reachable;
+            if (reachable)
+                floors.push_back(p);
+        }
+}
 
 Vec2 LevelMap::Center(int x, int y) const
 {
@@ -14,7 +36,7 @@ Vec2 LevelMap::Center(int x, int y) const
 
 Vec2 LevelMap::Spawn() const
 {
-    return Center(Width / 2, Width / 2);
+    return spawn;
 }
 
 const std::vector<Vec2>& LevelMap::Floors() const
@@ -29,6 +51,7 @@ bool LevelMap::IsWall(int x, int y) const
 
 bool LevelMap::Connected() const
 {
+    PROFILE_SCOPE("map.connectivity_check");
     std::vector<bool> visited(Width * Width, false);
     std::queue<int> frontier;
     const int start = (Width / 2) * Width + Width / 2;
@@ -72,6 +95,8 @@ bool LevelMap::Connected() const
 
 void LevelMap::Generate(unsigned int seed)
 {
+    PROFILE_SCOPE("map.generate");
+    Configure(35, 96, Vec2(1680, 1680));
     std::mt19937 random(seed);
     walls.assign(Width * Width, 0);
     floors.clear();

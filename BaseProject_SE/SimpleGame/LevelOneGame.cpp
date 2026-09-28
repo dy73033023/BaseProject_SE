@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Profiler.h"
 #include "LevelOneGame.h"
 #include <algorithm>
 #include <cmath>
@@ -26,8 +27,14 @@ namespace
     }
 } // namespace
 
-LevelOneGame::LevelOneGame(Renderer& target) : renderer(target)
+LevelOneGame::LevelOneGame(Renderer& target, unsigned int fixedSeed, LevelDefinition definition)
+    : definition(std::move(definition)), renderer(target), fixedSeed(fixedSeed)
 {
+    scene.projectToScreen = [this](Vec2 world)
+    {
+        const Vec2 relative = world - camera;
+        return Vec2(640 + (relative.x - relative.y) * .8f, 435 + (relative.x + relative.y) * .4f);
+    };
     enemies.draw = [this](const Enemy& actor)
     {
         DrawActor(actor, 2);
@@ -54,7 +61,21 @@ LevelOneGame::LevelOneGame(Renderer& target) : renderer(target)
         DrawHud();
         renderer.SetScreenOffset({});
     };
+    scene.Create("LevelOne.FrameStats", ActorLayer::Overlay).draw = [this](const Actor& actor)
+    {
+        renderer.SetScreenOffset(actor.WorldPosition());
+        renderer.DrawFrameStats();
+        renderer.SetScreenOffset({});
+    };
     std::wcout << models.Status() << std::endl;
+    marineAtlas = renderer.LoadTexture(this->definition.marineAsset);
+    enemyAtlas = renderer.LoadTexture(this->definition.enemyAsset);
+    environmentAtlas = renderer.LoadTexture(this->definition.environmentAsset);
+    if (this->definition.createEnvironment)
+    {
+        environment = this->definition.createEnvironment(
+            {renderer, scene, sceneryRoot, map, player, camera, time, environmentAtlas});
+    }
     Reset();
 }
 
@@ -86,12 +107,23 @@ void LevelOneGame::Notify(const std::wstring& text)
 
 void LevelOneGame::Reset()
 {
-    seed = std::random_device{}();
+    PROFILE_SCOPE("level.reset");
+    Profiler::Get().Context(definition.id, fixedSeed, "loading");
+    seed = fixedSeed ? fixedSeed : std::random_device{}();
     random.seed(seed);
-    map.Generate(seed);
-    BuildScene();
+    if (environment)
+        environment->Build();
+    else
+    {
+        map.Generate(seed);
+        BuildScene();
+    }
     RebuildNavigation();
     player = camera = map.Spawn();
+    navigation.UpdateTarget(player);
+    if (environment)
+        map.RestrictToReachable(navigation);
+    BuildMinimap();
     enemies.clear();
     items.clear();
     effects.clear();
@@ -121,6 +153,7 @@ void LevelOneGame::Reset()
 
 void LevelOneGame::Respawn()
 {
+    PROFILE_SCOPE("gameplay.respawn");
     player = camera = map.Spawn();
     health = MaximumHealth();
     armor = MaximumArmor();
@@ -154,6 +187,7 @@ void LevelOneGame::Aim(Vec2 screen)
 
 void LevelOneGame::Mouse(int button, bool down)
 {
+    PROFILE_SCOPE("input.mouse");
     if (button == 0)
     {
         firing = down && !intro && !paused && !statsOpen && !dead;
@@ -162,6 +196,7 @@ void LevelOneGame::Mouse(int button, bool down)
 
 void LevelOneGame::Key(unsigned char key, bool down)
 {
+    PROFILE_SCOPE("input.key");
     key = NormalizeKey(key);
     const bool pressed = down && !keys[key];
     keys[key] = down;
@@ -272,13 +307,16 @@ Vec2 LevelOneGame::AimDirection() const
 
 void LevelOneGame::Move(Vec2& position, Vec2 delta)
 {
+    PROFILE_SCOPE("gameplay.move");
     const Vec2 horizontal = position + Vec2(delta.x, 0);
-    if (!scene.Blocked(horizontal, 18))
+    if (horizontal.x >= 18 && horizontal.y >= 18 && horizontal.x <= map.Width * map.CellSize - 18 &&
+        horizontal.y <= map.Width * map.CellSize - 18 && !scene.Blocked(horizontal, 18))
     {
         position = horizontal;
     }
     const Vec2 vertical = position + Vec2(0, delta.y);
-    if (!scene.Blocked(vertical, 18))
+    if (vertical.x >= 18 && vertical.y >= 18 && vertical.x <= map.Width * map.CellSize - 18 &&
+        vertical.y <= map.Width * map.CellSize - 18 && !scene.Blocked(vertical, 18))
     {
         position = vertical;
     }
@@ -286,7 +324,17 @@ void LevelOneGame::Move(Vec2& position, Vec2 delta)
 
 void LevelOneGame::SpawnEnemies(int count)
 {
-    const auto& floors = map.Floors();
+    PROFILE_SCOPE("gameplay.spawn");
+    std::vector<Vec2> floors;
+    for (Vec2 position : map.Floors())
+    {
+        const Vec2 delta = position - player;
+        const float squared = delta.x * delta.x + delta.y * delta.y;
+        if (squared >= 420 * 420 && squared <= 1050 * 1050)
+            floors.push_back(position);
+    }
+    if (floors.empty())
+        return;
     std::uniform_int_distribution<int> choose(0, int(floors.size()) - 1);
     for (int attempt = 0; attempt < 200 && count > 0 && enemies.size() < 28; ++attempt)
     {
@@ -318,6 +366,7 @@ void LevelOneGame::SpawnEnemies(int count)
 
 void LevelOneGame::GainExperience(int amount)
 {
+    PROFILE_SCOPE("progression.experience");
     totalExperience += amount;
     if (level >= MaximumLevel)
     {
@@ -343,6 +392,7 @@ void LevelOneGame::GainExperience(int amount)
 
 void LevelOneGame::SpendPoint(int choice)
 {
+    PROFILE_SCOPE("progression.spend_point");
     if (points <= 0)
     {
         return;
@@ -367,12 +417,13 @@ void LevelOneGame::SpendPoint(int choice)
     if (level == MaximumLevel && points == 0)
     {
         completed = true;
-        Notify(L"첫 레벨 목표 달성! 사냥을 계속하거나 N 키로 새 구역을 시작할 수 있습니다.");
+        Notify(L"구역 목표 달성! 사냥을 계속하거나 N 키로 새 구역을 시작할 수 있습니다.");
     }
 }
 
 void LevelOneGame::Hit(Enemy& enemy, float damage)
 {
+    PROFILE_SCOPE("combat.hit");
     if (enemy.health <= 0)
     {
         return;
@@ -395,6 +446,7 @@ void LevelOneGame::Hit(Enemy& enemy, float damage)
 
 void LevelOneGame::Damage(float damage)
 {
+    PROFILE_SCOPE("combat.damage");
     if (dodgeTime > 0 || dead)
     {
         return;
@@ -415,6 +467,7 @@ void LevelOneGame::Damage(float damage)
 
 void LevelOneGame::Shoot()
 {
+    PROFILE_SCOPE("combat.shoot");
     if (shotCooldown > 0 || reloadTime > 0 || dodgeTime > 0)
     {
         return;
@@ -469,6 +522,7 @@ void LevelOneGame::Shoot()
 
 void LevelOneGame::Melee()
 {
+    PROFILE_SCOPE("combat.melee");
     if (meleeCooldown > 0 || dodgeTime > 0)
     {
         return;
@@ -491,6 +545,7 @@ void LevelOneGame::Melee()
 
 void LevelOneGame::ThrowGrenade()
 {
+    PROFILE_SCOPE("combat.grenade");
     if (grenades <= 0)
     {
         Notify(L"수류탄 보급품이 필요합니다.");
@@ -514,6 +569,7 @@ void LevelOneGame::ThrowGrenade()
 
 void LevelOneGame::Interact()
 {
+    PROFILE_SCOPE("gameplay.interact");
     for (Enemy& enemy : enemies)
     {
         if (enemy.health > 0 && enemy.health <= enemy.maximumHealth * .3f && Length(enemy.position - player) < 110 &&
@@ -581,10 +637,10 @@ void LevelOneGame::Interact()
 
 void LevelOneGame::UpdateEnemies(float dt)
 {
+    PROFILE_SCOPE("ai.update");
     navigationTime -= dt;
     if (navigationTime <= 0)
     {
-        RebuildNavigation();
         navigation.UpdateTarget(player);
         navigationTime = .2f;
     }
@@ -641,6 +697,7 @@ void LevelOneGame::UpdateEnemies(float dt)
 
 void LevelOneGame::UpdateGameplay(float dt)
 {
+    PROFILE_SCOPE("gameplay.update");
     if (intro || paused || statsOpen || dead)
     {
         return;
@@ -722,11 +779,13 @@ void LevelOneGame::UpdateGameplay(float dt)
 
 void LevelOneGame::DrawWorld()
 {
+    PROFILE_SCOPE("render.world");
     scene.Draw(ActorLayer::Background, ActorLayer::Atmosphere);
 }
 
 void LevelOneGame::DrawActor(const Actor& entry, int kind)
 {
+    PROFILE_SCOPE("render.gameplay_actor");
     const int variant = (kind == 0 || kind == 4) ? static_cast<const Placement&>(entry).variant : 0;
 
     const Vec2 screen = Project(entry.position);
@@ -742,7 +801,18 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
             std::abs(screen.x - playerScreen.x) < 95 && screen.y > playerScreen.y && screen.y < playerScreen.y + 95;
         const float opacity = obscuresPlayer ? .32f : 1.f;
         const float shade = .85f + (variant % 4) * .08f;
-        renderer.Model(models.Get(ModelCache::Ruin), screen, 1, 0, Color(shade, shade, shade, opacity), 1, 1);
+        if (environmentAtlas)
+        {
+            const int column = variant % 3 == 0 ? 0 : 2;
+            const int row = variant % 3 == 1 ? 0 : 1;
+            const float size = variant % 3 == 0 ? 220.f : 175.f;
+            renderer.Sprite(environmentAtlas, screen + Vec2(-size * .5f, -size * .89f), {size, size}, column, row, 4, 2,
+                            Color(shade, shade, shade, opacity));
+        }
+        else
+        {
+            renderer.Model(models.Get(ModelCache::Ruin), screen, 1, 0, Color(shade, shade, shade, opacity), 1, 1);
+        }
         if (variant % 2 == 0)
         {
             renderer.Model(models.Get(ModelCache::Fern), screen + Vec2(-36, -30), 1, .35f, Color(1, 1, 1, opacity), .8f,
@@ -767,7 +837,10 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
         const wchar_t* names[] = {L"의료품", L"탄약", L"방어구", L"수류탄"};
         const int kind = static_cast<int>(item.kind);
         renderer.SoftEllipse(screen, 28, 13, colors[kind].Shade(.6f));
-        renderer.Model(models.Get(ModelCache::Supply), screen, 1, 0, colors[kind]);
+        if (environmentAtlas)
+            renderer.Sprite(environmentAtlas, screen + Vec2(-34, -52), {68, 68}, 1, 1, 4, 2);
+        else
+            renderer.Model(models.Get(ModelCache::Supply), screen, 1, 0, colors[kind]);
         if (Length(item.position - player) < 95 && scene.ClearLine(player, item.position))
         {
             renderer.Text(screen.x - 34, screen.y - 48, std::wstring(L"E · ") + names[kind], White, .65f);
@@ -780,8 +853,18 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
         renderer.SoftEllipse(screen + Vec2(20, 13), 42, 16, Color(0, 0, 0, .24f));
         const float mirror = player.x - player.y < enemy.position.x - enemy.position.y ? -1.f : 1.f;
         const Color tint = enemy.flash > 0 ? Color(2, 2, 2) : (enemy.elite ? Color(1.3f, .8f, .9f) : Color());
-        renderer.Model(models.Get(ModelCache::Creature), screen, mirror,
-                       enemy.windup > 0 || enemy.stagger > 0 ? 0.f : 1.f, tint, enemy.elite ? 1.3f : 1.f, 2);
+        if (enemyAtlas)
+        {
+            const float size = enemy.elite ? 150.f : 105.f;
+            const int frame = enemy.windup > 0 || enemy.stagger > 0 ? 0 : int(time * 9 + enemy.position.x * .005f) % 4;
+            renderer.Sprite(enemyAtlas, screen + Vec2(-mirror * size * .5f, -size * .93f), {mirror * size, size}, frame,
+                            enemy.elite ? 1 : 0, 4, 3, tint);
+        }
+        else
+        {
+            renderer.Model(models.Get(ModelCache::Creature), screen, mirror,
+                           enemy.windup > 0 || enemy.stagger > 0 ? 0.f : 1.f, tint, enemy.elite ? 1.3f : 1.f, 2);
+        }
         renderer.Rect(screen.x - 25, screen.y - 86, 50, 4, Color(.15f, .1f, .1f));
         renderer.Rect(screen.x - 25, screen.y - 86, 50 * enemy.health / enemy.maximumHealth, 4, Color(.7f, .2f, .12f));
         if (enemy.windup > 0)
@@ -803,14 +886,30 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
     else if (kind == 4)
     {
         const bool foliage = variant % 2 == 0;
-        renderer.Model(models.Get(foliage ? ModelCache::Fern : ModelCache::Rubble), screen,
-                       variant % 4 == 0 ? -1.f : 1.f, foliage ? .45f : 0.f, Color(), foliage ? .6f : .75f,
-                       foliage ? 3 : 1);
+        if (environmentAtlas)
+        {
+            const float size = foliage ? 105.f : 90.f;
+            const float sway = foliage ? std::sin(time * 1.7f + variant) * 1.1f : 0;
+            renderer.Sprite(environmentAtlas, screen + Vec2(-size * .5f + sway, -size * .89f), {size, size},
+                            foliage ? 3 : 2, 0, 4, 2);
+        }
+        else
+        {
+            renderer.Model(models.Get(foliage ? ModelCache::Fern : ModelCache::Rubble), screen,
+                           variant % 4 == 0 ? -1.f : 1.f, foliage ? .45f : 0.f, Color(), foliage ? .6f : .75f,
+                           foliage ? 3 : 1);
+        }
     }
     else if (kind == 5)
     {
         renderer.SoftEllipse(screen, 53, 24, Color(.1f, .65f, .6f, .16f));
-        renderer.Model(models.Get(ModelCache::Beacon), screen, 1, 0);
+        if (environmentAtlas)
+        {
+            renderer.Sprite(environmentAtlas, screen + Vec2(-65, -116), {130, 130}, 2, 1, 4, 2);
+            renderer.SoftEllipse(screen + Vec2(7, -66), 13, 9, Color(.1f, 1.7f, 1.5f, .5f));
+        }
+        else
+            renderer.Model(models.Get(ModelCache::Beacon), screen, 1, 0);
     }
     else
     {
@@ -818,8 +917,20 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
         renderer.SoftEllipse(screen + Vec2(28, 17), 49, 19, Color(0, 0, 0, .28f));
         const float recoil = shotCooldown > .1f ? (shotCooldown - .1f) * 45 : 0;
         const float mirror = facing.x - facing.y < 0 ? -1.f : 1.f;
-        renderer.Model(models.Get(ModelCache::Marine), screen + Vec2(-mirror * recoil, 0), mirror, moving ? 1.f : .08f,
-                       dodgeTime > 0 ? Color(.5f, .8f, 1, .65f) : Color());
+        if (marineAtlas)
+        {
+            const Vec2 direction((facing.x - facing.y) * .8f, (facing.x + facing.y) * .4f);
+            const int row = direction.y >= 0 ? (direction.x >= 0 ? 0 : 1) : (direction.x < 0 ? 2 : 3);
+            const int frame = moving ? int(time * 10) % 4 : 0;
+            const float breath = moving ? 0 : std::sin(time * 2.3f) * .55f;
+            renderer.Sprite(marineAtlas, screen + Vec2(-71 - mirror * recoil, -137 + breath), {142, 142}, frame, row, 4,
+                            4, dodgeTime > 0 ? Color(.7f, .9f, 1, .75f) : Color(1.18f, 1.18f, 1.12f));
+        }
+        else
+        {
+            renderer.Model(models.Get(ModelCache::Marine), screen + Vec2(-mirror * recoil, 0), mirror,
+                           moving ? 1.f : .08f, dodgeTime > 0 ? Color(.5f, .8f, 1, .65f) : Color());
+        }
         if (parryTime > 0)
         {
             renderer.SoftEllipse(screen + Vec2(0, -40), 47, 52, Color(.2f, .55f, 1.f, .25f));
@@ -829,6 +940,7 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
 
 void LevelOneGame::DrawEffect(const Effect& effect)
 {
+    PROFILE_SCOPE("render.combat_effect");
 
     if (effect.melee)
     {
@@ -872,6 +984,7 @@ void LevelOneGame::DrawEffect(const Effect& effect)
 
 void LevelOneGame::DrawAtmosphere()
 {
+    PROFILE_SCOPE("render.atmosphere");
     // Undo the quarter-view projection for a continuous world-space fog overlay.
     const auto worldAt = [&](float x, float y)
     {
@@ -894,10 +1007,11 @@ void LevelOneGame::DrawAtmosphere()
 
 void LevelOneGame::DrawHud()
 {
+    PROFILE_SCOPE("render.hud");
     renderer.Rect(20, 18, 800, 92, Color(.025f, .045f, .05f, .94f));
     renderer.Rect(20, 18, 800, 2, Gold.Shade(.7f));
     renderer.Rect(20, 18, 3, 92, Gold.Shade(.7f));
-    renderer.Text(38, 28, L"첫 레벨 · 카다쿠 외곽 사냥 구역", Gold, 1);
+    renderer.Text(38, 28, definition.title, Gold, 1);
     renderer.Text(38, 63,
                   completed ? L"목표 달성 · 계속 사냥 가능 / N 새 구역 (성장 초기화)"
                             : L"목표: 성장 레벨 5 달성 → I 키로 성장 포인트를 모두 배분",
@@ -906,22 +1020,18 @@ void LevelOneGame::DrawHud()
     renderer.Rect(1088, 12, 164, 187, Color(.018f, .03f, .03f, .96f));
     renderer.Rect(1088, 12, 164, 2, Gold.Shade(.6f));
     renderer.Text(1101, 173, L"주변 생체 신호", Muted, .62f);
-    const float mini = 4.f;
-    for (int y = 0; y < LevelMap::Width; ++y)
+    const float mini = 140.f / map.Width;
+    renderer.Rect(1100, 24, 140, 140, Color(.26f, .34f, .31f));
+    for (const auto& span : minimapWalls)
     {
-        for (int x = 0; x < LevelMap::Width; ++x)
-        {
-            renderer.Rect(1100 + x * mini, 24 + y * mini, mini, mini,
-                          map.IsWall(x, y) ? Color(.08f, .1f, .1f) : Color(.26f, .34f, .31f));
-        }
+        renderer.Rect(1100 + span.x * mini, 24 + span.y * mini, span.length * mini, mini, Color(.08f, .1f, .1f));
     }
     for (const Enemy& enemy : enemies)
     {
-        renderer.Rect(1100 + enemy.position.x / LevelMap::CellSize * mini - 1,
-                      24 + enemy.position.y / LevelMap::CellSize * mini - 1, 3, 3, Color(1, .25f, .15f));
+        renderer.Rect(1100 + enemy.position.x / map.CellSize * mini - 1,
+                      24 + enemy.position.y / map.CellSize * mini - 1, 3, 3, Color(1, .25f, .15f));
     }
-    renderer.Ellipse({1100 + player.x / LevelMap::CellSize * mini, 24 + player.y / LevelMap::CellSize * mini}, 3, 3,
-                     Gold);
+    renderer.Ellipse({1100 + player.x / map.CellSize * mini, 24 + player.y / map.CellSize * mini}, 3, 3, Gold);
 
     renderer.Rect(20, 639, 1240, 144, Color(.025f, .045f, .05f, .95f));
     renderer.Rect(20, 639, 1240, 2, Gold.Shade(.5f));
@@ -957,7 +1067,7 @@ void LevelOneGame::DrawHud()
     }
     renderer.Text(38, 750,
                   L"WASD 이동 · 마우스 사격 · F 근접 · C 패링 · Space 회피 · E 획득/처형 · G 수류탄 · R 재장전 · I "
-                  L"능력치 · Tab 튜토리얼",
+                  L"능력치 · Tab 구역 전환",
                   Muted, .65f);
 
     if (toastTime > 0)
@@ -974,11 +1084,11 @@ void LevelOneGame::DrawHud()
         renderer.Rect(230, 175, 1, 420, Gold.Shade(.3f));
         if (intro)
         {
-            renderer.Text(250, 185, L"첫 레벨 · 전투와 성장", Gold, 1.3f);
-            renderer.Text(250, 245, L"타이투스의 사냥 구역. 티라니드를 처치하고 보급품을 확보하십시오.", White, .83f);
+            renderer.Text(250, 185, definition.title, Gold, 1.3f);
+            renderer.Text(250, 245, definition.description, White, .83f);
             renderer.Text(250, 290, L"경험치 → 자동 능력치 상승 → 성장 포인트 배분", White, 1);
             renderer.Text(250, 338, L"성장 레벨 5와 포인트 배분 완료가 이번 구역의 목표입니다.", White, .85f);
-            renderer.Text(250, 381, L"I 키: 능력치 확인·배분 (시간 정지) / Tab: 기존 튜토리얼", Muted, .8f);
+            renderer.Text(250, 381, L"I 키: 능력치 확인·배분 (시간 정지) / Tab: 구역 전환", Muted, .8f);
             renderer.Text(250, 425, L"비에 잠긴 폐허. 불길 너머에서 군체의 움직임이 감지됩니다.", Muted, .8f);
             renderer.Text(250, 470, L"이번 성장 규칙은 RPG 프로토타입용입니다. 진행은 현재 실행 동안 유지됩니다.",
                           Muted, .72f);
@@ -1005,7 +1115,7 @@ void LevelOneGame::DrawHud()
             renderer.Text(250, 250, dead ? L"타이투스가 쓰러졌습니다" : L"일시 정지", Gold, 1.3f);
             renderer.Text(250, 340, dead ? L"R · 집결지에서 재정비 (경험치와 능력치 유지)" : L"Esc · 계속하기", White,
                           .95f);
-            renderer.Text(250, 405, L"Tab · 튜토리얼 전환", Muted, .85f);
+            renderer.Text(250, 405, L"Tab · 구역 전환", Muted, .85f);
         }
     }
     if (!intro && !paused && !statsOpen && !dead)
@@ -1020,6 +1130,7 @@ void LevelOneGame::DrawHud()
 
 void LevelOneGame::Draw()
 {
+    PROFILE_SCOPE("level.draw");
     renderer.Begin();
     renderer.SetTime(time);
     DrawWorld();
@@ -1031,19 +1142,32 @@ void LevelOneGame::Draw()
 
 void LevelOneGame::Update(float dt)
 {
+    Profiler::Get().Context(definition.id, seed,
+                            intro       ? "intro"
+                            : paused    ? "paused"
+                            : statsOpen ? "stats"
+                            : dead      ? "dead"
+                                        : "playing");
+    PROFILE_SCOPE("level.update");
+    PROFILE_COUNT("gameplay.enemy_count", enemies.size());
+    PROFILE_COUNT("gameplay.item_count", items.size());
+    PROFILE_COUNT("gameplay.effect_count", effects.size());
+    PROFILE_COUNT("simulation.dt_ms", dt * 1000);
     scene.Update(dt);
 }
 
 void LevelOneGame::BuildScene()
 {
+    PROFILE_SCOPE("level.build_scene");
     scene.DestroyChildren(sceneryRoot.Id());
-    for (int y = 0; y < LevelMap::Width; ++y)
+    for (int y = 0; y < map.Width; ++y)
     {
-        for (int x = 0; x < LevelMap::Width; ++x)
+        for (int x = 0; x < map.Width; ++x)
         {
             const Vec2 center = map.Center(x, y);
             const int variant = (x * 13 + y * 7 + int(seed % 97)) % 19;
             Actor& tile = scene.Create("GroundTile", ActorLayer::Ground, center, sceneryRoot.Id());
+            tile.renderHalfSize = {180, 220};
             tile.draw = [this](const Actor& actor)
             {
                 const Vec2 center = actor.position;
@@ -1052,7 +1176,7 @@ void LevelOneGame::BuildScene()
                 {
                     return;
                 }
-                const float half = LevelMap::CellSize * .5f;
+                const float half = map.CellSize * .5f;
                 const Vec2 a = center + Vec2(-half, -half), b = center + Vec2(half, -half);
                 const Vec2 c = center + Vec2(half, half), d = center + Vec2(-half, half);
                 const int material = Length(actor.WorldPosition() - map.Spawn()) < 230 ? 2 : 8;
@@ -1070,6 +1194,7 @@ void LevelOneGame::BuildScene()
                     DrawActor(actor, 0);
                 };
                 Actor& ruin = scene.Add(std::move(wall), tile.Id());
+                scene.SetCollider(ruin.Id(), {48, 48}, true);
                 Actor& shadow = scene.Create("Ruin.Shadow", ActorLayer::Shadows, {}, ruin.Id());
                 shadow.draw = [this, variant](const Actor& actor)
                 {
@@ -1080,6 +1205,9 @@ void LevelOneGame::BuildScene()
                     }
                     renderer.SoftEllipse(screen + Vec2(45, 26), 104, 34, Color(0, 0, 0, .28f));
                     renderer.SoftEllipse(screen + Vec2(8, 10), 76, 29, Color(0, 0, 0, .48f));
+                    if (environmentAtlas)
+                        renderer.SpriteShadow(environmentAtlas, screen, 115, 85, variant % 3 == 0 ? 0 : 2,
+                                              variant % 3 == 1 ? 0 : 1, 4, 2, .24f);
                     if (variant % 5 == 0)
                     {
                         renderer.SoftEllipse(screen, 135, 60, Color(1.6f, .5f, .06f, .13f));
@@ -1116,16 +1244,44 @@ void LevelOneGame::BuildScene()
 
 void LevelOneGame::RebuildNavigation()
 {
-    navigation.Reset(LevelMap::Width, LevelMap::CellSize, 18);
+    PROFILE_SCOPE("navigation.build");
+    navigation.Reset(map.Width, map.CellSize, 18);
     for (ActorId id : scene.Colliders())
     {
         const Actor* actor = scene.Find(id);
-        if (!actor || !actor->IsActive() || !actor->collidable)
+        if (!actor || !actor->IsActive() || !actor->collidable ||
+            (actor->collisionEnabled && !actor->collisionEnabled()))
         {
             continue;
         }
         const Vec2 center = actor->WorldPosition();
-        const Vec2 half = actor->collisionHalfSize - Vec2(1, 1);
+        if (actor->collisionRadius > 0)
+        {
+            navigation.BlockCircle(center, actor->collisionRadius + 18);
+            continue;
+        }
+        const Vec2 half = environment ? actor->collisionHalfSize + Vec2(18, 18) : actor->collisionHalfSize - Vec2(1, 1);
         navigation.BlockRectangle(center - half, center + half);
+    }
+}
+
+void LevelOneGame::BuildMinimap()
+{
+    PROFILE_SCOPE("map.build_minimap");
+    minimapWalls.clear();
+    for (int y = 0; y < map.Width; ++y)
+    {
+        for (int x = 0; x < map.Width;)
+        {
+            if (!map.IsWall(x, y))
+            {
+                ++x;
+                continue;
+            }
+            const int begin = x;
+            while (x < map.Width && map.IsWall(x, y))
+                ++x;
+            minimapWalls.push_back({begin, y, x - begin});
+        }
     }
 }

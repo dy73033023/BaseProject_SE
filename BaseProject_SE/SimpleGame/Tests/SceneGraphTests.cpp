@@ -2,6 +2,7 @@
 // Build with Actor.cpp and SceneGraph.cpp, /std:c++14 /EHsc /Y-.
 #include "../ActorCollection.h"
 #include <cassert>
+#include <cmath>
 #include <stdexcept>
 
 struct TestActor : Actor
@@ -118,5 +119,86 @@ int main()
     {
     }
     assert(scene.DrawingParentOffset().x == 0);
+    SceneGraph culled;
+    culled.projectToScreen = [](Vec2 world)
+    {
+        return world;
+    };
+    int visibleCount = 0;
+    Actor& offscreen = culled.Create("Offscreen", ActorLayer::Ground, {-200, 200});
+    offscreen.renderHalfSize = {50, 50};
+    offscreen.draw = [&](const Actor&)
+    {
+        ++visibleCount;
+    };
+    Actor& edge = culled.Create("Edge", ActorLayer::Ground, {-25, 200});
+    edge.renderHalfSize = {50, 50};
+    edge.draw = [&](const Actor&)
+    {
+        ++visibleCount;
+    };
+    Actor& visibleChild = culled.Create("VisibleChild", ActorLayer::Ground, {300, 0}, offscreen.Id());
+    visibleChild.renderHalfSize = {50, 50};
+    visibleChild.draw = [&](const Actor&)
+    {
+        ++visibleCount;
+    };
+    culled.Draw(ActorLayer::Ground, ActorLayer::Ground);
+    assert(visibleCount == 2); // A culled parent must not hide an independently visible child.
+    SceneGraph sight;
+    for (int i = 0; i < 12; ++i)
+    {
+        Actor& wall = sight.Create("Wall", ActorLayer::World, {float(i * 90), float((i % 3) * 70)});
+        sight.SetCollider(wall.Id(), {18, 22}, true);
+    }
+    for (int i = 0; i < 50; ++i)
+    {
+        const Vec2 from(float(i * 23), -80), to(float(1100 - i * 19), 250);
+        const Vec2 delta = to - from;
+        const int steps = std::max(1, int(std::sqrt(delta.x * delta.x + delta.y * delta.y) / 8) + 1);
+        bool reference = true;
+        for (int step = 0; step <= steps; ++step)
+            reference = reference && !sight.Blocked(from + delta * (float(step) / steps), 2);
+        assert(sight.ClearLine(from, to) == reference);
+    }
+    SceneGraph spatial;
+    for (int i = 0; i < 1200; ++i)
+    {
+        const Vec2 p(float((i * 37) % 1200 - 50), float((i * 13) % 400 - 100));
+        bool expected = false;
+        for (int j = 0; j < 12; ++j)
+        {
+            const Vec2 c(float(j * 90), float((j % 3) * 70));
+            const Vec2 nearest(std::max(c.x - 18, std::min(p.x, c.x + 18)),
+                               std::max(c.y - 22, std::min(p.y, c.y + 22)));
+            const Vec2 d = p - nearest;
+            expected = expected || d.x * d.x + d.y * d.y <= 18 * 18;
+        }
+        assert(sight.Blocked(p, 18) == expected);
+    }
+    Actor& movingParent = spatial.Create("Parent", ActorLayer::World, {-210, -192});
+    Actor& circle = spatial.Create("Circle", ActorLayer::World, {}, movingParent.Id());
+    spatial.SetCircleCollider(circle.Id(), 20, true);
+    assert(spatial.Blocked({-210, -192}, 5));
+    assert(!spatial.Blocked({-181, -192}, 9));
+    assert(spatial.Blocked({-182, -192}, 9));
+    movingParent.SetWorldPosition({400, 100});
+    assert(!spatial.Blocked({-210, -192}, 5));
+    assert(spatial.Blocked({400, 100}, 5));
+    movingParent.enabled = false;
+    assert(!spatial.Blocked({400, 100}, 5));
+    movingParent.enabled = true;
+    circle.position = {100, 0};
+    spatial.Update(.016f); // Direct edits before Update are reflected in the next query.
+    assert(spatial.Blocked({500, 100}, 5));
+    Actor& dynamic = spatial.Create("Dynamic", ActorLayer::World, {800, 0});
+    spatial.SetCollider(dynamic.Id(), {10, 10});
+    assert(spatial.Blocked({800, 0}, 1));
+    dynamic.position = {1000, 0};
+    assert(!spatial.Blocked({800, 0}, 1));
+    assert(spatial.Blocked({1000, 0}, 1));
+    spatial.Destroy(circle.Id());
+    spatial.CollectGarbage();
+    assert(!spatial.Blocked({500, 100}, 5));
     return 0;
 }

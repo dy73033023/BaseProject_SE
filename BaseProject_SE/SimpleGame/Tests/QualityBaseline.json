@@ -1,0 +1,46 @@
+{
+  "date": "2026-09-27",
+  "assets": [
+    {
+      "path": "Assets/kadaku-environment.png",
+      "sha256": "cea102f46f8bd7c8740ada4623e8781d691f325a5e074e37b67ae4b60d211e66"
+    },
+    {
+      "path": "Assets/titus-deathwatch-walk.png",
+      "sha256": "b24373b231ba58a7432c70766ae7921d340818bda758dfe28fb63f7968cae459"
+    },
+    {
+      "path": "Assets/tyranids-walk.png",
+      "sha256": "ae6f696cfebc3bc94af2137feb4d4d6ee52c36860f25e49cf6aef49591a7af53"
+    }
+  ],
+  "rendering": {
+    "canvas": [
+      1280,
+      800
+    ],
+    "msaaMaxSamples": 4,
+    "bloomSize": [
+      320,
+      200
+    ],
+    "bloomPasses": 6
+  },
+  "performance": {
+    "targetFrameMs": 16.6667,
+    "primaryConfiguration": "Release x64"
+  },
+  "policy": "Preserve assets and rendering settings. Update this baseline only with reviewed visual improvement.",
+  "referenceFrames": {
+    "archive": "Tests/QualityReference.zip",
+    "levelSeed": 73033023,
+    "frames": 150,
+    "stepSeconds": 0.016666666666666666,
+    "ignoreMetricsRect": [
+      848,
+      206,
+      1252,
+      269
+    ]
+  }
+}

@@ -5,8 +5,10 @@
 class LevelMap
 {
   public:
-    static const int Width = 35;
-    static constexpr float CellSize = 96.f;
+    int Width = 35;
+    float CellSize = 96.f;
+    void Configure(int width, float cellSize, Vec2 start);
+    void RestrictToReachable(const NavigationGrid& navigation);
 
     void Generate(unsigned int seed);
     bool IsWall(int x, int y) const;
@@ -19,6 +21,7 @@ class LevelMap
     void ConfigureNavigation(NavigationGrid& navigation) const;
 
   private:
+    Vec2 spawn;
     std::vector<unsigned char> walls;
     std::vector<Vec2> floors;
 };

@@ -44,6 +44,10 @@ class Actor
     bool enabled = true;
     bool visible = true;
     Vec2 collisionHalfSize;
+    float collisionRadius = 0;
+    bool staticCollider = false;
+    // Conservative screen-space extent around the projected origin. Zero disables culling.
+    Vec2 renderHalfSize;
     bool collidable = false;
     std::function<bool()> collisionEnabled;
     std::function<void(float)> update;
@@ -54,4 +58,5 @@ class Actor
     SceneGraph* graph = nullptr;
     ActorId id = 0, parent = 0;
     bool destroyed = false;
+    bool callbackOnly = false;
 };

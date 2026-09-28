@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Profiler.h"
 #include "ModelCache.h"
 #include <windows.h>
 #include <shlobj.h>
@@ -91,6 +92,7 @@ const std::wstring& ModelCache::Status() const
 
 void ModelCache::Generate()
 {
+    PROFILE_SCOPE("model.generate");
     for (Mesh& mesh : meshes)
     {
         mesh.clear();
@@ -255,6 +257,7 @@ void ModelCache::Generate()
 
 bool ModelCache::Load(const std::wstring& path)
 {
+    PROFILE_SCOPE("model.cache_load");
     std::ifstream input(path.c_str());
     std::string magic;
     int version = 0;
@@ -310,6 +313,7 @@ bool ModelCache::Load(const std::wstring& path)
 
 bool ModelCache::Save(const std::wstring& path) const
 {
+    PROFILE_SCOPE("model.cache_save");
     const std::wstring temporary = path + L".tmp";
     std::ofstream output(temporary.c_str(), std::ios::trunc);
     output << "GSE_MODELS " << CacheVersion << '\n' << std::setprecision(9);

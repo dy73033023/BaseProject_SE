@@ -8,16 +8,24 @@ This program is free software under the What The Hell License.
 #include <iostream>
 #include <memory>
 #include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <mmsystem.h>
 #include "Dependencies/glew.h"
 #include "Dependencies/freeglut.h"
 #include "Renderer.h"
 #include "GameSession.h"
+#include "Profiler.h"
+
+#pragma comment(lib, "winmm.lib")
 
 namespace
 {
     std::unique_ptr<Renderer> renderer;
     std::unique_ptr<GameSession> game;
-    int previousTime = 0;
+    using FrameClock = std::chrono::steady_clock;
+    FrameClock::time_point previousFrame, nextFrame;
+    bool synchronizedSwap = false;
     bool visible = true;
     HWND gameWindow = nullptr;
 
@@ -25,8 +33,30 @@ namespace
     {
         if (game)
         {
+            Profiler::Get().BeginFrame();
+            const auto start = FrameClock::now();
+            float elapsed = std::min(.05f, std::chrono::duration<float>(start - previousFrame).count());
+            previousFrame = start;
+            if (GetForegroundWindow() != gameWindow || !visible)
+                game->ClearInput();
+            else
+            {
+                // Tolerate normal 60 Hz jitter without a second near-zero simulation traversal.
+                const int steps = std::max(1, int(std::ceil(elapsed / .020f)));
+                const float step = elapsed / steps;
+                PROFILE_COUNT("simulation.step_count", steps);
+                for (int i = 0; i < steps; ++i)
+                {
+                    game->Update(step);
+                }
+            }
             game->Draw();
-            glutSwapBuffers();
+            {
+                PROFILE_SCOPE("frame.present_wait");
+                glutSwapBuffers();
+            }
+            Profiler::Get().EndFrame();
+            nextFrame = start + std::chrono::microseconds(16667);
         }
     }
 
@@ -76,28 +106,25 @@ namespace
         renderer.reset();
     }
 
-    void Tick(int)
+    void ScheduleFrame()
     {
         if (!game)
             return;
-        int now = glutGet(GLUT_ELAPSED_TIME);
-        float elapsed = std::min(.10f, std::max(0.f, (now - previousTime) / 1000.f));
-        previousTime = now;
-        // Poll only our own window's focus. Clear held keys on focus loss to avoid stuck movement.
-        bool focused = GetForegroundWindow() == gameWindow;
-        if (!focused || !visible)
-            game->ClearInput();
-        else
+        if (!visible)
         {
-            while (elapsed > 0)
-            {
-                float step = std::min(elapsed, 1.f / 60.f);
-                game->Update(step);
-                elapsed -= step;
-            }
+            previousFrame = FrameClock::now();
+            PROFILE_SCOPE("frame.hidden_sleep");
+            Sleep(10);
+            return;
+        }
+        // Swap interval paces supported displays. Otherwise wait only the remainder of 16.67 ms.
+        if (!synchronizedSwap && FrameClock::now() < nextFrame)
+        {
+            PROFILE_SCOPE("frame.limiter_sleep");
+            Sleep(1);
+            return;
         }
         glutPostRedisplay();
-        glutTimerFunc(16, Tick, 0);
     }
 } // namespace
 
@@ -124,6 +151,8 @@ int main(int argc, char** argv)
     while (glGetError() != GL_NO_ERROR)
     {
     }
+    Profiler::Get().Metadata("gpu_renderer", reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
+    Profiler::Get().Metadata("gl_version", reinterpret_cast<const char*>(glGetString(GL_VERSION)));
     renderer.reset(new Renderer(1280, 800));
     if (!renderer->IsInitialized())
     {
@@ -143,8 +172,16 @@ int main(int argc, char** argv)
     glutPassiveMotionFunc(Motion);
     glutVisibilityFunc(Visibility);
     glutCloseFunc(Close);
-    previousTime = glutGet(GLUT_ELAPSED_TIME);
-    glutTimerFunc(16, Tick, 0);
+    using SetSwapInterval = BOOL(WINAPI*)(int);
+    const auto swapInterval = reinterpret_cast<SetSwapInterval>(wglGetProcAddress("wglSwapIntervalEXT"));
+    if (swapInterval)
+        synchronizedSwap = swapInterval(1) == TRUE;
+    Profiler::Get().Metadata("vsync_requested", synchronizedSwap ? "true" : "false");
+    const bool timerResolution = timeBeginPeriod(1) == TIMERR_NOERROR;
+    previousFrame = nextFrame = FrameClock::now();
+    glutIdleFunc(ScheduleFrame);
     glutMainLoop();
+    if (timerResolution)
+        timeEndPeriod(1);
     return 0;
 }
