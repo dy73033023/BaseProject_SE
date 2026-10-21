@@ -22,6 +22,18 @@ def sample():
 
 
 class MonitorTests(unittest.TestCase):
+    def test_village_and_battle_metadata(self):
+        value = sample()
+        world = value["worlds"][0]
+        world.update(world_kind="village", residents_simulating=True, wave=0)
+        world["entities"][0]["workplace"] = "의무소"
+        self.assertIs(validate(value), value)
+        for field, invalid in (("world_kind", "unknown"), ("residents_simulating", 1), ("wave", -1)):
+            changed = copy.deepcopy(value)
+            changed["worlds"][0][field] = invalid
+            with self.assertRaises(ValueError):
+                validate(changed)
+
     def test_npc_metadata(self):
         value = sample()
         npc = value["worlds"][0]["entities"][0]

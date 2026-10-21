@@ -1,138 +1,44 @@
-# 로컬 월드 모니터
+# 회색 보루 · NPC 모니터
 
-작성: 2026-10-12. C++ 게임과 분리된 HTML 화면이다. Python 3.9 이상 표준 라이브러리만 사용하며 외부 패키지·CDN·인터넷 연결이 필요 없다.
+현재 기준: 2026-10-21. 시작 마을 주민의 근황을 가장 먼저 보는 로컬 HTML 화면이다. Python 3.9 이상 표준 라이브러리와 Edge 또는 Chrome을 사용한다.
 
-## 게임과 함께 자동 실행
+## 실행과 종료
 
-2026-10-14: Visual Studio에서 빌드 후 F5/Ctrl+F5로 게임을 실행하면 모니터 서버와 별도 브라우저 창을 자동으로 연다. 솔루션 파일을 열기만 할 때는 실행하지 않는다.
+Visual Studio에서 빌드 후 F5/Ctrl+F5로 실행하면 모니터 파일을 실행 폴더의 `Monitor`로 복사하고 숨겨진 Python 서버와 독립 브라우저 창을 연다. 게임이 있는 모니터 작업 영역을 게임 62%, 관측 창 38%로 나눈다. 실행 폴더별 20000~49999 로컬 포트를 쓰며 남아 있는 해당 관측 창은 재사용한다. 브라우저 프로필은 `%LOCALAPPDATA%/SimpleGame/MonitorBrowser`다.
 
-- Python 3.9 이상(`py -3` 또는 PATH의 `python.exe`)과 Microsoft Edge 또는 Chrome이 필요하다.
-- 빌드 시 모니터 파일을 실행 파일 옆 `Monitor` 폴더로 복사한다. 서버는 콘솔 없이 별도 프로세스에서 동작한다.
-- 게임이 있는 모니터의 작업 영역을 게임 62%, 관측 창 38%로 나누어 좌우 배치한다. 내부 렌더링 해상도·에셋·효과 설정은 유지한다.
-- 실행 폴더별 고정 로컬 포트(20000~49999)를 사용한다. 같은 출력 경로로 다시 실행하면 남아 있는 관측 창을 찾아 재사용한다. 일반 브라우저와 분리된 프로필은 `%LOCALAPPDATA%/SimpleGame/MonitorBrowser`에 저장한다.
-- 게임 창을 닫으면 자동 서버도 종료한다. 브라우저 창은 마지막 상태를 확인할 수 있도록 남으며 연결 중단을 표시한다. 브라우저만 닫아도 게임은 계속된다.
-- 자동 실행 실패 시 게임은 계속 동작한다. Python에서 발생한 오류는 실행 폴더의 `Monitor/launch-error.log`, Python/스크립트 검색 실패는 Visual Studio 디버그 출력에서 확인한다. 포트 충돌이나 브라우저 미설치 시 아래 수동 실행을 사용할 수 있다.
+게임 종료 시 자동 서버는 종료하고 브라우저는 마지막 상태를 표시한다. 자동 실행 실패는 실행 폴더의 `Monitor/launch-error.log` 또는 Visual Studio 디버그 출력에서 확인한다. Python 검색은 `py -3`, `python.exe` 순서다. 프로그램 파일을 열기만 해서는 실행하지 않는다.
 
-자동 창 배치의 실제 게임 실행 검증은 사용자 확인 대상이다.
+수동 실행: `Monitor/StartMonitor.cmd`, 또는 `python Monitor/server.py --snapshot "실행폴더/Monitor/world-state.json" --port 8765`. `--snapshot`은 여러 개 지정 가능하고 `--no-browser`로 서버만 실행할 수 있다. 같은 출력 폴더의 게임 여러 개는 같은 파일을 쓰므로 출력 경로당 한 게임을 대상으로 한다. 서버는 127.0.0.1에만 바인딩한다.
 
-## 수동 실행
+## 첫 화면
 
-1. 평소처럼 Visual Studio에서 게임을 빌드하고 실행한다. 새 게임 코드가 실행되면 실행 파일 옆 `Monitor/world-state.json`이 0.5초마다 갱신된다.
-2. 저장소의 `Monitor/StartMonitor.cmd`를 실행한다. Python이 PATH에 있어야 한다.
-3. 기본 브라우저에 `http://127.0.0.1:8765/`가 열린다. 브라우저 설정 때문에 탭으로 열리면 화면의 **별도 창으로 열기**를 누른다. 브라우저의 로컬 팝업 허용이 필요할 수 있다.
-4. 종료는 모니터 서버 콘솔에서 Ctrl+C. 브라우저를 닫아도 게임은 계속 동작한다.
+- 마을 NPC 수·활동 인원·지원 가능 인원·관심 인원, 최근 관측된 행동 변화 5개.
+- 이름/근무지 검색, 역할·행동 필터, 관심 NPC만 보기. 관심 NPC를 목록 위에 정렬한다.
+- 이름·역할·근무지·행동·치료/상점 지원 상태가 기본 정보다. 체력과 좌표는 개별 펼치기로 본다.
+- 전장 공세·적 수·소지품·의뢰·다른 월드는 하단 펼치기다. FPS·Draw Call·내부 ID를 기본 카드에 반복 표시하지 않는다.
+- 관심 목록은 최대 128명, 브라우저 저장소에 유지한다. 프로젝트·세션·월드·Actor ID로 구분해 재시작한 다른 NPC로 바꾸지 않는다. 현재 목록에 없는 관심 대상은 별도 해제 영역에 둔다.
 
-HTML을 파일로 직접 여는 대신 위 로컬 주소로 접속한다. JSON 파일을 직접 읽는 브라우저 보안 제약을 로컬 서버가 처리한다. 서버는 127.0.0.1에만 연결하며 LAN/인터넷에는 공개하지 않는다. 게임을 먼저 실행하지 않아도 대기 화면이 열린다.
+근황은 매 수신 값의 실제 상태 차이를 비교한 관측 기록이다. 첫 수신 인원이나 오래된 수신값으로 새 사건을 만들지 않는다. 0.5초 간격으로 갱신하고 3초 이상 오래되거나 연결이 끊기면 마지막 값임을 표시한다. NPC는 현재 비전투 지원 인원으로 피해/사망 시스템이 없다. 웹에서는 조회·검색·관심 등록만 하며 NPC 제어 명령은 보내지 않는다.
 
-기본 감시 경로는 `BaseProject_SE/x64/Debug/Monitor/world-state.json`과 `BaseProject_SE/x64/Release/Monitor/world-state.json`이다. 같은 `source_id` 중 최신 세션의 데이터를 표시한다. 다른 출력 폴더를 쓰면 다음과 같이 지정한다.
+## 게임과 JSON 계약
 
-```text
-python Monitor/server.py --snapshot "C:/MyGame/Monitor/world-state.json" --port 8766
-```
+C++ 메인 스레드에서 읽은 스냅샷을 별도 쓰기 스레드가 실행 파일 옆 `Monitor/world-state.json`에 임시 파일 후 원자 교체한다. 단일 최신 스냅샷만 유지한다. 웹 조회는 `GET /api/state`, 다른 프로젝트의 JSON 수신은 `POST /api/snapshot`이다. `Content-Type: application/json`으로 전체 스냅샷을 보내며 부분 변경 메시지가 아니다. 허용 Host/Origin은 동일한 로컬 주소로 제한한다.
 
-`--snapshot`은 여러 번 지정할 수 있다. 이미 사용 중인 포트는 `--port`로 바꾼다. 자동 브라우저 열기가 필요 없으면 `--no-browser`를 사용한다. 한 실행 경로에서 게임을 여러 개 동시에 실행하면 같은 스냅샷 파일을 사용하므로 현재 파일 연결 방식은 경로당 게임 한 개를 대상으로 한다.
+필수 최상위 필드: `schema_version:1`, `type:"world_snapshot"`, `source_id`, `session_id`, 증가하는 `sequence`, `captured_at_unix_ms`, `worlds`.
 
-## 표시 정보
+월드 필수 필드: `world_id`, `name`, `loaded`, `active`, `state`, `towns[{town_id,name}]`, `entities`. 엔티티 필수 필드: `entity_id`, `town_id`, `kind`(npc/monster/player), `name`, `state`, `health`, `max_health`, `position{x,y}`. ID는 프로젝트/세션/월드 범위로 해석한다. 동일 세션의 중복/역순 sequence와 이전 세션의 오래된 데이터는 무시한다.
 
-- 프로젝트/source → 월드 → 마을·구역으로 구분하고 각각 검색/필터링한다.
-- 마을·구역마다 월드 진행 상태, 적대 개체 존재 여부, 살아 있는 NPC 수와 몬스터 수를 보여준다.
-- 개체별 이름·ID·종류·행동 상태·현재/최대 체력·위치를 표시한다. 목록은 100개 단위로 페이지를 넘길 수 있다.
-- NPC는 `kind=npc`인 비전투 개체다. 몬스터와 플레이어는 NPC 수에 중복 집계하지 않는다. 생존 수는 health>0 및 state!=dead 기준이다. 사망 개체도 수신 배열에 있으면 상세 목록에 남는다.
-- 미로딩 월드의 수는 0으로 확정하지 않고 미확인으로 표시한다. 비활성 월드는 `suspended`로 표시한다.
-- 마지막 생성/수신 후 3초가 지나면 오래된 값으로 표시한다. 서버 연결 실패도 마지막 정상 값을 유지하되 갱신 중단을 명시한다. 연결이 돌아오면 자동 갱신한다.
-- 현재 게임은 포커스를 잃으면 시뮬레이션을 멈추는 기존 동작을 유지한다. 모니터를 클릭한 동안 위치가 멈추는 이유를 화면에 표시하고, 스냅샷 갱신은 계속한다.
+새 선택 필드:
 
-2026-10-14: 집결지와 통신 거점마다 최대 8명, 월드당 최대 32명의 실제 NPC Actor를 배치한다. 경비병·정찰병·의무병·보급관·기술병·피난민을 구분한다. 구역 경계는 집결지/거점 중심의 반경 450 사각 영역이며, 밖은 ‘미분할 구역’이다. 겹치는 구역은 먼저 등록한 경계를 적용한다. 현재 구역과 소속 구역은 별도로 표시한다. 주민이 사는 완성된 마을 건축·경제 시스템을 구현했다는 뜻은 아니다. 미로딩 튜토리얼을 관측 때문에 강제로 로딩하지 않는다.
+- 월드 `world_kind`: village/battlefield. 시작 마을은 `kadaku_village`, 전장은 `kadaku_battlefield`.
+- `residents_simulating`: 마을 배경 갱신 여부. 마을은 플레이어가 전장에 있어도 주민을 갱신한다. 최상위 `simulation_running:false`이면 게임 창 비활성으로 전체 갱신이 정지한 상태다.
+- `wave`: 공세 번호, 마을은 0. `activities{credits,salvage,finished,contracts}`는 의뢰/소지품이다.
+- NPC `role`, `workplace`, `home_town_id`, `ai_tier`, `threatened`, `service_ready_in_seconds`.
 
-## NPC 조회와 관심 목록
+월드 최대 32개, 구역 최대 128개/월드, 총 엔티티 최대 10000개/프로젝트, 본문 최대 2MiB, 프로젝트 최대 32개. 유한한 숫자·체력 범위·구역 참조·중복 ID·선택 필드를 검증한다. 미로딩 월드는 인원 0을 확정하지 않는다. 실제 NPC는 마을 32명이며 전장에는 배치하지 않는다. 마을 밖으로 전장 적을 공유하지 않는다.
 
-- 사용자가 선택한 관리 범위는 **상태 조회·필터·관심 NPC 추적**이다. 웹에서 NPC 행동을 변경하는 명령은 보내지 않는다.
-- 월드·현재 구역·종류·NPC 역할·행동 상태·이름/ID/역할 검색을 조합할 수 있다. 구역별 전체 인원 집계는 개별 검색 필터와 무관하다.
-- NPC의 역할, 현재 행동, 체력, 위치, 소속 구역, AI 활성 범위, 의료/탄약 지원 재사용 대기를 표시한다. 원거리 대기는 전체 AI를 계속 실행 중이라는 뜻이 아니다.
-- 관심 등록은 브라우저 저장소에 최대 128명까지 유지한다. 프로젝트·실행 세션·월드·Actor ID를 함께 사용해 게임 재시작 후 ID가 재사용되어도 다른 NPC로 바꾸어 추적하지 않는다.
-- 관심 카드는 월드 필터와 무관하게 보인다. 삭제·새 탐사·세션 변경으로 사라진 NPC는 수신 목록에 없다고 표시하고, 서버 연결이 끊기면 마지막 값임을 명시한다. 이전 항목은 관심 해제로 정리한다.
-- 현재 NPC는 비전투 지원 인원이며 적의 공격 대상이 아니다. 체력 100은 실제 현재 모델 값이며 NPC 피해·사망·전투 AI는 후속 과제다. 웹 UI가 이를 임의로 시뮬레이션하지 않는다.
+계측: `monitor.world_snapshot`, `monitor.publish`, `monitor.snapshot_bytes`, `village.background_update`, `npc.*`. 최종 학기 프로젝트의 통합 방식은 미정이며 이 로컬 연결이 최종 네트워크 구조를 고정하지 않는다.
 
-NPC JSON의 선택 필드: `role`(guard/scout/medic/quartermaster/engineer/resident), `home_town_id`, `ai_tier`(active/distant), `threatened`(boolean), `service_ready_in_seconds`(0 이상의 유한 숫자). 기존 필드만 보내는 외부 프로젝트도 수신할 수 있다. 이 확장은 최종 프로젝트 통합 방식을 결정하지 않는다.
+## 검증
 
-관심 목록·검색 검사는 `node Monitor/test_npc_view.js`, JSON 검사는 `python -m unittest discover -s Monitor -p test_server.py -v`로 실행한다. 이번 변경에서는 순수 데이터 테스트 5개 및 JavaScript 검사만 수행했다. 네트워크/파일 I/O 테스트, 게임 빌드 및 실제 브라우저 화면 검증은 수행하지 않았다.
-
-## 게임 연결과 성능
-
-`LevelOneGame::MonitorSnapshot()`이 게임 메인 스레드에서 Actor 상태를 읽는다. `GameSession`은 첫 레벨과 이미 로딩된 튜토리얼을 함께 내보낸다. 렌더링이나 시뮬레이션 상태를 변경하지 않는다.
-
-`WorldMonitor`는 500ms 간격으로 최신 전체 스냅샷을 전달받는다. 파일 쓰기는 별도 스레드에서 임시 파일 작성 후 교체한다. 대기 데이터는 최신 한 개로 대체하므로 프레임 수에 비례해 큐나 로그 파일이 늘어나지 않는다. 파일 기록 실패는 `write_failure_count`와 디버그 출력으로 확인한다. 실시간 상태는 장기 성능 이력을 위한 기존 Profiler JSONL과 별도다.
-
-계측 이름은 `monitor.world_snapshot`, `monitor.publish`(CPU ms), `monitor.snapshot_bytes`(월드 배열 문자열 크기, 바이트)다. 백그라운드 쓰기 스레드에서 메인 스레드 전용 Profiler API를 호출하지 않는다. 이번 변경의 실제 FPS/저장 비용은 게임 실행 후 측정해야 한다.
-
-게임에 주민 Actor를 추가할 때 `RegisterNpcMonitor(actorId, readState)`로 표시 이름·상태·체력 읽기 함수를 등록한다. SceneGraph에서 찾을 수 없는 삭제된 Actor는 건너뛴다. 제거 시 빈 함수를 전달해 등록도 해제한다. 읽기 함수는 상태를 바꾸거나 I/O를 하지 않아야 하며, SceneGraph가 소유한 Actor ID만 사용한다.
-
-`LevelDefinition.monitorRegions`에 마을 ID·한국어 이름·월드 좌표 직사각형을 추가하면 개체 위치로 자동 소속을 판정한다. 최소 좌표는 포함, 최대 좌표는 제외하며 겹치면 먼저 등록된 구역이 우선한다. ID는 월드 안에서 유일해야 하고 `field`는 미분할 구역용 예약 ID다. 어떤 경계에도 포함되지 않으면 `field`에 속한다. 지형·충돌·게임 규칙에는 영향을 주지 않는 관측용 경계다.
-
-## JSON 메시지 계약 v1
-
-기본 파일 연결과 다른 프로젝트의 HTTP 연결 모두 같은 전체 스냅샷을 사용한다. 문자 인코딩은 UTF-8이다.
-
-```json
-{
-  "schema_version": 1,
-  "type": "world_snapshot",
-  "source_id": "another_project",
-  "session_id": "unique-process-start-id",
-  "sequence": 1,
-  "captured_at_unix_ms": 1791763200000,
-  "worlds": [{
-    "world_id": "world_a",
-    "name": "예시 월드",
-    "loaded": true,
-    "active": true,
-    "state": "playing",
-    "towns": [{"town_id": "town_a", "name": "예시 마을"}],
-    "entities": [{
-      "entity_id": "npc_001",
-      "town_id": "town_a",
-      "kind": "npc",
-      "name": "예시 상인",
-      "state": "idle",
-      "health": 100,
-      "max_health": 100,
-      "position": {"x": 120, "y": 80}
-    }]
-  }]
-}
-```
-
-위 데이터는 형식 설명용이다. 전송할 때 시각은 현재 Unix 밀리초로 바꾼다. 자동 데모 데이터는 전송하지 않는다.
-
-| 필드 | 의미 |
-|---|---|
-| source_id | 프로젝트/상태 제공자 ID. 여러 프로젝트는 서로 다른 ID 사용 |
-| session_id | 프로세스 시작마다 달라지는 ID. 재시작 후 sequence 초기화 구분 |
-| sequence | 같은 세션에서 증가하는 0 이상의 정수. 중복/역순 메시지는 무시 |
-| captured_at_unix_ms | 상태를 읽은 UTC Unix 밀리초. 오래된 파일·세션을 식별 |
-| world_id / town_id | 제공자 내 월드 ID / 월드 내 마을 ID |
-| entity_id | 해당 월드 안에서 유일한 문자열. 전체 키는 source/world/entity 조합 |
-| kind | npc, monster, player 중 하나 |
-| state | 안정적인 영어 상태 이름. 알려진 값은 한국어로 표시, 확장 값은 원문 표시 |
-| health / max_health | 유한한 수, 0 ≤ health ≤ max_health, max_health > 0 |
-| position.x / y | 각 월드의 월드 좌표. 프로젝트별 거리 단위가 같다고 가정하지 않음 |
-
-`simulation_running`, `draw_call_count`, `write_failure_count`, 월드의 `seed`는 현재 게임이 제공하는 추가 정보다. 다른 프로젝트는 생략할 수 있다.
-
-한 메시지는 해당 source의 **전체 현재 월드 목록**이다. 새 메시지를 받으면 이전 스냅샷을 교체하므로 빠진 개체는 목록에서 제거된다. 미로딩 월드는 loaded=false, active=false, entities=[]로 명시한다. delta/부분 갱신 메시지는 v1에서 지원하지 않는다.
-
-제한: 요청 2MiB, source 32개, source당 월드 32개, 월드당 마을 128개, source당 개체 10,000개, 필수 문자열 256자. 형식 오류·중복 ID·알 수 없는 마을 참조·비정상 체력/좌표는 거절하며 마지막 정상 상태를 보존한다. 프로젝트 간 PC 시계가 같다는 로컬 전제가 있다. 원격 통합 시 시계 보정·인증·세션 소유권을 다시 설계해야 한다.
-
-## 이후 프로젝트 통합
-
-현재 수신 지점은 `POST http://127.0.0.1:8765/api/snapshot`, Content-Type은 application/json이다. 브라우저는 `GET /api/state`에서 모은 JSON을 500ms마다 받아 표시한다. 다른 프로젝트는 위 계약에 맞춘 어댑터만 추가하면 된다. 별도 엔진이나 게임 클래스를 공유할 필요는 없다.
-
-학기 종료 후 통합 방식을 결정한다는 요구를 유지한다. 지금 TCP/WebSocket, 공유 프로세스, 서버 권위 방식 중 하나를 최종 통합 방식으로 확정하지 않는다. 최종 전송 방식이 달라져도 수신 어댑터에서 v1 스냅샷으로 변환할 수 있게 한다.
-
-**월드간 실제 이동은 이번 변경에서 구현하지 않는다.** 현재 Tab은 기존 두 장면 전환 그대로다. 미래 월드 이동에는 공통 플레이어 식별자, 대상 월드 소유권, 이전/새 월드의 개체 이관 순서, 실패 시 복구를 먼저 정해야 한다. 통합 시 `global_entity_id` 같은 이동용 식별자를 버전 명세에 추가하고, 원본 월드에서 제거된 개체가 대상 월드에 반영되도록 일관된 스냅샷을 발행한다. 현재 로컬 ActorId가 프로젝트 전체에서 유일하다고 가정하지 않는다.
-
-## 확인 범위
-
-`python -m unittest discover -s Monitor -p test_server.py -v`: JSON 검증, 전체 교체/역순 무시, 재시작/오래된 값, 다중 제공자/월드 이동 데이터, 손상 파일 보존, 실제 로컬 HTTP 수신/외부 Origin 거절을 검사한다. `node --check Monitor/app.js`로 JavaScript 구문을 검사한다.
-
-게임 빌드·실행 및 브라우저의 최종 배치/실제 게임 연동은 사용자 확인 대상이다. 테스트의 월드 이동은 수신 데이터 변경 검사이며 실제 캐릭터 이동 기능 검사가 아니다.
+`node Monitor/test_npc_view.js`는 관심 식별자·검색·마을 우선 선택·근황 관측을 검사한다. `python -m unittest discover -s Monitor -p test_server.py -v`는 데이터와 파일/HTTP 경로 전체를 검사한다. 이번에는 네트워크·임시 파일 I/O를 제외한 순수 데이터 6개와 JavaScript 검사를 수행했다. 실제 게임·브라우저 실행 및 60FPS 성능 검증은 사용자 확인 대상이다.

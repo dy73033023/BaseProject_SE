@@ -96,7 +96,7 @@ bool LevelMap::Connected() const
 void LevelMap::Generate(unsigned int seed)
 {
     PROFILE_SCOPE("map.generate");
-    Configure(35, 96, Vec2(1680, 1680));
+    Configure(75, 96, Vec2(3600, 3600));
     std::mt19937 random(seed);
     walls.assign(Width * Width, 0);
     floors.clear();
@@ -112,7 +112,7 @@ void LevelMap::Generate(unsigned int seed)
     // Only accept obstacles that preserve four-way connectivity. A 96-unit passage
     // comfortably fits the 18-unit player/enemy radius, including around corners.
     std::uniform_int_distribution<int> coordinate(2, Width - 3);
-    for (int attempt = 0; attempt < 310; ++attempt)
+    for (int attempt = 0; attempt < 900; ++attempt)
     {
         const int x = coordinate(random);
         const int y = coordinate(random);

@@ -24,6 +24,7 @@ class NpcActor : public Actor
 
     NpcRole role;
     std::wstring displayName;
+    std::wstring workplace;
     std::string homeTown, state = "idle";
     Vec2 home, target, facing = {1, 0};
     Vec2 visualPosition;

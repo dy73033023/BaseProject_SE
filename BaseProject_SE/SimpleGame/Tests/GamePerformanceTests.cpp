@@ -120,6 +120,7 @@ int main(int argc, char** argv)
     Measure(alternate, renderer, prefix + "-alternate");
     GameplayContractTests::Verify(level);
     GameplayContractTests::Verify(alternate);
+    GameplayContractTests::VerifyVillage(renderer);
     std::cout << "Shared gameplay contract: passed on two open-world seeds\n";
     return glGetError() == GL_NO_ERROR ? 0 : 1;
 }

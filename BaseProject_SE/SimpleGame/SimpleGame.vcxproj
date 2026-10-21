@@ -172,6 +172,7 @@
     <ClInclude Include="LevelOneGame.h" />
     <ClInclude Include="NpcActor.h" />
     <ClInclude Include="WorldActivities.h" />
+    <ClInclude Include="VillageEnvironment.h" />
     <ClInclude Include="LevelDefinition.h" />
     <ClInclude Include="Profiler.h" />
     <ClInclude Include="WorldMonitor.h" />
@@ -208,6 +209,8 @@
     <ClCompile Include="LevelOneGame.cpp" />
     <ClCompile Include="LevelOneNpcs.cpp" />
     <ClCompile Include="LevelOneActivities.cpp" />
+    <ClCompile Include="VillageEnvironment.cpp" />
+    <ClCompile Include="WorldTravel.cpp" />
     <ClCompile Include="LevelMap.cpp">
       <PrecompiledHeader Condition="'$(Configuration)'=='Debug'">NotUsing</PrecompiledHeader>
       <Optimization Condition="'$(Configuration)'=='Debug'">MaxSpeed</Optimization>

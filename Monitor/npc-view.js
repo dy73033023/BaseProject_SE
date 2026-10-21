@@ -11,7 +11,7 @@ const NpcView = (() => {
     }
 
     function matches(entity, filter, tracked) {
-        const search = `${entity.name} ${entity.entity_id} ${roles[entity.role] || entity.role || ""}`.toLocaleLowerCase();
+        const search = `${entity.name} ${entity.entity_id} ${entity.workplace || ""} ${roles[entity.role] || entity.role || ""}`.toLocaleLowerCase();
         return (!filter.kind || entity.kind === filter.kind)
             && (!filter.role || entity.role === filter.role)
             && (!filter.state || entity.state === filter.state)
@@ -36,7 +36,29 @@ const NpcView = (() => {
         }
     }
 
-    return {roles, key, matches, readTracking};
+    function villageWorlds(sources) {
+        return sources.flatMap(source => source.snapshot.worlds
+            .filter(world => world.world_kind === "village" || world.world_id === "kadaku_village")
+            .map(world => ({...world, source})));
+    }
+
+    function recentChanges(previous, rows, at) {
+        const events = [];
+        const next = new Map();
+        for (const row of rows) {
+            const old = previous.get(row.key);
+            next.set(row.key, row);
+            if (!old || row.stale) continue;
+            if (old.state !== row.state) {
+                events.push({name: row.name, state: row.state, at});
+            } else if (old.service_ready_in_seconds > 0 && row.service_ready_in_seconds === 0) {
+                events.push({name: row.name, state: "service_ready", at});
+            }
+        }
+        return {next, events};
+    }
+
+    return {roles, key, matches, readTracking, villageWorlds, recentChanges};
 })();
 
 if (typeof module !== "undefined") module.exports = NpcView;

@@ -19,3 +19,16 @@ assert.deepEqual(view.readTracking(JSON.stringify([{key, name: "미라"}, {key, 
     [{key, name: "미라"}]);
 assert.equal(view.readTracking(JSON.stringify(Array.from({length: 200}, (_, i) => ({key: String(i), name: "NPC"})))).length, 128);
 console.log("NPC monitoring checks passed: identity isolation, filters, saved tracking validation and limits.");
+
+const village = {world_id: "kadaku_village", world_kind: "village", entities: []};
+const battlefield = {world_id: "kadaku_battlefield", world_kind: "battlefield", entities: []};
+const sources = [{snapshot: {...snapshot, worlds: [battlefield, village]}}];
+assert.equal(view.villageWorlds(sources).length, 1);
+assert.equal(view.villageWorlds(sources)[0].world_id, "kadaku_village");
+const initial = {key: "npc", name: "미라", state: "working", service_ready_in_seconds: 0, stale: false};
+assert.equal(view.recentChanges(new Map(), [initial], 100).events.length, 0);
+const old = new Map([[initial.key, initial]]);
+assert.equal(view.recentChanges(old, [{...initial, state: "talking"}], 200).events[0].state, "talking");
+assert.equal(view.recentChanges(old, [{...initial, state: "talking", stale: true}], 200).events.length, 0);
+assert.equal(view.matches({...entity, workplace: "의무소"}, {...filter, search: "의무소"}, true), true);
+console.log("Village priority, workplace search and observed activity checks passed.");

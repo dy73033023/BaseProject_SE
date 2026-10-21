@@ -15,6 +15,7 @@ struct LevelEnvironmentContext
     const Vec2& camera;
     const float& time;
     GLuint environmentAtlas;
+    GLuint settlementAtlas = 0;
 };
 
 class LevelEnvironment
@@ -33,9 +34,11 @@ struct MonitorRegion
 
 struct LevelDefinition
 {
+    bool safeVillage = false;
+    Vec2 transportPosition;
     std::vector<MonitorRegion> monitorRegions;
-    std::string id = "kadaku_hunt";
-    std::wstring title = L"카다쿠 변경 · 자유 탐사";
+    std::string id = "kadaku_battlefield";
+    std::wstring title = L"카다쿠 변경 · 티라니드 전장";
     std::wstring description = L"집결지의 의뢰를 받아 폐허를 수색하고 끊어진 통신망을 복구하십시오.";
     std::wstring marineAsset = L"titus-deathwatch-walk.png";
     std::wstring enemyAsset = L"tyranids-walk.png";

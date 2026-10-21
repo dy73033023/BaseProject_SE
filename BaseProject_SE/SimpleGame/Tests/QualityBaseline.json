@@ -1,5 +1,5 @@
 {
-  "date": "2026-09-27",
+  "date": "2026-10-21",
   "assets": [
     {
       "path": "Assets/kadaku-environment.png",
@@ -12,6 +12,10 @@
     {
       "path": "Assets/tyranids-walk.png",
       "sha256": "ae6f696cfebc3bc94af2137feb4d4d6ee52c36860f25e49cf6aef49591a7af53"
+    },
+    {
+      "path": "Assets/kadaku-settlement.png",
+      "sha256": "daf7bd684eb3e35fb29e2dbe67cde3f7b408d16e265796fa7ca06187279b70e3"
     }
   ],
   "rendering": {

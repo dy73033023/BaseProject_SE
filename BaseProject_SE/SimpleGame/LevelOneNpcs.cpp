@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "LevelOneGame.h"
 #include "Profiler.h"
+#include "VillageEnvironment.h"
 #include <algorithm>
 #include <cmath>
 
@@ -17,71 +18,70 @@ void LevelOneGame::BuildNpcs()
     PROFILE_SCOPE("npc.build_population");
     npcs.clear();
     npcRegions.clear();
-    std::vector<Vec2> centers{map.Spawn()};
-    for (const Outpost& outpost : outposts)
+    if (!definition.safeVillage)
+        return;
+    npcRegions.push_back({"starting_village", L"회색 보루", {0, 0}, {5280, 5280}});
+
+    struct Station
     {
-        centers.push_back(outpost.position);
-    }
-    const NpcRole roles[] = {NpcRole::Guard,         NpcRole::Guard,    NpcRole::Scout,    NpcRole::Medic,
-                             NpcRole::Quartermaster, NpcRole::Engineer, NpcRole::Resident, NpcRole::Resident};
-    const wchar_t* names[] = {L"카엘", L"바렌", L"레나", L"미라", L"오렌", L"세라", L"엘린", L"다린"};
-    for (size_t site = 0; site < centers.size(); ++site)
+        NpcRole role;
+        Vec2 position;
+        const wchar_t* workplace;
+        int count;
+    };
+
+    const Station stations[] = {{NpcRole::Guard, VillageLayout::Command(), L"지휘소 경계", 3},
+                                {NpcRole::Guard, VillageLayout::Landing() + Vec2(-192, 384), L"출격장 경계", 3},
+                                {NpcRole::Scout, VillageLayout::Command() + Vec2(-384, 384), L"정찰 대기소", 4},
+                                {NpcRole::Medic, VillageLayout::Medical(), L"의무소", 3},
+                                {NpcRole::Quartermaster, VillageLayout::Supplies(), L"보급창고", 3},
+                                {NpcRole::Engineer, VillageLayout::Workshop(), L"정비소", 4},
+                                {NpcRole::Resident, VillageLayout::Residences(), L"거주 구역", 6},
+                                {NpcRole::Resident, VillageLayout::Residences() + Vec2(384, 192), L"거주 구역", 6}};
+    const wchar_t* names[] = {L"카엘", L"레나", L"미라", L"오렌", L"세라", L"엘린"};
+    int serial = 0;
+    for (const Station& station : stations)
     {
-        const Vec2 center = centers[site];
-        const std::string id = "npc_camp_" + std::to_string(site);
-        const std::wstring name = site == 0 ? L"전방 집결지" : L"통신 거점 " + std::to_wstring(site);
-        npcRegions.push_back({id, name, center - Vec2(450, 450), center + Vec2(450, 450)});
-        std::vector<Vec2> candidates;
-        for (Vec2 position : map.Floors())
+        for (int member = 0; member < station.count; ++member)
         {
-            const float distance = NpcDistance(position - center);
-            if (distance < 350 && distance > 70 && navigation.Reachable(position) && !scene.Blocked(position, 18))
+            const Vec2 desired = station.position + Vec2(120 + (member % 3) * 96.f, 144 + (member / 3) * 96.f);
+            Vec2 position;
+            float best = 240 * 240;
+            bool found = false;
+            for (Vec2 point : map.Floors())
             {
-                candidates.push_back(position);
-            }
-        }
-        std::stable_sort(candidates.begin(), candidates.end(),
-                         [center](Vec2 a, Vec2 b)
-                         {
-                             return NpcDistance(a - center) < NpcDistance(b - center);
-                         });
-        int member = 0;
-        for (Vec2 position : candidates)
-        {
-            bool occupied = false;
-            for (const NpcActor& other : npcs)
-            {
-                occupied = occupied || NpcDistance(position - other.home) < 65;
-            }
-            if (occupied)
-            {
-                continue;
-            }
-            NpcActor npc(position, roles[member]);
-            npc.displayName = std::wstring(names[member]) + L" " + std::to_wstring(site + 1);
-            npc.homeTown = id;
-            npc.nearby = NpcDistance(position - player) < 1200;
-            npc.state = npc.nearby ? "idle" : "dormant";
-            npc.decisionTime = float(member) * .07f;
-            npc.route[0] = position;
-            npc.routeCount = 1;
-            for (Vec2 point : candidates)
-            {
-                const float distance = NpcDistance(point - position);
-                if (distance > 65 && distance < 210 && scene.ClearLine(position, point))
+                const Vec2 delta = point - desired;
+                const float score = delta.x * delta.x + delta.y * delta.y;
+                if (score >= best || !navigation.Reachable(point) || scene.Blocked(point, 18))
+                    continue;
+                bool occupied = false;
+                for (const NpcActor& other : npcs)
+                    occupied = occupied || NpcDistance(point - other.home) < 65;
+                if (!occupied)
                 {
-                    npc.route[npc.routeCount++] = point;
-                    if (npc.routeCount == int(npc.route.size()))
-                    {
-                        break;
-                    }
+                    best = score;
+                    position = point;
+                    found = true;
                 }
             }
-            npcs.push_back(npc);
-            if (++member == 8)
+            if (!found)
+                continue;
+            NpcActor npc(position, station.role);
+            npc.displayName = std::wstring(names[int(station.role)]) + L" " + std::to_wstring(++serial);
+            npc.workplace = station.workplace;
+            npc.homeTown = "starting_village";
+            npc.nearby = true;
+            npc.decisionTime = float(serial % 8) * .07f;
+            npc.route[0] = position;
+            npc.routeCount = 1;
+            // Role-specific routines remain inside the workplace instead of crossing the village.
+            for (Vec2 offset : {Vec2(96, 0), Vec2(96, 96), Vec2(0, 96)})
             {
-                break;
+                const Vec2 point = position + offset;
+                if (navigation.Reachable(point) && !scene.Blocked(point, 18) && scene.ClearLine(position, point))
+                    npc.route[npc.routeCount++] = point;
             }
+            npcs.push_back(npc);
         }
     }
     PROFILE_COUNT("npc.population_count", npcs.size());
@@ -98,7 +98,7 @@ void LevelOneGame::UpdateNpcs(float dt)
         if (npc.decisionTime <= 0)
         {
             PROFILE_COUNT("npc.decision_count", 1);
-            npc.nearby = NpcDistance(npc.position - player) < 1200;
+            npc.nearby = definition.safeVillage || NpcDistance(npc.position - player) < 1200;
             npc.decisionTime = npc.nearby ? .5f : 2.f;
             npc.threatened = false;
             if (!npc.nearby)
@@ -205,7 +205,10 @@ void LevelOneGame::DrawNpc(const NpcActor& npc)
         renderer.Text(screen.x - 58, screen.y - 126, npc.displayName + L" · " + npc.RoleName(), npc.Tint(), .55f);
         const bool contact = npc.role == NpcRole::Guard || npc.role == NpcRole::Scout || npc.role == NpcRole::Engineer;
         renderer.Text(screen.x - 34, screen.y - 106,
-                      npc.threatened ? L"주변 위험" : contact ? L"E 의뢰 / 보고" : npc.role == NpcRole::Quartermaster ? L"E 상점" : L"E 대화",
+                      npc.threatened                       ? L"주변 위험"
+                      : contact                            ? L"E 의뢰 / 보고"
+                      : npc.role == NpcRole::Quartermaster ? L"E 상점"
+                                                           : L"E 대화",
                       npc.Tint(), .55f);
     }
 }

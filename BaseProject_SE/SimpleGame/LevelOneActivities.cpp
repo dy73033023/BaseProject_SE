@@ -8,19 +8,25 @@ void LevelOneGame::BuildActivities()
 {
     PROFILE_SCOPE("activities.build");
     std::vector<Vec2> placed;
+    std::vector<Vec2> eligible;
+    for (Vec2 point : map.Floors())
+    {
+        const Vec2 delta = point - map.Spawn();
+        if (delta.x * delta.x + delta.y * delta.y >= 300 * 300 && navigation.Reachable(point) &&
+            !scene.Blocked(point, 18))
+            eligible.push_back(point);
+    }
     // Greedy spreading uses reachable floors and leaves combat RNG untouched.
     for (int index = 0; index < 12; ++index)
     {
         float best = 0;
         Vec2 chosen;
-        for (Vec2 point : map.Floors())
+        for (Vec2 point : eligible)
         {
             const auto distance = [](Vec2 a)
             {
                 return std::sqrt(a.x * a.x + a.y * a.y);
             };
-            if (distance(point - map.Spawn()) < 300 || !navigation.Reachable(point) || scene.Blocked(point, 18))
-                continue;
             float score = distance(point - map.Spawn());
             for (Vec2 other : placed)
                 score = std::min(score, distance(point - other));
@@ -48,14 +54,13 @@ void LevelOneGame::DiscussContract(int index)
         Notify(std::wstring(L"의뢰 수락 · ") + WorldActivities::Title(index) + L" · Tab 수첩에서 목표 확인");
         return;
     }
-    const int reward = activities.Claim(index, kills, SecuredOutposts(), int(outposts.size()));
+    const int reward = activities.Claim(index, kills, activities.securedRelays, 3);
     if (reward > 0)
     {
         GainExperience(reward);
-        Notify(activities.Finished()
-                   ? L"변경 작전 완료 · 보급과 통신이 돌아왔습니다. 자유 탐험을 계속할 수 있습니다."
-                   : std::wstring(L"의뢰 완료 · 경험치 ") + std::to_wstring(reward) + L" / 보급 증서 " +
-                         std::to_wstring(60 + index * 20) + L" 획득");
+        Notify(activities.Finished() ? L"변경 작전 완료 · 보급과 통신이 돌아왔습니다. 자유 탐험을 계속할 수 있습니다."
+                                     : std::wstring(L"의뢰 완료 · 경험치 ") + std::to_wstring(reward) +
+                                           L" / 보급 증서 " + std::to_wstring(60 + index * 20) + L" 획득");
     }
     else if (contract.claimed)
     {
@@ -64,8 +69,8 @@ void LevelOneGame::DiscussContract(int index)
     else
     {
         Notify(std::wstring(WorldActivities::Title(index)) + L" · " +
-               std::to_wstring(activities.Progress(index, kills, SecuredOutposts(), int(outposts.size()))) + L" / " +
-               std::to_wstring(activities.Required(index, int(outposts.size()))) + L" · 완료 후 담당 NPC에게 E 보고");
+               std::to_wstring(activities.Progress(index, kills, activities.securedRelays, 3)) + L" / " +
+               std::to_wstring(activities.Required(index, 3)) + L" · 완료 후 담당 NPC에게 E 보고");
     }
 }
 
@@ -88,8 +93,7 @@ void LevelOneGame::BuySupply(int choice)
         return;
     }
     const int price = choice == 1 ? 25 : choice == 2 ? 20 : 35;
-    if ((choice == 1 && health >= MaximumHealth()) || (choice == 2 && reserve >= 240) ||
-        (choice == 3 && grenades >= 5))
+    if ((choice == 1 && health >= MaximumHealth()) || (choice == 2 && reserve >= 240) || (choice == 3 && grenades >= 5))
     {
         Notify(L"이미 가득 차 있습니다. 보급 증서는 사용하지 않았습니다.");
         return;
@@ -117,15 +121,18 @@ void LevelOneGame::DrawActivityPanel()
     renderer.Rect(140, 105, 1000, 555, Color(.035f, .055f, .06f, .98f));
     renderer.Rect(140, 105, 1000, 3, gold);
     renderer.Text(170, 125, shopOpen ? L"보급 교환소" : L"탐사 수첩 · 카다쿠 변경", gold, 1.2f);
-    renderer.Text(170, 172, L"보급 증서 " + std::to_wstring(activities.credits) + L"   회수 물자 " +
-                              std::to_wstring(activities.salvage) + L"   성장 레벨 " + std::to_wstring(level), white, .85f);
+    renderer.Text(170, 172,
+                  L"보급 증서 " + std::to_wstring(activities.credits) + L"   회수 물자 " +
+                      std::to_wstring(activities.salvage) + L"   성장 레벨 " + std::to_wstring(level),
+                  white, .85f);
     if (shopOpen)
     {
         renderer.Text(170, 240, L"1 · 응급 처치 / 체력 최대 45 회복                증서 25", white, .9f);
         renderer.Text(170, 300, L"2 · 예비 탄약 최대 48 보충                       증서 20", white, .9f);
         renderer.Text(170, 360, L"3 · 수류탄 1개                                    증서 35", white, .9f);
         renderer.Text(170, 430, L"의뢰 보상과 폐허 수색으로 보급 증서를 얻을 수 있습니다.", muted, .8f);
-        renderer.Text(170, 480, toastTime > 0 ? toast : L"숫자 키로 구매 · 보유량이 가득 차면 결제하지 않습니다.", gold, .72f);
+        renderer.Text(170, 480, toastTime > 0 ? toast : L"숫자 키로 구매 · 보유량이 가득 차면 결제하지 않습니다.", gold,
+                      .72f);
     }
     else
     {
@@ -135,18 +142,29 @@ void LevelOneGame::DrawActivityPanel()
         for (int index = 0; index < 3; ++index)
         {
             const auto& contract = activities.contracts[index];
-            const wchar_t* status = contract.claimed ? L"완료" : !contract.accepted ? L"미수락"
-                : activities.Ready(index, kills, SecuredOutposts(), int(outposts.size())) ? L"보고 가능" : L"진행 중";
+            const wchar_t* status = contract.claimed                                              ? L"완료"
+                                    : !contract.accepted                                          ? L"미수락"
+                                    : activities.Ready(index, kills, activities.securedRelays, 3) ? L"보고 가능"
+                                                                                                  : L"진행 중";
             const float y = 225.f + index * 94;
-            renderer.Text(170, y, std::wstring(WorldActivities::Title(index)) + L" · " + status + L" · " +
-                                     WorldActivities::Contact(index), gold, .9f);
+            renderer.Text(170, y,
+                          std::wstring(WorldActivities::Title(index)) + L" · " + status + L" · " +
+                              WorldActivities::Contact(index),
+                          gold, .9f);
             renderer.Text(170, y + 32, objectives[index], white, .78f);
-            renderer.Text(940, y, std::to_wstring(contract.accepted ? activities.Progress(index, kills, SecuredOutposts(), int(outposts.size())) : 0) +
-                                     L" / " + std::to_wstring(activities.Required(index, int(outposts.size()))), white, .85f);
+            renderer.Text(940, y,
+                          std::to_wstring(
+                              contract.accepted ? activities.Progress(index, kills, activities.securedRelays, 3) : 0) +
+                              L" / " + std::to_wstring(activities.Required(index, 3)),
+                          white, .85f);
         }
-        renderer.Text(170, 518, activities.Finished() ? L"이번 지역의 지원 작전 완료 · 탐험은 계속할 수 있습니다."
-                                                      : L"세 의뢰는 원하는 순서로 진행할 수 있습니다. 담당 NPC에게 E로 수락·보고합니다.", muted, .72f);
-        renderer.Text(170, 553, L"WASD 이동 · 마우스 사격 · E 상호작용 · I 능력치 · 진행은 현재 실행 동안 유지", muted, .7f);
+        renderer.Text(170, 518,
+                      activities.Finished()
+                          ? L"이번 지역의 지원 작전 완료 · 탐험은 계속할 수 있습니다."
+                          : L"세 의뢰는 원하는 순서로 진행할 수 있습니다. 담당 NPC에게 E로 수락·보고합니다.",
+                      muted, .72f);
+        renderer.Text(170, 553, L"WASD 이동 · 마우스 사격 · E 상호작용 · I 능력치 · 진행은 현재 실행 동안 유지", muted,
+                      .7f);
     }
     renderer.Text(170, 610, L"Tab / J / Esc · 닫기", gold, .85f);
 }

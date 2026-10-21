@@ -28,6 +28,19 @@ class LevelOneGame
 
     void RegisterNpcMonitor(ActorId actor, std::function<NpcMonitorState(const Actor&)> readState);
 
+    struct PlayerProgress
+    {
+        int level, experience, totalExperience, points, kills;
+        int power, vitality, protection, magazine, reserve, grenades;
+        float health, armor;
+        WorldActivities activities;
+    };
+
+    PlayerProgress CaptureProgress() const;
+    void ApplyProgress(const PlayerProgress& progress, bool arrival);
+    void UpdateResidents(float dt);
+    bool ConsumeTravelRequest();
+
   private:
     friend struct GameplayContractTests;
 
@@ -39,6 +52,7 @@ class LevelOneGame
         float windup = 0;
         float stagger = 0;
         float flash = 0;
+        float movementTime = 0;
         bool elite = false;
     };
 
@@ -100,7 +114,7 @@ class LevelOneGame
     Actor& sceneryRoot = scene.Create("LevelOne.Scenery", ActorLayer::World, {}, worldRoot.Id());
     Actor& playerActor = scene.Create("Titus", ActorLayer::World, {}, worldRoot.Id());
     ModelCache models;
-    GLuint marineAtlas = 0, enemyAtlas = 0, environmentAtlas = 0;
+    GLuint marineAtlas = 0, enemyAtlas = 0, environmentAtlas = 0, settlementAtlas = 0;
     LevelMap map;
 
     struct MinimapSpan
@@ -123,6 +137,10 @@ class LevelOneGame
     ActorCollection<NpcActor> npcs{scene, worldRoot.Id(), "World.Npc", ActorLayer::World};
     std::vector<MonitorRegion> npcRegions;
     Vec2 checkpoint;
+    Vec2 transportPosition;
+    bool travelRequested = false;
+    int wave = 1;
+    float residentTime = 0;
     WorldActivities activities;
     bool journalOpen = false, shopOpen = false;
     ActorId shopkeeper = 0;
@@ -151,6 +169,8 @@ class LevelOneGame
     void DiscussContract(int index);
     void BuySupply(int choice);
     void DrawActivityPanel();
+    void BuildTransport();
+    bool InteractTransport();
     void Respawn();
     void Notify(const std::wstring& text);
     void Move(Vec2& position, Vec2 delta);

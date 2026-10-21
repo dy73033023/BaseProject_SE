@@ -1,5 +1,6 @@
 #pragma once
 #include "../LevelOneGame.h"
+#include "../GameSession.h"
 #include <stdexcept>
 #include <cmath>
 
@@ -23,26 +24,23 @@ struct GameplayContractTests
         game.Reset();
         Require(game.magazine == 24 && game.reserve == 144 && game.grenades == 3, "Starting equipment differs");
         Require(!game.map.Floors().empty(), "No reachable spawn cells");
-        Require(game.npcs.size() >= 6 && game.npcs.size() <= 32, "NPC population is missing or exceeds its budget");
-        for (const NpcActor& npc : game.npcs)
-        {
-            Require(game.navigation.Reachable(npc.position) && !game.scene.Blocked(npc.position, 18),
-                    "NPC spawn is unreachable");
-            Require(npc.routeCount >= 1 && npc.routeCount <= 4, "NPC patrol route is invalid");
-            Require(game.scene.Find(npc.Id()) == &npc, "NPC is not owned by SceneGraph");
-        }
+        Require(game.npcs.size() == 0, "Civilian NPCs leaked into the battlefield");
         for (Vec2 cell : game.map.Floors())
             Require(!game.scene.Blocked(cell, 18), "Supply cell overlaps scenery");
-        if (game.environment)
-        {
-            for (Vec2 landmark : {Vec2(1000, 5150), Vec2(1800, 4600), Vec2(4700, 4500), Vec2(4700, 3500),
-                                  Vec2(4700, 1600), Vec2(4950, 1150), Vec2(5000, 650)})
-                Require(game.navigation.Reachable(landmark), "Tutorial route is disconnected");
-        }
         Press(game, 13);
         game.enemies.clear();
         game.items.clear();
         game.spawnTime = 1000;
+        for (Vec2 point : game.map.Floors())
+        {
+            const Vec2 delta = point - game.transportPosition;
+            const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y);
+            if (distance > 420 && distance < 550 && !game.scene.Blocked(point, 32))
+            {
+                game.player = point;
+                break;
+            }
+        }
         const Vec2 origin = game.player;
         for (unsigned char key : {'w', 'a', 's', 'd'})
         {
@@ -122,47 +120,113 @@ struct GameplayContractTests
         }
         const Vec2 checkpoint = game.checkpoint;
         const int totalExperience = game.totalExperience;
+        // A defeated marine requests town evacuation instead of reviving inside the horde.
         game.health = 0;
         game.dead = true;
         Press(game, 'r');
-        Require(!game.dead && game.level == 5 && game.power == 2, "Respawn lost progression");
-        Require(game.player.x == checkpoint.x && game.player.y == checkpoint.y, "Respawn ignored checkpoint");
-        Press(game, 'n');
-        Require(game.intro && game.level == 5 && game.points == 0 && game.magazine == 24 && game.power == 2 &&
-                    game.vitality == 1 && game.protection == 1 && game.totalExperience == totalExperience,
-                "Next expedition lost progression");
-        Require(game.SecuredOutposts() == 0 && game.health == game.MaximumHealth(),
-                "Next expedition kept old objectives");
-        Press(game, 13);
-        game.items.clear();
-        game.enemies.clear();
-        bool testedMedic = false, testedSupply = false;
-        for (NpcActor& npc : game.npcs)
+        Require(game.ConsumeTravelRequest(), "Battlefield defeat did not request evacuation");
+        Require(game.level == 5 && game.power == 2 && game.totalExperience == totalExperience,
+                "Evacuation request lost progression");
+        VerifyContracts();
+    }
+
+    static void VerifyContracts()
+    {
+        WorldActivities activity;
+        Require(activity.Claim(0, 99, 3, 3) == 0, "Unaccepted quest awarded a reward");
+        activity.Accept(0, 10);
+        Require(!activity.Ready(0, 17, 0, 3), "Kills before acceptance counted toward the bounty");
+        Require(activity.Claim(0, 18, 0, 3) == 100 && activity.credits == 60, "Bounty reward differs");
+        Require(activity.Claim(0, 100, 0, 3) == 0 && activity.credits == 60, "Bounty can be claimed twice");
+        activity.Accept(1, 18);
+        activity.salvage = 5;
+        Require(activity.Claim(1, 18, 0, 3) == 125 && activity.salvage == 0, "Recovery did not consume material");
+        activity.Accept(2, 18);
+        Require(activity.Claim(2, 18, 2, 3) == 0, "Relay quest completed before all relays");
+        Require(activity.Claim(2, 18, 3, 3) == 150 && activity.Finished(), "Relay quest did not finish");
+    }
+
+    static void VerifyVillage(Renderer& renderer)
+    {
+        GameSession session(renderer);
+        auto& village = session.village;
+        Require(village.definition.safeVillage && village.map.Width == 55, "Game does not start in the expanded town");
+        Require(village.npcs.size() == 32 && village.enemies.size() == 0, "Town population/safety contract differs");
+        Require(village.navigation.Reachable(village.transportPosition), "Town transport is inaccessible");
+        for (NpcActor& npc : village.npcs)
         {
-            if (npc.role == NpcRole::Medic && !testedMedic)
+            Require(village.scene.Find(npc.Id()) == &npc && village.navigation.Reachable(npc.home) &&
+                        !village.scene.Blocked(npc.home, 18),
+                    "NPC is detached or unreachable");
+            Require(!npc.workplace.empty() && npc.homeTown == "starting_village", "NPC has no workplace");
+        }
+        for (int i = 0; i < 20; ++i)
+            session.Update(.05f);
+        village.SpawnEnemies(100);
+        Require(village.enemies.size() == 0, "Enemies spawned inside the safe village");
+        village.items.clear();
+        bool medicFound = false, shopFound = false;
+        for (NpcActor& npc : village.npcs)
+        {
+            if (npc.role == NpcRole::Medic && !medicFound)
             {
-                game.player = npc.position;
-                game.health = 40;
-                Press(game, 'e');
-                Require(game.health == 75 && npc.serviceCooldown == 30, "Medic service failed");
-                Press(game, 'e');
-                Require(game.health == 75, "Medic cooldown can be bypassed");
-                testedMedic = true;
+                village.player = npc.position;
+                village.health = 40;
+                Press(village, 'e');
+                Require(village.health == 75, "Town medical service failed");
+                Press(village, 'e');
+                Require(village.health == 75, "Town medic bypassed cooldown");
+                medicFound = true;
             }
-            if (npc.role == NpcRole::Quartermaster && !testedSupply)
+            if (npc.role == NpcRole::Quartermaster && !shopFound)
             {
-                game.player = npc.position;
-                game.reserve = 220;
-                Press(game, 'e');
-                Require(game.reserve == 240 && npc.serviceCooldown == 45, "Supply service exceeded ammunition cap");
-                game.reserve = 100;
-                Press(game, 'e');
-                Require(game.reserve == 100, "Supply cooldown can be bypassed");
-                testedSupply = true;
+                village.player = npc.position;
+                village.activities.credits = 40;
+                village.reserve = 220;
+                Press(village, 'e');
+                Require(village.shopOpen, "Quartermaster did not open the shop");
+                Press(village, '2');
+                Require(village.reserve == 240 && village.activities.credits == 20, "Purchase failed");
+                Press(village, '2');
+                Require(village.activities.credits == 20, "Full inventory was charged");
+                Press(village, 27);
+                shopFound = true;
             }
         }
-        Require(testedMedic && testedSupply, "Support roles are missing");
-        Require(game.MonitorSnapshot(true).find("\"home_town_id\"") != std::string::npos,
-                "NPC metadata is missing from monitor snapshot");
+        Require(medicFound && shopFound, "Town support roles missing");
+        village.player = village.transportPosition;
+        village.activities.Accept(0, village.kills);
+        const auto progress = village.CaptureProgress();
+        session.Key('e', true);
+        session.Key('e', false);
+        session.Update(.02f);
+        Require(session.inBattle && session.battlefield && session.battlefield->map.Width == 75,
+                "Dropship did not enter the larger battlefield");
+        auto& battle = *session.battlefield;
+        Require(battle.level == progress.level && battle.activities.credits == progress.activities.credits,
+                "Departure lost shared progression");
+        Require(battle.enemies.size() > 0 && battle.enemies.size() <= 56, "Battlefield horde missing/unbounded");
+        const unsigned battleSeed = battle.seed;
+        const float oldTime = village.time;
+        for (int i = 0; i < 12; ++i)
+            session.Update(.02f);
+        Require(village.time > oldTime, "Village residents stopped while the player was in battle");
+        battle.activities.salvage = 5;
+        battle.activities.securedRelays = 2;
+        battle.health = 0;
+        battle.dead = true;
+        session.Key('r', true);
+        session.Key('r', false);
+        session.Update(.02f);
+        Require(!session.inBattle && village.health > 0 && village.activities.salvage == 5 &&
+                    village.activities.securedRelays == 2,
+                "Evacuation lost recovered supplies or relay progress");
+        Require(village.enemies.size() == 0, "Battlefield entities crossed into town");
+        village.player = village.transportPosition;
+        session.Key('e', true);
+        session.Key('e', false);
+        session.Update(.02f);
+        Require(session.inBattle && battle.seed == battleSeed && battle.activities.salvage == 5,
+                "Re-entry regenerated the battlefield or lost inventory");
     }
 };

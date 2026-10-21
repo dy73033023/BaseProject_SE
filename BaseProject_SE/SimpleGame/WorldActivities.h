@@ -11,8 +11,9 @@ struct WorldActivities
         bool accepted = false, claimed = false;
         int baselineKills = 0;
     };
+
     std::array<Contract, 3> contracts;
-    int credits = 0, salvage = 0;
+    int credits = 0, salvage = 0, securedRelays = 0;
 
     static const wchar_t* Title(int index)
     {
@@ -35,8 +36,9 @@ struct WorldActivities
     {
         if (contracts[index].claimed)
             return Required(index, relays);
-        const int count = index == 0 ? std::max(0, kills - contracts[index].baselineKills)
-                                    : index == 1 ? salvage : secured;
+        const int count = index == 0   ? std::max(0, kills - contracts[index].baselineKills)
+                          : index == 1 ? salvage
+                                       : secured;
         return std::min(count, Required(index, relays));
     }
 

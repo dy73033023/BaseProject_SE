@@ -42,6 +42,12 @@ def validate(message):
         if world["world_id"] in world_ids:
             raise ValueError("Duplicate world_id")
         world_ids.add(world["world_id"])
+        if "world_kind" in world and world["world_kind"] not in ("village", "battlefield"):
+            raise ValueError("Invalid world kind")
+        if "residents_simulating" in world and type(world["residents_simulating"]) is not bool:
+            raise ValueError("Invalid resident simulation flag")
+        if "wave" in world and (type(world["wave"]) is not int or world["wave"] < 0):
+            raise ValueError("Invalid wave index")
         if type(world.get("loaded")) is not bool or type(world.get("active")) is not bool:
             raise ValueError("Expected loaded/active booleans")
         towns, entities = world.get("towns"), world.get("entities")
@@ -107,6 +113,8 @@ def validate(message):
             number(position.get("y"))
             if "role" in entity:
                 text(entity["role"])
+            if "workplace" in entity:
+                text(entity["workplace"])
             if "home_town_id" in entity:
                 text(entity["home_town_id"])
                 if entity["home_town_id"] not in town_ids:
