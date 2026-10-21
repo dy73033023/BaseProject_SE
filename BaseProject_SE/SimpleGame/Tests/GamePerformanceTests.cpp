@@ -1,7 +1,6 @@
 #include "../LevelOneGame.h"
 #include "../Profiler.h"
 #include "GameplayContractTests.h"
-#include "../TutorialGame.h"
 #include "../Dependencies/freeglut.h"
 #include <windows.h>
 #include <algorithm>
@@ -117,10 +116,10 @@ int main(int argc, char** argv)
     std::cout << "GPU: " << glGetString(GL_RENDERER) << '\n';
     LevelOneGame level(renderer, 73033023);
     Measure(level, renderer, prefix + "-level");
-    TutorialGame tutorial(renderer);
-    Measure(tutorial, renderer, prefix + "-tutorial");
+    LevelOneGame alternate(renderer, 9101426);
+    Measure(alternate, renderer, prefix + "-alternate");
     GameplayContractTests::Verify(level);
-    GameplayContractTests::Verify(tutorial);
-    std::cout << "Shared gameplay contract: passed on both maps\n";
+    GameplayContractTests::Verify(alternate);
+    std::cout << "Shared gameplay contract: passed on two open-world seeds\n";
     return glGetError() == GL_NO_ERROR ? 0 : 1;
 }

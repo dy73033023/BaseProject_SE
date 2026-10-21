@@ -27,6 +27,7 @@
     <ClInclude Include="targetver.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="WorldMonitor.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="Actor.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -56,6 +57,8 @@
     <ClInclude Include="LevelOneGame.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="NpcActor.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="WorldActivities.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="LevelMap.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -79,12 +82,11 @@
     <ClCompile Include="Renderer.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="TutorialGame.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="LevelOneGame.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="LevelOneNpcs.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="LevelOneActivities.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LevelMap.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

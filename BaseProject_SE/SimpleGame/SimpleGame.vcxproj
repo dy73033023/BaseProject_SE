@@ -170,8 +170,11 @@
     <ClInclude Include="TutorialGame.h" />
     <ClInclude Include="GameSession.h" />
     <ClInclude Include="LevelOneGame.h" />
+    <ClInclude Include="NpcActor.h" />
+    <ClInclude Include="WorldActivities.h" />
     <ClInclude Include="LevelDefinition.h" />
     <ClInclude Include="Profiler.h" />
+    <ClInclude Include="WorldMonitor.h" />
     <ClInclude Include="LevelMap.h" />
     <ClInclude Include="ModelCache.h" />
     <ClInclude Include="stdafx.h" />
@@ -202,8 +205,9 @@
       <DebugInformationFormat Condition="'$(Configuration)'=='Debug'">ProgramDatabase</DebugInformationFormat>
       <SupportJustMyCode Condition="'$(Configuration)'=='Debug'">false</SupportJustMyCode>
     </ClCompile>
-    <ClCompile Include="TutorialGame.cpp" />
     <ClCompile Include="LevelOneGame.cpp" />
+    <ClCompile Include="LevelOneNpcs.cpp" />
+    <ClCompile Include="LevelOneActivities.cpp" />
     <ClCompile Include="LevelMap.cpp">
       <PrecompiledHeader Condition="'$(Configuration)'=='Debug'">NotUsing</PrecompiledHeader>
       <Optimization Condition="'$(Configuration)'=='Debug'">MaxSpeed</Optimization>
@@ -258,6 +262,13 @@
   <Target Name="CopyTutorialAssets" AfterTargets="Build">
     <MakeDir Directories="$(OutDir)Assets" />
     <Copy SourceFiles="@(Content)" DestinationFolder="$(OutDir)Assets" SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup>
+    <MonitorAsset Include="$(ProjectDir)..\..\Monitor\*.py;$(ProjectDir)..\..\Monitor\*.html;$(ProjectDir)..\..\Monitor\*.css;$(ProjectDir)..\..\Monitor\*.js;$(ProjectDir)..\..\Monitor\StartMonitor.cmd" Exclude="$(ProjectDir)..\..\Monitor\test_*.py;$(ProjectDir)..\..\Monitor\test_*.js" />
+  </ItemGroup>
+  <Target Name="CopyWorldMonitor" AfterTargets="Build">
+    <MakeDir Directories="$(OutDir)Monitor" />
+    <Copy SourceFiles="@(MonitorAsset)" DestinationFolder="$(OutDir)Monitor" SkipUnchangedFiles="true" />
   </Target>
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

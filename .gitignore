@@ -35,3 +35,14 @@ BaseProject_SE/x64/Debug/*-tutorial.bmp
 
 # Python profiling summary tool cache
 **/__pycache__/
+
+# Local world monitoring snapshots
+BaseProject_SE/**/Monitor/world-state.json
+BaseProject_SE/**/Monitor/world-state.tmp
+**/Monitor/launch-error.log
+
+# Generated copies of the local monitor; source files live in /Monitor
+BaseProject_SE/x64/Debug/Monitor/
+BaseProject_SE/x64/Release/Monitor/
+BaseProject_SE/Debug/Monitor/
+BaseProject_SE/Release/Monitor/

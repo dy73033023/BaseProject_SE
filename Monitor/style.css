@@ -1,0 +1,41 @@
+:root{color-scheme:dark;font-family:"Malgun Gothic",system-ui,sans-serif;background:#101719;color:#e4eded}*{box-sizing:border-box}body{margin:0}header{padding:32px max(24px,calc((100vw - 1240px)/2));background:#172326;border-bottom:1px solid #314347;display:flex;justify-content:space-between;gap:24px;align-items:center}small{letter-spacing:3px;color:#77c9ba}h1{margin:8px 0;font-size:32px}p,.hint,footer{color:#a6babb;font-size:14px}main{max-width:1288px;margin:auto;padding:24px}#connection{padding:10px 16px;border:1px solid #76c5b7;border-radius:24px;white-space:nowrap}#notice{padding:16px;border-left:3px solid #d9b871;background:#252922;margin-bottom:24px}.toolbar{display:flex;flex-wrap:wrap;gap:16px;margin:24px 0}label{display:grid;gap:8px;flex:1;min-width:160px;font-size:13px;color:#a6babb}input,select{background:#182428;color:#edf6f5;border:1px solid #41585a;border-radius:6px;padding:12px;font:inherit}input:focus,select:focus{outline:2px solid #77c9ba}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.card{background:#182428;border:1px solid #31474a;border-radius:10px;padding:20px}.card h3{font-size:16px;margin:0 0 12px}.number{font-size:32px;color:#8fdccb}.meta{color:#adc1c2;font-size:13px;line-height:1.9}.warning{color:#edc87f}h2{font-size:20px;margin:32px 0 8px}.table{overflow:auto;border:1px solid #31474a;border-radius:10px}table{width:100%;border-collapse:collapse;min-width:800px;text-align:left}th{background:#223337;font-size:13px;color:#b8cdcc}th,td{padding:14px;border-bottom:1px solid #293d40}td{font-size:14px}td small{display:block;letter-spacing:0;color:#8aa8aa;margin-top:4px}progress{width:100px;accent-color:#7bd0b9;height:8px;display:block;margin-top:7px}footer{margin:24px 0}.empty{padding:28px;color:#abc0c0}.stale{border-color:#947340}
+
+button{background:#26463f;color:#e5f6ef;border:1px solid #638b80;padding:10px 16px;border-radius:6px;cursor:pointer;font:inherit}button:disabled{opacity:.4;cursor:default}#detach{margin:12px}#page{align-self:center}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.check input {
+    width: 20px;
+    height: 20px;
+    accent-color: #77c9ba;
+}
+
+#tracked .card button {
+    margin-top: 16px;
+}
+
+button:focus-visible {
+    outline: 2px solid #77c9ba;
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    header {
+        padding: 20px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    main {
+        padding: 16px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+}

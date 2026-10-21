@@ -3,7 +3,10 @@
 #include "LevelDefinition.h"
 #include "ModelCache.h"
 #include "ActorCollection.h"
+#include "NpcActor.h"
+#include "WorldActivities.h"
 #include <random>
+#include <map>
 
 class LevelOneGame
 {
@@ -15,6 +18,15 @@ class LevelOneGame
     void Mouse(int button, bool down);
     void Aim(Vec2 screen);
     void ClearInput();
+    std::string MonitorSnapshot(bool active) const;
+
+    struct NpcMonitorState
+    {
+        std::string name, state = "idle";
+        float health = 100, maximumHealth = 100;
+    };
+
+    void RegisterNpcMonitor(ActorId actor, std::function<NpcMonitorState(const Actor&)> readState);
 
   private:
     friend struct GameplayContractTests;
@@ -35,7 +47,8 @@ class LevelOneGame
         Health,
         Ammo,
         Armor,
-        Grenade
+        Grenade,
+        Salvage
     };
 
     struct Item : Actor
@@ -69,6 +82,17 @@ class LevelOneGame
         }
     };
 
+    struct Outpost : Actor
+    {
+        bool secured = false;
+
+        explicit Outpost(Vec2 position) : Actor(position)
+        {
+            renderHalfSize = {190, 180};
+        }
+    };
+
+    std::map<ActorId, std::function<NpcMonitorState(const Actor&)>> monitoredNpcs;
     LevelDefinition definition;
     Renderer& renderer;
     SceneGraph scene;
@@ -95,8 +119,15 @@ class LevelOneGame
     ActorCollection<Enemy> enemies{scene, worldRoot.Id(), "Tyranid", ActorLayer::World};
     ActorCollection<Item> items{scene, worldRoot.Id(), "Supply", ActorLayer::World};
     ActorCollection<Effect> effects{scene, worldRoot.Id(), "CombatEffect", ActorLayer::Effects};
+    ActorCollection<Outpost> outposts{scene, worldRoot.Id(), "Exploration.Outpost", ActorLayer::World};
+    ActorCollection<NpcActor> npcs{scene, worldRoot.Id(), "World.Npc", ActorLayer::World};
+    std::vector<MonitorRegion> npcRegions;
+    Vec2 checkpoint;
+    WorldActivities activities;
+    bool journalOpen = false, shopOpen = false;
+    ActorId shopkeeper = 0;
     bool keys[256] = {};
-    bool firing = false, moving = false, intro = true, paused = false, statsOpen = false;
+    bool firing = false, moving = false, intro = false, paused = false, statsOpen = false;
     bool dead = false, completed = false;
     int level = 1, experience = 0, totalExperience = 0, points = 0, kills = 0;
     int power = 0, vitality = 0, protection = 0;
@@ -109,6 +140,17 @@ class LevelOneGame
     std::unique_ptr<LevelEnvironment> environment;
 
     void Reset();
+    void BuildOutposts();
+    bool InteractOutpost();
+    int SecuredOutposts() const;
+    void BuildNpcs();
+    void UpdateNpcs(float dt);
+    void DrawNpc(const NpcActor& npc);
+    bool InteractNpc();
+    void BuildActivities();
+    void DiscussContract(int index);
+    void BuySupply(int choice);
+    void DrawActivityPanel();
     void Respawn();
     void Notify(const std::wstring& text);
     void Move(Vec2& position, Vec2 delta);

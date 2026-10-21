@@ -7,6 +7,7 @@ This program is free software under the What The Hell License.
 #include <windows.h>
 #include <iostream>
 #include <memory>
+#include <string>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -16,6 +17,7 @@ This program is free software under the What The Hell License.
 #include "Renderer.h"
 #include "GameSession.h"
 #include "Profiler.h"
+#include "WorldMonitor.h"
 
 #pragma comment(lib, "winmm.lib")
 
@@ -23,11 +25,53 @@ namespace
 {
     std::unique_ptr<Renderer> renderer;
     std::unique_ptr<GameSession> game;
+    std::unique_ptr<WorldMonitor> monitor;
     using FrameClock = std::chrono::steady_clock;
     FrameClock::time_point previousFrame, nextFrame;
     bool synchronizedSwap = false;
     bool visible = true;
     HWND gameWindow = nullptr;
+
+    void OpenWorldMonitor()
+    {
+        wchar_t executable[32768] = {};
+        const DWORD length = GetModuleFileNameW(nullptr, executable, 32768);
+
+        if (length == 0 || length >= 32768)
+        {
+            return;
+        }
+
+        const std::wstring path(executable, length);
+        const std::wstring directory = path.substr(0, path.find_last_of(L"\\/")) + L"\\Monitor";
+        const std::wstring script = directory + L"\\launch.py";
+
+        if (GetFileAttributesW(script.c_str()) == INVALID_FILE_ATTRIBUTES)
+        {
+            OutputDebugStringW(L"monitor.launch: Monitor/launch.py is missing. Rebuild the solution.\n");
+            return;
+        }
+
+        for (const auto command : {L"py.exe -3", L"python.exe"})
+        {
+            std::wstring arguments = std::wstring(command) + L" \"" + script + L"\" --game-window " +
+                                     std::to_wstring(reinterpret_cast<UINT_PTR>(gameWindow));
+            STARTUPINFOW startup = {};
+            startup.cb = sizeof(startup);
+            PROCESS_INFORMATION process = {};
+
+            if (CreateProcessW(nullptr, &arguments[0], nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr,
+                               directory.c_str(), &startup, &process))
+            {
+                CloseHandle(process.hThread);
+                CloseHandle(process.hProcess);
+                return;
+            }
+        }
+
+        OutputDebugStringW(
+            L"monitor.launch: Python 3.9+ was not found. Install Python or use Monitor/StartMonitor.cmd.\n");
+    }
 
     void Display()
     {
@@ -102,6 +146,7 @@ namespace
 
     void Close()
     {
+        monitor.reset();
         game.reset();
         renderer.reset();
     }
@@ -110,6 +155,13 @@ namespace
     {
         if (!game)
             return;
+        if (monitor && monitor->Due())
+        {
+            PROFILE_SCOPE("monitor.publish");
+            const auto snapshot = game->MonitorSnapshot();
+            PROFILE_COUNT("monitor.snapshot_bytes", snapshot.size());
+            monitor->Publish(snapshot, renderer->LastFrameDrawCalls(), visible && GetForegroundWindow() == gameWindow);
+        }
         if (!visible)
         {
             previousFrame = FrameClock::now();
@@ -137,7 +189,7 @@ int main(int argc, char** argv)
     glutInitWindowSize(1280, 800);
     glutCreateWindow(" ");
     gameWindow = WindowFromDC(wglGetCurrentDC());
-    SetWindowTextW(gameWindow, L"카다쿠 · 첫 레벨 / Tab 튜토리얼 전환");
+    SetWindowTextW(gameWindow, L"카다쿠 변경 · 오픈월드 RPG / Tab 의뢰 수첩");
     glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE, GLUT_ACTION_GLUTMAINLOOP_RETURNS);
     glewExperimental = GL_TRUE;
     GLenum status = glewInit();
@@ -162,6 +214,8 @@ int main(int argc, char** argv)
         return 1;
     }
     game.reset(new GameSession(*renderer));
+    monitor.reset(new WorldMonitor());
+    OpenWorldMonitor();
     glutIgnoreKeyRepeat(1);
     glutDisplayFunc(Display);
     glutReshapeFunc(Resize);
