@@ -22,6 +22,17 @@ def sample():
 
 
 class MonitorTests(unittest.TestCase):
+    def test_village_atmosphere(self):
+        value = sample()
+        value["worlds"][0]["towns"][0]["atmosphere"] = {
+            "theme": "군사 요새", "mood": "tense", "population": 20,
+            "active": 8, "support_ready": 4, "nearby_monsters": 10}
+        self.assertIs(validate(value), value)
+        changed = copy.deepcopy(value)
+        changed["worlds"][0]["towns"][0]["atmosphere"]["population"] = -1
+        with self.assertRaises(ValueError):
+            validate(changed)
+
     def test_village_and_battle_metadata(self):
         value = sample()
         world = value["worlds"][0]

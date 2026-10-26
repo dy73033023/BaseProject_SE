@@ -42,3 +42,14 @@ C++ 메인 스레드에서 읽은 스냅샷을 별도 쓰기 스레드가 실행
 ## 검증
 
 `node Monitor/test_npc_view.js`는 관심 식별자·검색·마을 우선 선택·근황 관측을 검사한다. `python -m unittest discover -s Monitor -p test_server.py -v`는 데이터와 파일/HTTP 경로 전체를 검사한다. 이번에는 네트워크·임시 파일 I/O를 제외한 순수 데이터 6개와 JavaScript 검사를 수행했다. 실제 게임·브라우저 실행 및 60FPS 성능 검증은 사용자 확인 대상이다.
+
+
+## 다섯 마을 확장과 전송 최적화 — 2026-10-21
+
+현재 NPC는 마을당 20명, 다섯 마을 총 100명이다. 각 마을은 상단 카드와 마을 필터로 선택한다. `town.atmosphere{theme,mood,population,active,support_ready,nearby_monsters}`로 실제 테마/분위기 지표를 받는다. 자세한 계산 기준과 원거리 AI 해석은 [다섯 마을 확장](../다섯_마을_확장.md)을 따른다. 기존 32명·시작 마을 하나라는 설명은 이전 구현 이력이다.
+
+웹 기본 조회는 `/api/changes?cursor=...`이다. 처음에는 `full:true,state,cursor`, 이후 `full:false,patches,cursor`를 받는다. patch의 source별 `meta`와 world별 `meta/upsert/remove`를 적용하고 `reset:true`이면 해당 세션의 이전 월드를 비운다. 생성·소멸·상태 변화와 좌표가 변한 개체만 upsert/remove하며 정지 개체는 반복 전송하지 않는다. 마지막 32개 변경 묶음 이후의 커서, 알 수 없는 서버 커서는 전체 상태를 다시 보낸다. 좌표는 1 단위로 반올림한다. 기존 전체 조회 `/api/state`와 수신 `/api/snapshot`은 유지한다.
+
+`python -m unittest discover -s Monitor -p test_delta.py -v`는 정지 좌표 억제·스폰/삭제·세션/커서 복구·Store 연결을 검사한다. 파일/HTTP를 제외한 순수 데이터 검사와 JavaScript 병합 검사를 수행하며 게임 빌드·실행은 하지 않는다.
+
+이번 확장의 최종 확인: Python 순수 데이터 검사 11개와 JavaScript 변경분 병합/식별/필터 검사가 통과했다. 프로젝트 참조·Python 구문·포맷·에셋 해시·diff 검사를 수행했다. 게임 및 C++ 검사는 빌드/실행하지 않았다.

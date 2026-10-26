@@ -146,6 +146,16 @@ void main()
     }
     if (textured != 3)
         return;
+    if (material == 11)
+    {
+        vec2 q = texcoord - 0.5;
+        float radius = length(q * vec2(1.0, 0.7));
+        float swirl = sin(atan(q.y,q.x) * 4.0 + radius * 35.0 - clock * 2.5);
+        float field = fbm(texcoord * 6.0 + vec2(clock * 0.12, -clock * 0.2));
+        float edge = smoothstep(0.0,0.10,min(min(texcoord.x,1.0-texcoord.x),min(texcoord.y,1.0-texcoord.y)));
+        result = vec4(mix(vec3(0.04,0.22,0.35),vec3(0.3,1.6,2.0),field*0.7+swirl*0.15),edge*tint.a);
+        return;
+    }
     if (material == 9)
     {
         // World-anchored drifting ground mist, kept thin enough to read enemies.

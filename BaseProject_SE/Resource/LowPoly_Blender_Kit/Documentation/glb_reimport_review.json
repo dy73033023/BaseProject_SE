@@ -1,0 +1,18 @@
+[
+  {
+    "file": "Titus_Deathwatch.glb",
+    "rig": "Titus_Deathwatch_Rig",
+    "bones": 18,
+    "clip": "H_Walk",
+    "frame": 10,
+    "parts": 60
+  },
+  {
+    "file": "Quad_Stalker.glb",
+    "rig": "Quad_Stalker_Rig",
+    "bones": 27,
+    "clip": "Q_Run",
+    "frame": 7,
+    "parts": 83
+  }
+]

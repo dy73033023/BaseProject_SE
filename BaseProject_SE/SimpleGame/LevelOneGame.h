@@ -1,12 +1,12 @@
 #pragma once
 #include "LevelMap.h"
 #include "LevelDefinition.h"
-#include "ModelCache.h"
 #include "ActorCollection.h"
 #include "NpcActor.h"
 #include "WorldActivities.h"
 #include <random>
 #include <map>
+#include <deque>
 
 class LevelOneGame
 {
@@ -54,6 +54,7 @@ class LevelOneGame
         float flash = 0;
         float movementTime = 0;
         bool elite = false;
+        bool engaged = false;
     };
 
     enum class ItemKind
@@ -113,8 +114,6 @@ class LevelOneGame
     Actor& worldRoot = scene.Create("LevelOne.World", ActorLayer::World);
     Actor& sceneryRoot = scene.Create("LevelOne.Scenery", ActorLayer::World, {}, worldRoot.Id());
     Actor& playerActor = scene.Create("Titus", ActorLayer::World, {}, worldRoot.Id());
-    ModelCache models;
-    GLuint marineAtlas = 0, enemyAtlas = 0, environmentAtlas = 0, settlementAtlas = 0;
     LevelMap map;
 
     struct MinimapSpan
@@ -141,6 +140,15 @@ class LevelOneGame
     bool travelRequested = false;
     int wave = 1;
     float residentTime = 0;
+
+    struct RespawnTicket
+    {
+        Vec2 defeatedAt;
+        float remaining;
+    };
+
+    std::deque<RespawnTicket> respawnTickets;
+    std::vector<Vec2> wildernessSpawns;
     WorldActivities activities;
     bool journalOpen = false, shopOpen = false;
     ActorId shopkeeper = 0;
@@ -170,6 +178,11 @@ class LevelOneGame
     void BuySupply(int choice);
     void DrawActivityPanel();
     void BuildTransport();
+    bool IsSafeLocation(Vec2 position) const;
+    void BuildWildernessPopulation();
+    bool SpawnWildernessEnemy(Vec2 avoid, bool initial);
+    void UpdateWildernessPopulation(float dt);
+    std::string VillageAtmosphere(const std::string& townId) const;
     bool InteractTransport();
     void Respawn();
     void Notify(const std::wstring& text);

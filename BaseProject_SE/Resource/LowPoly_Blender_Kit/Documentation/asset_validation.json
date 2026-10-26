@@ -1,0 +1,1538 @@
+{
+  "files": [
+    {
+      "file": "Exports/Creatures/Quad_Scavenger.glb",
+      "bytes": 710996,
+      "triangles": 2076,
+      "meshes": 78,
+      "skins": 1,
+      "animations": [
+        {
+          "name": "Q_Bind",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Idle",
+          "duration_seconds": 2.033333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Walk",
+          "duration_seconds": 1.633333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Run",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Turn_L90",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Turn_R90",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Turn_180",
+          "duration_seconds": 1.233333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Attack_Scythe_Bite",
+          "duration_seconds": 1.233333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Jump_Start",
+          "duration_seconds": 0.433333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Jump_Air",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Jump_Land",
+          "duration_seconds": 0.566667,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Jump_Full_RootZ",
+          "duration_seconds": 1.633333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Pose_Neutral",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_L45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_R45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_L90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_R90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_Back180",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        }
+      ],
+      "sha256": "e3566a5e79423df7f95a3b0e3297fe07eafb84657ff4e193619c0d5dc977ab22"
+    },
+    {
+      "file": "Exports/Creatures/Quad_Siege.glb",
+      "bytes": 745264,
+      "triangles": 2326,
+      "meshes": 85,
+      "skins": 1,
+      "animations": [
+        {
+          "name": "Q_Bind",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Idle",
+          "duration_seconds": 2.033333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Walk",
+          "duration_seconds": 1.633333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Run",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Turn_L90",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Turn_R90",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Turn_180",
+          "duration_seconds": 1.233333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Attack_Scythe_Bite",
+          "duration_seconds": 1.233333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Jump_Start",
+          "duration_seconds": 0.433333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Jump_Air",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Jump_Land",
+          "duration_seconds": 0.566667,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Jump_Full_RootZ",
+          "duration_seconds": 1.633333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Pose_Neutral",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_L45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_R45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_L90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_R90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_Back180",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        }
+      ],
+      "sha256": "8b1a392f67c8e2de94954ce707ed43be94a65596485ed04a6e5a3253dc992c3a"
+    },
+    {
+      "file": "Exports/Creatures/Quad_Stalker.glb",
+      "bytes": 731964,
+      "triangles": 2232,
+      "meshes": 82,
+      "skins": 1,
+      "animations": [
+        {
+          "name": "Q_Bind",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Idle",
+          "duration_seconds": 2.033333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Walk",
+          "duration_seconds": 1.633333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Run",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Turn_L90",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Turn_R90",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Turn_180",
+          "duration_seconds": 1.233333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Attack_Scythe_Bite",
+          "duration_seconds": 1.233333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Jump_Start",
+          "duration_seconds": 0.433333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Jump_Air",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Jump_Land",
+          "duration_seconds": 0.566667,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Jump_Full_RootZ",
+          "duration_seconds": 1.633333,
+          "has_motion": true
+        },
+        {
+          "name": "Q_Pose_Neutral",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_L45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_R45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_L90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_R90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "Q_Pose_Back180",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        }
+      ],
+      "sha256": "a8bdb3029489bc98ee13d7fb421e951c6190a750a512140c01b7b5e30bc4c3bf"
+    },
+    {
+      "file": "Exports/Habitation/Barrel.glb",
+      "bytes": 522192,
+      "triangles": 208,
+      "meshes": 4,
+      "skins": 0,
+      "animations": [],
+      "sha256": "abdd8c116c96fed7a58e63cf10d8fb63553ab92a2eca2bb7e341cabe24f1dc7e"
+    },
+    {
+      "file": "Exports/Habitation/Bed.glb",
+      "bytes": 533560,
+      "triangles": 308,
+      "meshes": 7,
+      "skins": 0,
+      "animations": [],
+      "sha256": "eddbc9d2da80be63c051f86a2b37e163f30ea5a3c24da6b8a7e3871b5dd98ab9"
+    },
+    {
+      "file": "Exports/Habitation/Bunk_Bed.glb",
+      "bytes": 564780,
+      "triangles": 660,
+      "meshes": 15,
+      "skins": 0,
+      "animations": [],
+      "sha256": "14d2bb4a12ed016b470c7735d793df80950c759b513cde99becea391e356f1fb"
+    },
+    {
+      "file": "Exports/Habitation/Chair.glb",
+      "bytes": 1081840,
+      "triangles": 352,
+      "meshes": 8,
+      "skins": 0,
+      "animations": [],
+      "sha256": "d0f4fb673882f156d22ead2768f0bf3994e6de4e6eddd785f5cf724987adee1e"
+    },
+    {
+      "file": "Exports/Habitation/Cooking_Pot.glb",
+      "bytes": 13876,
+      "triangles": 148,
+      "meshes": 5,
+      "skins": 0,
+      "animations": [],
+      "sha256": "ff4e419bde23cd76526d75b3b43886013a9d1e5e0d8d6ca4b31cc54ea9a8ea2a"
+    },
+    {
+      "file": "Exports/Habitation/Corner_Pillar.glb",
+      "bytes": 251040,
+      "triangles": 44,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "88fd47173729847ba5f3045022d9357031958f572339a81bc0a0f246b3c75b01"
+    },
+    {
+      "file": "Exports/Habitation/Crate_Medical.glb",
+      "bytes": 521684,
+      "triangles": 156,
+      "meshes": 5,
+      "skins": 0,
+      "animations": [],
+      "sha256": "16a227639a6c177073ff96d5a5769d3bae77a1d9d1b3466b14365e172af4935a"
+    },
+    {
+      "file": "Exports/Habitation/Crate_Wood.glb",
+      "bytes": 1062568,
+      "triangles": 132,
+      "meshes": 3,
+      "skins": 0,
+      "animations": [],
+      "sha256": "ad4ed27853ac033cec519f8ea6967d739830b12abc842996a5bb90267cef8adb"
+    },
+    {
+      "file": "Exports/Habitation/Door_Hinged.glb",
+      "bytes": 518868,
+      "triangles": 64,
+      "meshes": 2,
+      "skins": 1,
+      "animations": [
+        {
+          "name": "Door_Open",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "Door_Close",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        }
+      ],
+      "sha256": "53a8a0e01323c42b9c46d1c132646aca18194f12ad1d2fe080f4ea4d4fc1a7b0"
+    },
+    {
+      "file": "Exports/Habitation/Fence_2m.glb",
+      "bytes": 524448,
+      "triangles": 192,
+      "meshes": 10,
+      "skins": 0,
+      "animations": [],
+      "sha256": "c9c533d49d6f03dc6591e16497aa52bd8c5829728ab428df914c38513b020b5d"
+    },
+    {
+      "file": "Exports/Habitation/Floor_2m.glb",
+      "bytes": 251008,
+      "triangles": 44,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "857d8f08c598ab05195cbc8a3b75ac452dff6610f68c02fbf5f2f86650f67d6b"
+    },
+    {
+      "file": "Exports/Habitation/Foundation_2m.glb",
+      "bytes": 562744,
+      "triangles": 44,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "a51a324ceca40a028b278c5a604d4b67cf389a1c4fc28ef4b1f107dc38e6c55b"
+    },
+    {
+      "file": "Exports/Habitation/Generator.glb",
+      "bytes": 540364,
+      "triangles": 380,
+      "meshes": 9,
+      "skins": 0,
+      "animations": [],
+      "sha256": "8c312b71963ffa457179e619c1f2a6dcb54c3d7aedd9c6c87a99382aa583eb94"
+    },
+    {
+      "file": "Exports/Habitation/Hammer.glb",
+      "bytes": 551852,
+      "triangles": 72,
+      "meshes": 2,
+      "skins": 0,
+      "animations": [],
+      "sha256": "fafe4451893ea5ecf29cdd1f4a1cadf26b781ca30dc8256a1c1b5c89799942dc"
+    },
+    {
+      "file": "Exports/Habitation/Lantern.glb",
+      "bytes": 526056,
+      "triangles": 212,
+      "meshes": 7,
+      "skins": 0,
+      "animations": [],
+      "sha256": "f594691c423f5e33d9601bc68cf9c3dd4f0e124dba7af533c78d816ac7bfc418"
+    },
+    {
+      "file": "Exports/Habitation/Locker.glb",
+      "bytes": 521644,
+      "triangles": 144,
+      "meshes": 6,
+      "skins": 0,
+      "animations": [],
+      "sha256": "3a7f5d01c18bc32a9539d6cd2e33814395308b6be0a6191c8c5eb34660bd8ff2"
+    },
+    {
+      "file": "Exports/Habitation/Mug.glb",
+      "bytes": 7192,
+      "triangles": 80,
+      "meshes": 2,
+      "skins": 0,
+      "animations": [],
+      "sha256": "12852555c31ddaeed137821e300188b44fe01bec2a779df853d8a90111a58e0b"
+    },
+    {
+      "file": "Exports/Habitation/Pipe_Elbow.glb",
+      "bytes": 519036,
+      "triangles": 168,
+      "meshes": 3,
+      "skins": 0,
+      "animations": [],
+      "sha256": "1f84654bd98f691dbed5b15b279c00593110870d5187a62bfa635dbed4154a93"
+    },
+    {
+      "file": "Exports/Habitation/Pipe_Straight.glb",
+      "bytes": 514456,
+      "triangles": 108,
+      "meshes": 3,
+      "skins": 0,
+      "animations": [],
+      "sha256": "54b32b4b52b7e0586a2cae2701b89c4195d52e8e3faa8552bca23866f17d80f4"
+    },
+    {
+      "file": "Exports/Habitation/Pipe_Tee.glb",
+      "bytes": 517424,
+      "triangles": 144,
+      "meshes": 4,
+      "skins": 0,
+      "animations": [],
+      "sha256": "6ee5546958660d7087f2bac9cd2c1903ec57ada253584075e620a9be63bb6d3a"
+    },
+    {
+      "file": "Exports/Habitation/Roof_Flat_2m.glb",
+      "bytes": 510204,
+      "triangles": 44,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "ef31e2560df24632ec7a135c5c5de34a7d1e9f82ad931da8a233a048102b72c8"
+    },
+    {
+      "file": "Exports/Habitation/Roof_Ridge_2m.glb",
+      "bytes": 508128,
+      "triangles": 20,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "d6462b08a37aa5c0e7e2f047d44ca013a79fa294405cf393a95905bc16c4803c"
+    },
+    {
+      "file": "Exports/Habitation/Roof_Slope_2m.glb",
+      "bytes": 516448,
+      "triangles": 92,
+      "meshes": 6,
+      "skins": 0,
+      "animations": [],
+      "sha256": "46c6d4b72446c05c34fb1bdbdf8d67f2572f74cedfa886cb23208dccebc893b0"
+    },
+    {
+      "file": "Exports/Habitation/Shelf.glb",
+      "bytes": 1072564,
+      "triangles": 224,
+      "meshes": 8,
+      "skins": 0,
+      "animations": [],
+      "sha256": "dd579223ff69c6ff41b711685efe193a404a44ce4c3c2706b131d0540c504530"
+    },
+    {
+      "file": "Exports/Habitation/Shovel.glb",
+      "bytes": 555860,
+      "triangles": 116,
+      "meshes": 3,
+      "skins": 0,
+      "animations": [],
+      "sha256": "9071437f3bb5ad9aa927bd935392c2c2c99f0b62a9352ed86113c12a619c385f"
+    },
+    {
+      "file": "Exports/Habitation/Step_1m.glb",
+      "bytes": 250976,
+      "triangles": 44,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "25b33d752caba077c94c7ec34a9a8f2dfe4eab690b79de5dcde1ead19be184b9"
+    },
+    {
+      "file": "Exports/Habitation/Table.glb",
+      "bytes": 1071924,
+      "triangles": 232,
+      "meshes": 6,
+      "skins": 0,
+      "animations": [],
+      "sha256": "04dc96e83e4f0202623705fc5c770f05f1363408ea7e13a6dfe3a8fa52369d29"
+    },
+    {
+      "file": "Exports/Habitation/Wall_Door_2m.glb",
+      "bytes": 834012,
+      "triangles": 292,
+      "meshes": 11,
+      "skins": 0,
+      "animations": [],
+      "sha256": "43f3b98079bc3e161430eeaf27b0b4bb605f2c0080a240d682ad5d28c4275607"
+    },
+    {
+      "file": "Exports/Habitation/Wall_Half_1m.glb",
+      "bytes": 562820,
+      "triangles": 44,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "e582fc3724eaac11e4902129593b288299bf5a02bd8743e22ef7ce00e6d872e3"
+    },
+    {
+      "file": "Exports/Habitation/Wall_Solid_2m.glb",
+      "bytes": 1324580,
+      "triangles": 144,
+      "meshes": 4,
+      "skins": 0,
+      "animations": [],
+      "sha256": "2f0461a3a9b72601d1a4972c6e6a1f7afd3ffd0e4a6ae5126c3b99e1dc759f74"
+    },
+    {
+      "file": "Exports/Habitation/Wall_Window_2m.glb",
+      "bytes": 596016,
+      "triangles": 412,
+      "meshes": 11,
+      "skins": 0,
+      "animations": [],
+      "sha256": "a9dbbd3cbe4ff1293cf9ae69b48ae9b19cbcfc3aae012aa23c312641f9a0e1e7"
+    },
+    {
+      "file": "Exports/Habitation/Wrench.glb",
+      "bytes": 16148,
+      "triangles": 176,
+      "meshes": 4,
+      "skins": 0,
+      "animations": [],
+      "sha256": "1aa79f41193073ad1b3b4d6bdf72f29a3b3d9010b13b9a489e20f5f3c1843d1d"
+    },
+    {
+      "file": "Exports/Humans/NPC_Guard.glb",
+      "bytes": 479488,
+      "triangles": 1800,
+      "meshes": 48,
+      "skins": 1,
+      "animations": [
+        {
+          "name": "H_Bind_A",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Idle",
+          "duration_seconds": 2.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Walk",
+          "duration_seconds": 1.233333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Run",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_L90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_R90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_180",
+          "duration_seconds": 0.966667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Attack_Melee",
+          "duration_seconds": 1.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Start",
+          "duration_seconds": 0.366667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Air",
+          "duration_seconds": 0.7,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Land",
+          "duration_seconds": 0.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Full_RootZ",
+          "duration_seconds": 1.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Pose_Neutral",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_Back180",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        }
+      ],
+      "sha256": "7019033abc11670ff73a63c175b0b871bde736e9c36ba31bf47545113c0e6403"
+    },
+    {
+      "file": "Exports/Humans/NPC_Medic.glb",
+      "bytes": 483576,
+      "triangles": 1808,
+      "meshes": 50,
+      "skins": 1,
+      "animations": [
+        {
+          "name": "H_Bind_A",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Idle",
+          "duration_seconds": 2.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Walk",
+          "duration_seconds": 1.233333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Run",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_L90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_R90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_180",
+          "duration_seconds": 0.966667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Attack_Melee",
+          "duration_seconds": 1.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Start",
+          "duration_seconds": 0.366667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Air",
+          "duration_seconds": 0.7,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Land",
+          "duration_seconds": 0.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Full_RootZ",
+          "duration_seconds": 1.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Pose_Neutral",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_Back180",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        }
+      ],
+      "sha256": "143df96196c9f12d09fa5f3a821a0d1751133f374c1e411b80cafcea5ea7b501"
+    },
+    {
+      "file": "Exports/Humans/NPC_Quartermaster.glb",
+      "bytes": 472352,
+      "triangles": 1740,
+      "meshes": 47,
+      "skins": 1,
+      "animations": [
+        {
+          "name": "H_Bind_A",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Idle",
+          "duration_seconds": 2.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Walk",
+          "duration_seconds": 1.233333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Run",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_L90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_R90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_180",
+          "duration_seconds": 0.966667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Attack_Melee",
+          "duration_seconds": 1.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Start",
+          "duration_seconds": 0.366667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Air",
+          "duration_seconds": 0.7,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Land",
+          "duration_seconds": 0.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Full_RootZ",
+          "duration_seconds": 1.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Pose_Neutral",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_Back180",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        }
+      ],
+      "sha256": "57aa107e17c64a69f10b809a901ce442b017ad6d861d8c3ce28e38f2542a2fca"
+    },
+    {
+      "file": "Exports/Humans/NPC_Refugee.glb",
+      "bytes": 458880,
+      "triangles": 1648,
+      "meshes": 45,
+      "skins": 1,
+      "animations": [
+        {
+          "name": "H_Bind_A",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Idle",
+          "duration_seconds": 2.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Walk",
+          "duration_seconds": 1.233333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Run",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_L90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_R90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_180",
+          "duration_seconds": 0.966667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Attack_Melee",
+          "duration_seconds": 1.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Start",
+          "duration_seconds": 0.366667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Air",
+          "duration_seconds": 0.7,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Land",
+          "duration_seconds": 0.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Full_RootZ",
+          "duration_seconds": 1.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Pose_Neutral",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_Back180",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        }
+      ],
+      "sha256": "69b7b89ab60c7a3117dc47ea5dcca96884d29eca04fd920e58fc6e9ed5d83600"
+    },
+    {
+      "file": "Exports/Humans/NPC_Scout.glb",
+      "bytes": 488412,
+      "triangles": 1860,
+      "meshes": 49,
+      "skins": 1,
+      "animations": [
+        {
+          "name": "H_Bind_A",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Idle",
+          "duration_seconds": 2.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Walk",
+          "duration_seconds": 1.233333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Run",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_L90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_R90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_180",
+          "duration_seconds": 0.966667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Attack_Melee",
+          "duration_seconds": 1.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Start",
+          "duration_seconds": 0.366667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Air",
+          "duration_seconds": 0.7,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Land",
+          "duration_seconds": 0.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Full_RootZ",
+          "duration_seconds": 1.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Pose_Neutral",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_Back180",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        }
+      ],
+      "sha256": "59666f7185d782e075180bf903004114d5ac550ac6a3199efac8cc562c65e674"
+    },
+    {
+      "file": "Exports/Humans/NPC_Technician.glb",
+      "bytes": 480628,
+      "triangles": 1800,
+      "meshes": 49,
+      "skins": 1,
+      "animations": [
+        {
+          "name": "H_Bind_A",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Idle",
+          "duration_seconds": 2.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Walk",
+          "duration_seconds": 1.233333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Run",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_L90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_R90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_180",
+          "duration_seconds": 0.966667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Attack_Melee",
+          "duration_seconds": 1.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Start",
+          "duration_seconds": 0.366667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Air",
+          "duration_seconds": 0.7,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Land",
+          "duration_seconds": 0.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Full_RootZ",
+          "duration_seconds": 1.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Pose_Neutral",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_Back180",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        }
+      ],
+      "sha256": "e46a4e1d522fd3975fcc54fb284ffe5c25cf7982d42abcef3a3438013dd9936c"
+    },
+    {
+      "file": "Exports/Humans/Titus_Deathwatch.glb",
+      "bytes": 531716,
+      "triangles": 2148,
+      "meshes": 59,
+      "skins": 1,
+      "animations": [
+        {
+          "name": "H_Bind_A",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Idle",
+          "duration_seconds": 2.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Walk",
+          "duration_seconds": 1.233333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Run",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_L90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_R90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_180",
+          "duration_seconds": 0.966667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Attack_Melee",
+          "duration_seconds": 1.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Start",
+          "duration_seconds": 0.366667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Air",
+          "duration_seconds": 0.7,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Land",
+          "duration_seconds": 0.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Full_RootZ",
+          "duration_seconds": 1.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Pose_Neutral",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_Back180",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        }
+      ],
+      "sha256": "a86a439bf39497cceb9357737d7557d7fd4a57e39a8b1eba87a0bbeb31a74ed9"
+    },
+    {
+      "file": "Exports/Humans/Titus_Ultramarine.glb",
+      "bytes": 526892,
+      "triangles": 2124,
+      "meshes": 57,
+      "skins": 1,
+      "animations": [
+        {
+          "name": "H_Bind_A",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Idle",
+          "duration_seconds": 2.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Walk",
+          "duration_seconds": 1.233333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Run",
+          "duration_seconds": 0.833333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_L90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_R90",
+          "duration_seconds": 0.633333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Turn_180",
+          "duration_seconds": 0.966667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Attack_Melee",
+          "duration_seconds": 1.033333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Start",
+          "duration_seconds": 0.366667,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Air",
+          "duration_seconds": 0.7,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Land",
+          "duration_seconds": 0.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Jump_Full_RootZ",
+          "duration_seconds": 1.433333,
+          "has_motion": true
+        },
+        {
+          "name": "H_Pose_Neutral",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R45",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_L90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_R90",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        },
+        {
+          "name": "H_Pose_Back180",
+          "duration_seconds": 0.066667,
+          "has_motion": false
+        }
+      ],
+      "sha256": "6cd4e403a4f8dff3cc810789c1e8d9da4ddec06d67f48095a310343d06e06a8f"
+    },
+    {
+      "file": "Exports/Nature/Alien_Spore_Cluster.glb",
+      "bytes": 25024,
+      "triangles": 220,
+      "meshes": 10,
+      "skins": 0,
+      "animations": [],
+      "sha256": "e1393e16abf00d85b92a03c50edcaf6214af6a58ee1723fbb5a1571dcbe2abd5"
+    },
+    {
+      "file": "Exports/Nature/Fallen_Log.glb",
+      "bytes": 1092392,
+      "triangles": 130,
+      "meshes": 3,
+      "skins": 0,
+      "animations": [],
+      "sha256": "73700ea7a9c92865e93d8ade61d8a5cb67d7a2e971bb4ee4028c16688fe4d044"
+    },
+    {
+      "file": "Exports/Nature/Fern_Small.glb",
+      "bytes": 42956,
+      "triangles": 360,
+      "meshes": 18,
+      "skins": 0,
+      "animations": [],
+      "sha256": "3afab884727193579f53ee1234f7c32fa29c2a9da498d9c1d0495b16622f527b"
+    },
+    {
+      "file": "Exports/Nature/Fern_Wide.glb",
+      "bytes": 42900,
+      "triangles": 360,
+      "meshes": 18,
+      "skins": 0,
+      "animations": [],
+      "sha256": "bfed7e9e46b4e19c985ba0aa52de949576d71cac2ecf1ec08f76f125e141ec63"
+    },
+    {
+      "file": "Exports/Nature/Ground_AshSoil_2m.glb",
+      "bytes": 500632,
+      "triangles": 32,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "00e9eb5d64a1b0adb3b1260d4c6a44199e2f9a6ac0e411c136ca38b3412c831a"
+    },
+    {
+      "file": "Exports/Nature/Ground_Moss_2m.glb",
+      "bytes": 493192,
+      "triangles": 32,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "e8d83d7b743780993d0a55da32327ba6d4ccf121d240b20e02ad599e5db0d899"
+    },
+    {
+      "file": "Exports/Nature/Ground_Mud_2m.glb",
+      "bytes": 478772,
+      "triangles": 32,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "45442bedcacfe1382d51d467d67c64435da090f9c307121b105cfeaefc25772e"
+    },
+    {
+      "file": "Exports/Nature/Ground_Stone_2m.glb",
+      "bytes": 250872,
+      "triangles": 32,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "4163abb1264da22b048164b946fb329e6e943c04651cb986f9eb9596f4bef778"
+    },
+    {
+      "file": "Exports/Nature/Jungle_Tree_A.glb",
+      "bytes": 637352,
+      "triangles": 836,
+      "meshes": 46,
+      "skins": 0,
+      "animations": [],
+      "sha256": "8ef7cc4f68c93bfe8eb797883bdd61a20a5612e50cea4ed67d68ac54435313b0"
+    },
+    {
+      "file": "Exports/Nature/Jungle_Tree_B.glb",
+      "bytes": 637384,
+      "triangles": 836,
+      "meshes": 46,
+      "skins": 0,
+      "animations": [],
+      "sha256": "410440f593a885ad88914e845f1a4d097045272103eae222fa421da11cbce91b"
+    },
+    {
+      "file": "Exports/Nature/Jungle_Tree_C.glb",
+      "bytes": 637388,
+      "triangles": 836,
+      "meshes": 46,
+      "skins": 0,
+      "animations": [],
+      "sha256": "65b1433b969b1f48da4dc93aa1a36ff4b21e00f1e64013b6765d69c88197d6ea"
+    },
+    {
+      "file": "Exports/Nature/Rock_Large.glb",
+      "bytes": 255908,
+      "triangles": 80,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "2c9321f8f6038df98a8f055068e831b1270aacd38b452cb40b27ec501ebf6db5"
+    },
+    {
+      "file": "Exports/Nature/Rock_Medium.glb",
+      "bytes": 249788,
+      "triangles": 20,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "849a83ecf4d632cfad27950478bbe4404c5ff0cbe7cc374106363dfe8aea5a8b"
+    },
+    {
+      "file": "Exports/Nature/Rock_Small.glb",
+      "bytes": 249792,
+      "triangles": 20,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "bd23210e27b75ce636eb6fc318b6323f83621e0c110987e3552503718bf42459"
+    }
+  ],
+  "errors": [],
+  "counts": {
+    "Creatures": 3,
+    "Habitation": 32,
+    "Humans": 8,
+    "Nature": 14
+  },
+  "total_glb": 57,
+  "total_clip_instances": 200
+}

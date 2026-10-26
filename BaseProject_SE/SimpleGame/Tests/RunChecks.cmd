@@ -9,7 +9,7 @@ powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $baseline=Get-Con
 if errorlevel 1 exit /b 1
 if not exist x64\Debug\Checks mkdir x64\Debug\Checks
 if "%1"=="performance" goto performance
-cl /nologo /EHsc /std:c++14 /utf-8 /MD /Y- /Fo:x64\Debug\Checks\ Tests\RendererBatchTests.cpp Renderer.cpp /Fe:..\x64\Debug\RendererBatchTests.exe /link /LIBPATH:Dependencies\x64 freeglut.lib glew32.lib shell32.lib
+cl /nologo /EHsc /std:c++14 /utf-8 /MD /Y- /Fo:x64\Debug\Checks\ Tests\RendererBatchTests.cpp Renderer.cpp ResourceMeshes.cpp /Fe:..\x64\Debug\RendererBatchTests.exe /link /LIBPATH:Dependencies\x64 freeglut.lib glew32.lib shell32.lib
 if errorlevel 1 exit /b 1
 cl /nologo /EHsc /std:c++14 /utf-8 /MD /Y- /Fo:x64\Debug\Checks\ Tests\SceneGraphTests.cpp Actor.cpp SceneGraph.cpp /Fe:..\x64\Debug\SceneGraphTests.exe
 if errorlevel 1 exit /b 1
@@ -25,16 +25,16 @@ exit /b %errorlevel%
 :performance
 set "TestCompile=/O2 /MD"
 if "%3"=="debug" goto debugPerformance
-cl /nologo %TestCompile% /EHsc /std:c++14 /utf-8 /Y- /Fo:x64\Debug\Checks\ Tests\GamePerformanceTests.cpp Renderer.cpp Actor.cpp SceneGraph.cpp LevelOneGame.cpp LevelOneNpcs.cpp LevelOneActivities.cpp VillageEnvironment.cpp WorldTravel.cpp ModelCache.cpp LevelMap.cpp NavigationGrid.cpp /Fe:..\x64\Debug\GamePerformanceTests.exe /link /LIBPATH:Dependencies\x64 freeglut.lib glew32.lib shell32.lib
+cl /nologo %TestCompile% /EHsc /std:c++14 /utf-8 /Y- /Fo:x64\Debug\Checks\ Tests\GamePerformanceTests.cpp Renderer.cpp ResourceMeshes.cpp Actor.cpp SceneGraph.cpp LevelOneGame.cpp LevelOneNpcs.cpp LevelOneActivities.cpp VillageEnvironment.cpp WorldTravel.cpp RegionPopulation.cpp LevelMap.cpp NavigationGrid.cpp /Fe:..\x64\Debug\GamePerformanceTests.exe /link /LIBPATH:Dependencies\x64 freeglut.lib glew32.lib shell32.lib
 if errorlevel 1 exit /b 1
 ..\x64\Debug\GamePerformanceTests.exe %2
 exit /b %errorlevel%
 
 
 :debugPerformance
-cl /nologo /c /O2 /Ob2 /EHsc /std:c++14 /utf-8 /MDd /Zi /Y- /Fo:x64\Debug\Checks\ Renderer.cpp Actor.cpp SceneGraph.cpp ModelCache.cpp LevelMap.cpp NavigationGrid.cpp
+cl /nologo /c /O2 /Ob2 /EHsc /std:c++14 /utf-8 /MDd /Zi /Y- /Fo:x64\Debug\Checks\ Renderer.cpp ResourceMeshes.cpp Actor.cpp SceneGraph.cpp LevelMap.cpp NavigationGrid.cpp
 if errorlevel 1 exit /b 1
-cl /nologo /Od /EHsc /std:c++14 /utf-8 /MDd /Zi /Y- /Fo:x64\Debug\Checks\ Tests\GamePerformanceTests.cpp LevelOneGame.cpp LevelOneNpcs.cpp LevelOneActivities.cpp VillageEnvironment.cpp WorldTravel.cpp /Fe:..\x64\Debug\GamePerformanceTests.exe /link x64\Debug\Checks\Renderer.obj x64\Debug\Checks\Actor.obj x64\Debug\Checks\SceneGraph.obj x64\Debug\Checks\ModelCache.obj x64\Debug\Checks\LevelMap.obj x64\Debug\Checks\NavigationGrid.obj /LIBPATH:Dependencies\x64 freeglut.lib glew32.lib shell32.lib
+cl /nologo /Od /EHsc /std:c++14 /utf-8 /MDd /Zi /Y- /Fo:x64\Debug\Checks\ Tests\GamePerformanceTests.cpp LevelOneGame.cpp LevelOneNpcs.cpp LevelOneActivities.cpp VillageEnvironment.cpp WorldTravel.cpp RegionPopulation.cpp /Fe:..\x64\Debug\GamePerformanceTests.exe /link x64\Debug\Checks\Renderer.obj x64\Debug\Checks\ResourceMeshes.obj x64\Debug\Checks\Actor.obj x64\Debug\Checks\SceneGraph.obj x64\Debug\Checks\LevelMap.obj x64\Debug\Checks\NavigationGrid.obj /LIBPATH:Dependencies\x64 freeglut.lib glew32.lib shell32.lib
 if errorlevel 1 exit /b 1
 ..\x64\Debug\GamePerformanceTests.exe %2
 exit /b %errorlevel%

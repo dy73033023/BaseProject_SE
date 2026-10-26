@@ -20,7 +20,6 @@ void LevelOneGame::BuildNpcs()
     npcRegions.clear();
     if (!definition.safeVillage)
         return;
-    npcRegions.push_back({"starting_village", L"회색 보루", {0, 0}, {5280, 5280}});
 
     struct Station
     {
@@ -30,58 +29,63 @@ void LevelOneGame::BuildNpcs()
         int count;
     };
 
-    const Station stations[] = {{NpcRole::Guard, VillageLayout::Command(), L"지휘소 경계", 3},
-                                {NpcRole::Guard, VillageLayout::Landing() + Vec2(-192, 384), L"출격장 경계", 3},
-                                {NpcRole::Scout, VillageLayout::Command() + Vec2(-384, 384), L"정찰 대기소", 4},
-                                {NpcRole::Medic, VillageLayout::Medical(), L"의무소", 3},
-                                {NpcRole::Quartermaster, VillageLayout::Supplies(), L"보급창고", 3},
-                                {NpcRole::Engineer, VillageLayout::Workshop(), L"정비소", 4},
-                                {NpcRole::Resident, VillageLayout::Residences(), L"거주 구역", 6},
-                                {NpcRole::Resident, VillageLayout::Residences() + Vec2(384, 192), L"거주 구역", 6}};
-    const wchar_t* names[] = {L"카엘", L"레나", L"미라", L"오렌", L"세라", L"엘린"};
     int serial = 0;
-    for (const Station& station : stations)
+    for (int town = 0; town < VillageLayout::Count; ++town)
     {
-        for (int member = 0; member < station.count; ++member)
+        const Station stations[] = {
+            {NpcRole::Guard, VillageLayout::Command(town), L"지휘소 경계", 2},
+            {NpcRole::Guard, VillageLayout::Landing(town) + Vec2(-192, 384), L"출격장 경계", 2},
+            {NpcRole::Scout, VillageLayout::Command(town) + Vec2(-384, 384), L"정찰 대기소", 2},
+            {NpcRole::Medic, VillageLayout::Medical(town), L"의무소", 2},
+            {NpcRole::Quartermaster, VillageLayout::Supplies(town), L"보급창고", 2},
+            {NpcRole::Engineer, VillageLayout::Workshop(town), L"정비소", 2},
+            {NpcRole::Resident, VillageLayout::Residences(town), L"거주 구역", 4},
+            {NpcRole::Resident, VillageLayout::Residences(town) + Vec2(768, 192), L"거주 구역", 4}};
+        const wchar_t* names[] = {L"카엘", L"레나", L"미라", L"오렌", L"세라", L"엘린"};
+        for (const Station& station : stations)
         {
-            const Vec2 desired = station.position + Vec2(120 + (member % 3) * 96.f, 144 + (member / 3) * 96.f);
-            Vec2 position;
-            float best = 240 * 240;
-            bool found = false;
-            for (Vec2 point : map.Floors())
+            for (int member = 0; member < station.count; ++member)
             {
-                const Vec2 delta = point - desired;
-                const float score = delta.x * delta.x + delta.y * delta.y;
-                if (score >= best || !navigation.Reachable(point) || scene.Blocked(point, 18))
-                    continue;
-                bool occupied = false;
-                for (const NpcActor& other : npcs)
-                    occupied = occupied || NpcDistance(point - other.home) < 65;
-                if (!occupied)
+                const Vec2 desired = station.position + Vec2(120 + (member % 3) * 96.f, 144 + (member / 3) * 96.f);
+                Vec2 position;
+                float best = 240 * 240;
+                bool found = false;
+                for (Vec2 point : map.Floors())
                 {
-                    best = score;
-                    position = point;
-                    found = true;
+                    const Vec2 delta = point - desired;
+                    const float score = delta.x * delta.x + delta.y * delta.y;
+                    if (score >= best || !navigation.Reachable(point) || scene.Blocked(point, 18))
+                        continue;
+                    bool occupied = false;
+                    for (const NpcActor& other : npcs)
+                        occupied = occupied || NpcDistance(point - other.home) < 65;
+                    if (!occupied)
+                    {
+                        best = score;
+                        position = point;
+                        found = true;
+                    }
                 }
+                if (!found)
+                    continue;
+                NpcActor npc(position, station.role);
+                npc.displayName = std::wstring(names[int(station.role)]) + L" " + std::to_wstring(++serial);
+                npc.workplace = std::wstring(VillageLayout::Name(town)) + L" · " + station.workplace;
+                npc.homeTown = VillageLayout::Id(town);
+                npc.nearby = NpcDistance(position - player) < 1600;
+                npc.state = npc.nearby ? "idle" : "dormant";
+                npc.decisionTime = float(serial % 8) * .07f;
+                npc.route[0] = position;
+                npc.routeCount = 1;
+                // Role-specific routines remain inside the workplace instead of crossing the village.
+                for (Vec2 offset : {Vec2(96, 0), Vec2(96, 96), Vec2(0, 96)})
+                {
+                    const Vec2 point = position + offset;
+                    if (navigation.Reachable(point) && !scene.Blocked(point, 18) && scene.ClearLine(position, point))
+                        npc.route[npc.routeCount++] = point;
+                }
+                npcs.push_back(npc);
             }
-            if (!found)
-                continue;
-            NpcActor npc(position, station.role);
-            npc.displayName = std::wstring(names[int(station.role)]) + L" " + std::to_wstring(++serial);
-            npc.workplace = station.workplace;
-            npc.homeTown = "starting_village";
-            npc.nearby = true;
-            npc.decisionTime = float(serial % 8) * .07f;
-            npc.route[0] = position;
-            npc.routeCount = 1;
-            // Role-specific routines remain inside the workplace instead of crossing the village.
-            for (Vec2 offset : {Vec2(96, 0), Vec2(96, 96), Vec2(0, 96)})
-            {
-                const Vec2 point = position + offset;
-                if (navigation.Reachable(point) && !scene.Blocked(point, 18) && scene.ClearLine(position, point))
-                    npc.route[npc.routeCount++] = point;
-            }
-            npcs.push_back(npc);
         }
     }
     PROFILE_COUNT("npc.population_count", npcs.size());
@@ -98,7 +102,7 @@ void LevelOneGame::UpdateNpcs(float dt)
         if (npc.decisionTime <= 0)
         {
             PROFILE_COUNT("npc.decision_count", 1);
-            npc.nearby = definition.safeVillage || NpcDistance(npc.position - player) < 1200;
+            npc.nearby = NpcDistance(npc.position - player) < 1600;
             npc.decisionTime = npc.nearby ? .5f : 2.f;
             npc.threatened = false;
             if (!npc.nearby)
@@ -188,18 +192,14 @@ void LevelOneGame::DrawNpc(const NpcActor& npc)
     PROFILE_SCOPE("render.npc");
     const Vec2 screen = Project(npc.visualPosition);
     renderer.SoftEllipse(screen, 26, 11, Color(0, 0, 0, .5f));
-    const Vec2 direction((npc.facing.x - npc.facing.y) * .8f, (npc.facing.x + npc.facing.y) * .4f);
-    const int row = direction.y >= 0 ? (direction.x >= 0 ? 0 : 1) : (direction.x < 0 ? 2 : 3);
-    const int frame = npc.moving ? int(time * 7 + float(npc.Id() % 4)) % 4 : 0;
-    if (marineAtlas)
-    {
-        renderer.Sprite(marineAtlas, screen + Vec2(-48, -94), {96, 96}, frame, row, 4, 4, npc.Tint());
-    }
-    else
-    {
-        renderer.Model(models.Get(ModelCache::Marine), screen, direction.x >= 0 ? 1.f : -1.f, npc.moving ? 1.f : .08f,
-                       npc.Tint(), .68f);
-    }
+    const char* roles[] = {"NPC_Guard", "NPC_Scout", "NPC_Medic", "NPC_Quartermaster", "NPC_Technician", "NPC_Refugee"};
+    ResourcePose pose;
+    pose.yaw = std::atan2(npc.facing.x, npc.facing.y);
+    pose.clip = "H_Walk";
+    pose.seconds = time + float(npc.Id() % 17) * .13f;
+    const float delta = std::min(1.f, NpcDistance(npc.target - npc.visualPosition) / 24.f);
+    pose.movement = npc.moving ? delta : 0;
+    renderer.Mesh(roles[static_cast<int>(npc.role)], screen, pose);
     if (NpcDistance(npc.position - player) < 180)
     {
         renderer.Text(screen.x - 58, screen.y - 126, npc.displayName + L" · " + npc.RoleName(), npc.Tint(), .55f);

@@ -2,6 +2,7 @@
 #include "Profiler.h"
 #include "LevelOneGame.h"
 #include "WorldMonitor.h"
+#include "VillageEnvironment.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -79,15 +80,9 @@ LevelOneGame::LevelOneGame(Renderer& target, unsigned int fixedSeed, LevelDefini
         renderer.DrawFrameStats();
         renderer.SetScreenOffset({});
     };
-    std::wcout << models.Status() << std::endl;
-    marineAtlas = renderer.LoadTexture(this->definition.marineAsset);
-    enemyAtlas = renderer.LoadTexture(this->definition.enemyAsset);
-    environmentAtlas = renderer.LoadTexture(this->definition.environmentAsset);
-    settlementAtlas = renderer.LoadTexture(L"kadaku-settlement.png");
     if (this->definition.createEnvironment)
     {
-        environment = this->definition.createEnvironment(
-            {renderer, scene, sceneryRoot, map, player, camera, time, environmentAtlas, settlementAtlas});
+        environment = this->definition.createEnvironment({renderer, scene, sceneryRoot, map, player, camera, time});
     }
     Reset();
 }
@@ -176,8 +171,9 @@ void LevelOneGame::Reset()
         BuildActivities();
         SpawnEnemies(32);
     }
-    Notify(definition.safeVillage ? L"회색 보루 · 의무소 / 보급창고 / 지휘소에서 준비 후 동쪽 출격장에서 E 탑승"
-                                  : L"전장 진입 · 군체가 몰려옵니다. 수송기에서 E를 누르면 마을로 귀환합니다.");
+    BuildWildernessPopulation();
+    Notify(definition.safeVillage ? L"회색 보루 · 의무소 / 보급창고 / 지휘소에서 준비 후 동쪽 수송 관문에서 E 이동"
+                                  : L"전장 진입 · 군체가 몰려옵니다. 수송 관문에서 E를 누르면 마을로 귀환합니다.");
 }
 
 void LevelOneGame::BuildOutposts()
@@ -568,6 +564,7 @@ void LevelOneGame::Hit(Enemy& enemy, float damage)
     }
 
     enemy.health -= damage;
+    enemy.engaged = true;
     enemy.flash = .16f;
     if (enemy.health > 0)
     {
@@ -575,6 +572,8 @@ void LevelOneGame::Hit(Enemy& enemy, float damage)
     }
 
     ++kills;
+    if (definition.linkedVillages)
+        respawnTickets.push_back({enemy.position, .75f});
     GainExperience(enemy.elite ? 50 : 20);
     if (items.size() < 100)
     {
@@ -660,9 +659,9 @@ void LevelOneGame::Shoot()
 
 void LevelOneGame::Melee()
 {
-    if (definition.safeVillage)
+    if (IsSafeLocation(player))
     {
-        Notify(L"마을은 안전 지역입니다. 동쪽 수송기를 타고 전장에 출격하십시오.");
+        Notify(L"마을은 안전 지역입니다. 동쪽 수송 관문에서 전장에 출격하십시오.");
         return;
     }
     PROFILE_SCOPE("combat.melee");
@@ -688,9 +687,9 @@ void LevelOneGame::Melee()
 
 void LevelOneGame::ThrowGrenade()
 {
-    if (definition.safeVillage)
+    if (IsSafeLocation(player))
     {
-        Notify(L"마을은 안전 지역입니다. 동쪽 수송기를 타고 전장에 출격하십시오.");
+        Notify(L"마을은 안전 지역입니다. 동쪽 수송 관문에서 전장에 출격하십시오.");
         return;
     }
     PROFILE_SCOPE("combat.grenade");
@@ -822,6 +821,16 @@ void LevelOneGame::UpdateEnemies(float dt)
         }
 
         const float distance = Length(enemy.position - player);
+        if (definition.linkedVillages)
+        {
+            if (IsSafeLocation(player) || distance > 1500 || (!enemy.engaged && distance > 700))
+            {
+                enemy.windup = 0;
+                enemy.engaged = false;
+                continue;
+            }
+            enemy.engaged = true;
+        }
         if (enemy.windup > 0)
         {
             enemy.windup -= dt;
@@ -859,7 +868,10 @@ void LevelOneGame::UpdateEnemies(float dt)
             enemy.movementTime = 0;
             PROFILE_COUNT("ai.enemy_movement_count", 1);
             const Vec2 direction = Unit(navigation.Waypoint(enemy.position) - enemy.position);
-            Move(enemy.position, direction * (enemy.elite ? 95.f : 120.f) * movementDt);
+            Vec2 next = enemy.position;
+            Move(next, direction * (enemy.elite ? 95.f : 120.f) * movementDt);
+            if (!definition.linkedVillages || !IsSafeLocation(next))
+                enemy.position = next;
         }
     }
 }
@@ -905,8 +917,14 @@ void LevelOneGame::UpdateGameplay(float dt)
         facing = direction;
     }
     Move(player, dodgeTime > 0 ? dodgeDirection * (730.f * dt) : direction * (240.f * dt));
+    if (definition.linkedVillages)
+    {
+        const int town = VillageLayout::Find(player);
+        if (town >= 0)
+            checkpoint = VillageLayout::Center(town);
+    }
     camera = camera + (player - camera) * std::min(1.f, dt * 8);
-    if (firing && !definition.safeVillage)
+    if (firing && !IsSafeLocation(player))
     {
         Shoot();
     }
@@ -941,6 +959,8 @@ void LevelOneGame::UpdateGameplay(float dt)
             return enemy.health <= 0;
         });
     spawnTime -= dt;
+    if (definition.linkedVillages)
+        UpdateWildernessPopulation(dt);
     if (!definition.safeVillage && spawnTime <= 0)
     {
         PROFILE_SCOPE("battle.wave");
@@ -975,24 +995,14 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
         const bool obscuresPlayer =
             std::abs(screen.x - playerScreen.x) < 95 && screen.y > playerScreen.y && screen.y < playerScreen.y + 95;
         const float opacity = obscuresPlayer ? .32f : 1.f;
-        const float shade = .85f + (variant % 4) * .08f;
-        if (environmentAtlas)
-        {
-            const int column = variant % 3 == 0 ? 0 : 2;
-            const int row = variant % 3 == 1 ? 0 : 1;
-            const float size = variant % 3 == 0 ? 220.f : 175.f;
-            renderer.Sprite(environmentAtlas, screen + Vec2(-size * .5f, -size * .89f), {size, size}, column, row, 4, 2,
-                            Color(shade, shade, shade, opacity));
-        }
-        else
-        {
-            renderer.Model(models.Get(ModelCache::Ruin), screen, 1, 0, Color(shade, shade, shade, opacity), 1, 1);
-        }
-        if (variant % 2 == 0)
-        {
-            renderer.Model(models.Get(ModelCache::Fern), screen + Vec2(-36, -30), 1, .35f, Color(1, 1, 1, opacity), .8f,
-                           3);
-        }
+        const char* obstacles[] = {"Ruin_Wall", "Rock_Large", "Jungle_Tree_A", "Rock_Medium", "Jungle_Tree_C"};
+        ResourcePose pose;
+        pose.units = variant % 5 == 2 || variant % 5 == 4 ? 36.f : 48.f;
+        pose.yaw = float(variant % 4) * 1.5707963f;
+        pose.tint.a = opacity;
+        pose.seconds = time;
+        pose.wind = variant % 5 == 2 || variant % 5 == 4 ? 1.f : 0.f;
+        renderer.Mesh(obstacles[variant % 5], screen, pose);
         if (variant % 5 == 0)
         {
             const Vec2 a = screen + Vec2(-26, -130);
@@ -1013,10 +1023,10 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
         const wchar_t* names[] = {L"의료품", L"탄약", L"방어구", L"수류탄", L"회수 물자"};
         const int kind = static_cast<int>(item.kind);
         renderer.SoftEllipse(screen, 28, 13, colors[kind].Shade(.6f));
-        if (environmentAtlas)
-            renderer.Sprite(environmentAtlas, screen + Vec2(-34, -52), {68, 68}, 1, 1, 4, 2);
-        else
-            renderer.Model(models.Get(ModelCache::Supply), screen, 1, 0, colors[kind]);
+        const char* supplies[] = {"Crate_Medical", "Crate_Wood", "Locker", "Barrel", "Crate_Wood"};
+        ResourcePose pose;
+        pose.units = kind == 2 ? 27.f : 44.f;
+        renderer.Mesh(supplies[kind], screen, pose);
         if (Length(item.position - player) < 95 && scene.ClearLine(player, item.position))
         {
             renderer.Text(screen.x - 34, screen.y - 48, std::wstring(L"E · ") + names[kind], White, .65f);
@@ -1027,20 +1037,24 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
         const Enemy& enemy = static_cast<const Enemy&>(entry);
         renderer.SoftEllipse(screen, enemy.elite ? 38.f : 27.f, 13, Color(0, 0, 0, .55f));
         renderer.SoftEllipse(screen + Vec2(20, 13), 42, 16, Color(0, 0, 0, .24f));
-        const float mirror = player.x - player.y < enemy.position.x - enemy.position.y ? -1.f : 1.f;
         const Color tint = enemy.flash > 0 ? Color(2, 2, 2) : (enemy.elite ? Color(1.3f, .8f, .9f) : Color());
-        if (enemyAtlas)
+        ResourcePose pose;
+        pose.units = 46;
+        const Vec2 direction = player - enemy.position;
+        pose.yaw = std::atan2(direction.x, direction.y);
+        pose.tint = tint;
+        pose.seconds = time + float(enemy.Id() % 17) * .11f;
+        const bool idle = enemy.stagger > 0 || (definition.linkedVillages && !enemy.engaged);
+        pose.clip = idle ? "Q_Idle" : "Q_Run";
+        if (enemy.windup > 0)
         {
-            const float size = enemy.elite ? 150.f : 105.f;
-            const int frame = enemy.windup > 0 || enemy.stagger > 0 ? 0 : int(time * 9 + enemy.position.x * .005f) % 4;
-            renderer.Sprite(enemyAtlas, screen + Vec2(-mirror * size * .5f, -size * .93f), {mirror * size, size}, frame,
-                            enemy.elite ? 1 : 0, 4, 3, tint);
+            pose.clip = "Q_Attack_Scythe_Bite";
+            const float duration = enemy.elite ? .7f : .55f;
+            pose.seconds = std::max(0.f, (duration - enemy.windup) / duration * .6f);
+            pose.loop = false;
         }
-        else
-        {
-            renderer.Model(models.Get(ModelCache::Creature), screen, mirror,
-                           enemy.windup > 0 || enemy.stagger > 0 ? 0.f : 1.f, tint, enemy.elite ? 1.3f : 1.f, 2);
-        }
+        renderer.Mesh(enemy.elite ? "Quad_Siege" : (enemy.Id() % 3 == 0 ? "Quad_Scavenger" : "Quad_Stalker"), screen,
+                      pose);
         renderer.Rect(screen.x - 25, screen.y - 86, 50, 4, Color(.15f, .1f, .1f));
         renderer.Rect(screen.x - 25, screen.y - 86, 50 * enemy.health / enemy.maximumHealth, 4, Color(.7f, .2f, .12f));
         if (enemy.windup > 0)
@@ -1061,52 +1075,38 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
     }
     else if (kind == 4)
     {
-        const bool foliage = variant % 2 == 0;
-        if (environmentAtlas)
-        {
-            const float size = foliage ? 105.f : 90.f;
-            const float sway = foliage ? std::sin(time * 1.7f + variant) * 1.1f : 0;
-            renderer.Sprite(environmentAtlas, screen + Vec2(-size * .5f + sway, -size * .89f), {size, size},
-                            foliage ? 3 : 2, 0, 4, 2);
-        }
-        else
-        {
-            renderer.Model(models.Get(foliage ? ModelCache::Fern : ModelCache::Rubble), screen,
-                           variant % 4 == 0 ? -1.f : 1.f, foliage ? .45f : 0.f, Color(), foliage ? .6f : .75f,
-                           foliage ? 3 : 1);
-        }
+        const char* dressing[] = {"Fern_Wide", "Rock_Small", "Fern_Small", "Fallen_Log", "Alien_Spore_Cluster"};
+        ResourcePose pose;
+        pose.units = 38;
+        pose.yaw = variant * .7f;
+        pose.seconds = time;
+        pose.wind = variant % 5 == 0 || variant % 5 == 2 ? 1.f : 0.f;
+        pose.shadow = false;
+        renderer.Mesh(dressing[variant % 5], screen, pose);
     }
     else if (kind == 5)
     {
         renderer.SoftEllipse(screen, 53, 24, Color(.1f, .65f, .6f, .16f));
-        if (environmentAtlas)
-        {
-            renderer.Sprite(environmentAtlas, screen + Vec2(-65, -116), {130, 130}, 2, 1, 4, 2);
-            renderer.SoftEllipse(screen + Vec2(7, -66), 13, 9, Color(.1f, 1.7f, 1.5f, .5f));
-        }
-        else
-            renderer.Model(models.Get(ModelCache::Beacon), screen, 1, 0);
+        renderer.Mesh("Relay", screen);
+        renderer.SoftEllipse(screen + Vec2(7, -100), 13, 9, Color(.1f, 1.7f, 1.5f, .5f));
     }
     else
     {
         renderer.SoftEllipse(screen, 33, 15, Color(0, 0, 0, .65f));
         renderer.SoftEllipse(screen + Vec2(28, 17), 49, 19, Color(0, 0, 0, .28f));
-        const float recoil = shotCooldown > .1f ? (shotCooldown - .1f) * 45 : 0;
-        const float mirror = facing.x - facing.y < 0 ? -1.f : 1.f;
-        if (marineAtlas)
+        ResourcePose pose;
+        pose.units = 60;
+        pose.yaw = std::atan2(facing.x, facing.y);
+        pose.clip = moving || dodgeTime > 0 ? "H_Run" : "H_Idle";
+        pose.seconds = time;
+        pose.tint = dodgeTime > 0 ? Color(.7f, .9f, 1, .75f) : Color(1.12f, 1.12f, 1.08f);
+        if (meleeCooldown > 0)
         {
-            const Vec2 direction((facing.x - facing.y) * .8f, (facing.x + facing.y) * .4f);
-            const int row = direction.y >= 0 ? (direction.x >= 0 ? 0 : 1) : (direction.x < 0 ? 2 : 3);
-            const int frame = moving ? int(time * 10) % 4 : 0;
-            const float breath = moving ? 0 : std::sin(time * 2.3f) * .55f;
-            renderer.Sprite(marineAtlas, screen + Vec2(-71 - mirror * recoil, -137 + breath), {142, 142}, frame, row, 4,
-                            4, dodgeTime > 0 ? Color(.7f, .9f, 1, .75f) : Color(1.18f, 1.18f, 1.12f));
+            pose.clip = "H_Attack_Melee";
+            pose.seconds = (.55f - meleeCooldown) / .55f;
+            pose.loop = false;
         }
-        else
-        {
-            renderer.Model(models.Get(ModelCache::Marine), screen + Vec2(-mirror * recoil, 0), mirror,
-                           moving ? 1.f : .08f, dodgeTime > 0 ? Color(.5f, .8f, 1, .65f) : Color());
-        }
+        renderer.Mesh(definition.marineModel, screen, pose);
         if (parryTime > 0)
         {
             renderer.SoftEllipse(screen + Vec2(0, -40), 47, 52, Color(.2f, .55f, 1.f, .25f));
@@ -1187,17 +1187,23 @@ void LevelOneGame::DrawHud()
     renderer.Rect(20, 18, 800, 92, Color(.025f, .045f, .05f, .94f));
     renderer.Rect(20, 18, 800, 2, Gold.Shade(.7f));
     renderer.Rect(20, 18, 3, 92, Gold.Shade(.7f));
-    renderer.Text(38, 28, definition.title, Gold, 1);
+    const int currentTown = definition.linkedVillages ? VillageLayout::Find(player) : -1;
+    renderer.Text(
+        38, 28, currentTown >= 0 ? std::wstring(VillageLayout::Name(currentTown)) + L" · 안전 마을" : definition.title,
+        Gold, 1);
     renderer.Text(38, 63,
-                  definition.safeVillage  ? L"안전 지역 · NPC 의뢰와 보급 정비 → 동쪽 수송기에서 E 출격"
-                  : activities.Finished() ? L"변경 작전 완료 · 수송기로 마을에 귀환할 수 있습니다."
-                                          : L"군체의 공세 · 수송기 E 귀환 / 전장 물자와 통신 거점 확보",
+                  IsSafeLocation(player)      ? L"마을 안전 구역 · NPC 20명 / 인접 마을까지 길을 따라 약 20초"
+                  : definition.linkedVillages ? L"마을 사이 황야 · 티라니드 사냥 / 처치 후 다른 장소에서 재생성"
+                  : activities.Finished()     ? L"변경 작전 완료 · 수송 관문으로 마을에 귀환할 수 있습니다."
+                                              : L"군체의 공세 · 수송 관문 E 귀환 / 전장 물자와 통신 거점 확보",
                   White, .8f);
 
     renderer.Rect(20, 116, 800, 39, Color(.025f, .045f, .05f, .94f));
     renderer.Text(38, 124,
-                  definition.safeVillage
-                      ? L"지휘소 경비·정찰 / 의무소 치료 / 보급창고 상점 / 정비소 통신 의뢰"
+                  IsSafeLocation(player) ? L"지휘소 경비·정찰 / 의무소 치료 / 보급창고 상점 / 정비소 통신 의뢰"
+                  : definition.linkedVillages
+                      ? L"사냥터 몬스터 " + std::to_wstring(enemies.size()) + L" / 100 · 재생성 대기 " +
+                            std::to_wstring(respawnTickets.size())
                       : L"공세 " + std::to_wstring(wave) + L" · 적 " + std::to_wstring(enemies.size()) + L" · 통신망 " +
                             std::to_wstring(SecuredOutposts()) + L" / " + std::to_wstring(outposts.size()),
                   Gold, .7f);
@@ -1355,6 +1361,25 @@ void LevelOneGame::BuildScene()
 {
     PROFILE_SCOPE("level.build_scene");
     scene.DestroyChildren(sceneryRoot.Id());
+    // One cached 5x5 terrain mesh per chunk, rather than one GPU submission per cell.
+    for (int y = 0; y < map.Width; y += 5)
+    {
+        for (int x = 0; x < map.Width; x += 5)
+        {
+            const Vec2 center((x + 2.5f) * map.CellSize, (y + 2.5f) * map.CellSize);
+            Actor& ground = scene.Create("Battlefield.TerrainChunk", ActorLayer::Ground, center, sceneryRoot.Id());
+            ground.renderHalfSize = {400, 230};
+            const int variety = (x * 13 + y * 7 + seed % 97) % 3;
+            ground.draw = [this, variety](const Actor& actor)
+            {
+                const char* materials[] = {"Terrain_Mud", "Terrain_Moss", "Terrain_AshSoil"};
+                ResourcePose pose;
+                pose.shadow = false;
+                pose.seconds = time;
+                renderer.Mesh(materials[variety], Project(actor.position), pose);
+            };
+        }
+    }
     for (int y = 0; y < map.Width; ++y)
     {
         for (int x = 0; x < map.Width; ++x)
@@ -1363,21 +1388,6 @@ void LevelOneGame::BuildScene()
             const int variant = (x * 13 + y * 7 + int(seed % 97)) % 19;
             Actor& tile = scene.Create("GroundTile", ActorLayer::Ground, center, sceneryRoot.Id());
             tile.renderHalfSize = {180, 220};
-            tile.draw = [this](const Actor& actor)
-            {
-                const Vec2 center = actor.position;
-                const Vec2 screen = Project(center);
-                if (screen.x < -180 || screen.x > 1460 || screen.y < -100 || screen.y > 1020)
-                {
-                    return;
-                }
-                const float half = map.CellSize * .5f;
-                const Vec2 a = center + Vec2(-half, -half), b = center + Vec2(half, -half);
-                const Vec2 c = center + Vec2(half, half), d = center + Vec2(-half, half);
-                const int material = Length(actor.WorldPosition() - map.Spawn()) < 230 ? 2 : 8;
-                renderer.MaterialQuad(Project(a), Project(b), Project(c), Project(d), a, b, c, d, material,
-                                      Color(.9f, .97f, 1.f));
-            };
             if (map.IsWall(x, y))
             {
                 std::unique_ptr<Placement> wall(new Placement({}, variant));
@@ -1400,9 +1410,6 @@ void LevelOneGame::BuildScene()
                     }
                     renderer.SoftEllipse(screen + Vec2(45, 26), 104, 34, Color(0, 0, 0, .28f));
                     renderer.SoftEllipse(screen + Vec2(8, 10), 76, 29, Color(0, 0, 0, .48f));
-                    if (environmentAtlas)
-                        renderer.SpriteShadow(environmentAtlas, screen, 115, 85, variant % 3 == 0 ? 0 : 2,
-                                              variant % 3 == 1 ? 0 : 1, 4, 2, .24f);
                     if (variant % 5 == 0)
                     {
                         renderer.SoftEllipse(screen, 135, 60, Color(1.6f, .5f, .06f, .13f));
@@ -1523,7 +1530,10 @@ std::string LevelOneGame::MonitorSnapshot(bool active) const
     for (const auto& region : definition.monitorRegions)
     {
         out << ",{\"town_id\":" << MonitorJson::String(region.id)
-            << ",\"name\":" << MonitorJson::String(MonitorJson::Utf8(region.name)) << "}";
+            << ",\"name\":" << MonitorJson::String(MonitorJson::Utf8(region.name));
+        if (definition.linkedVillages)
+            out << ",\"atmosphere\":" << VillageAtmosphere(region.id);
+        out << "}";
     }
     for (const auto& region : npcRegions)
     {
@@ -1580,10 +1590,11 @@ std::string LevelOneGame::MonitorSnapshot(bool active) const
     {
         out << ',';
         entity(enemy, "monster", enemy.elite ? "정예 티라니드" : "티라니드",
-               enemy.health <= 0   ? "dead"
-               : enemy.stagger > 0 ? "staggered"
-               : enemy.windup > 0  ? "attacking"
-                                   : "tracking",
+               enemy.health <= 0                             ? "dead"
+               : enemy.stagger > 0                           ? "staggered"
+               : enemy.windup > 0                            ? "attacking"
+               : definition.linkedVillages && !enemy.engaged ? "idle"
+                                                             : "tracking",
                std::max(0.f, enemy.health), enemy.maximumHealth);
     }
     for (const NpcActor& npc : npcs)

@@ -150,20 +150,57 @@ struct GameplayContractTests
     {
         GameSession session(renderer);
         auto& village = session.village;
-        Require(village.definition.safeVillage && village.map.Width == 55, "Game does not start in the expanded town");
-        Require(village.npcs.size() == 32 && village.enemies.size() == 0, "Town population/safety contract differs");
+        Require(village.definition.safeVillage && village.map.Width == 155, "Game does not start in the expanded town");
+        Require(village.npcs.size() == 100 && village.enemies.size() == 100, "Town population/safety contract differs");
         Require(village.navigation.Reachable(village.transportPosition), "Town transport is inaccessible");
         for (NpcActor& npc : village.npcs)
         {
             Require(village.scene.Find(npc.Id()) == &npc && village.navigation.Reachable(npc.home) &&
                         !village.scene.Blocked(npc.home, 18),
                     "NPC is detached or unreachable");
-            Require(!npc.workplace.empty() && npc.homeTown == "starting_village", "NPC has no workplace");
+            Require(!npc.workplace.empty() && !npc.homeTown.empty(), "NPC has no workplace");
         }
         for (int i = 0; i < 20; ++i)
             session.Update(.05f);
         village.SpawnEnemies(100);
-        Require(village.enemies.size() == 0, "Enemies spawned inside the safe village");
+        Require(village.enemies.size() == 100, "Explicit battlefield spawn changed corridor population");
+        for (int town = 0; town < VillageLayout::Count; ++town)
+        {
+            int residents = 0;
+            for (const auto& npc : village.npcs)
+                residents += npc.homeTown == VillageLayout::Id(town) ? 1 : 0;
+            Require(residents == 20, "Village does not have exactly 20 NPCs");
+            Require(village.navigation.Reachable(VillageLayout::Center(town)), "Village center is inaccessible");
+        }
+        for (int end : {0, 2, 3, 4})
+        {
+            const Vec2 route = VillageLayout::Center(end) - VillageLayout::Center(1);
+            const float duration = std::sqrt(route.x * route.x + route.y * route.y) / 240.f;
+            Require(std::abs(duration - 20) < .01f, "Adjacent villages are not 20 seconds apart");
+            for (int step = 0; step <= 100; ++step)
+                Require(!village.scene.Blocked(VillageLayout::Center(1) + route * (step / 100.f), 18),
+                        "Village road is obstructed");
+        }
+        ActorId maximum = 0;
+        for (const auto& enemy : village.enemies)
+            maximum = std::max(maximum, enemy.Id());
+        const Vec2 defeated = village.enemies[0].position;
+        village.Hit(village.enemies[0], 10000);
+        for (int step = 0; step < 20; ++step)
+            session.Update(.05f);
+        Require(village.enemies.size() == 100, "Corridor monster did not respawn quickly");
+        bool replacementFound = false;
+        for (const auto& enemy : village.enemies)
+        {
+            Require(!village.IsSafeLocation(enemy.position), "Monster spawned inside a village");
+            if (enemy.Id() > maximum)
+            {
+                const Vec2 delta = enemy.position - defeated;
+                Require(delta.x * delta.x + delta.y * delta.y >= 480 * 480, "Monster respawned at the same spot");
+                replacementFound = true;
+            }
+        }
+        Require(replacementFound, "Respawn did not create a new actor identity");
         village.items.clear();
         bool medicFound = false, shopFound = false;
         for (NpcActor& npc : village.npcs)
@@ -221,7 +258,9 @@ struct GameplayContractTests
         Require(!session.inBattle && village.health > 0 && village.activities.salvage == 5 &&
                     village.activities.securedRelays == 2,
                 "Evacuation lost recovered supplies or relay progress");
-        Require(village.enemies.size() == 0, "Battlefield entities crossed into town");
+        Require(village.enemies.size() == 100, "Corridor population was lost across world travel");
+        for (const auto& enemy : village.enemies)
+            Require(!village.IsSafeLocation(enemy.position), "Monster entered a safe village");
         village.player = village.transportPosition;
         session.Key('e', true);
         session.Key('e', false);

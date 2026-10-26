@@ -6,12 +6,14 @@
 <link rel="stylesheet" href="/style.css"><script defer src="/npc-view.js"></script><script defer src="/app.js"></script>
 </head>
 <body>
-<header><div><small>회색 보루 · 주민 관측</small><h1>시작 마을 NPC</h1></div><span id="connection" role="status">연결 중</span></header>
+<header><div><small>카다쿠 변경 · 주민 관측</small><h1>다섯 마을 NPC</h1></div><span id="connection" role="status">연결 중</span></header>
 <main>
 <p id="notice" role="status" class="signal">마을 상태를 기다리고 있습니다.</p>
 <section id="totals" class="totals" aria-label="마을 요약"></section>
+<section id="villages" class="villages" aria-label="마을별 분위기 통계"></section>
 <section class="recent-panel"><h2>최근 근황</h2><ul id="recent" aria-label="최근 NPC 변화"></ul></section>
 <section class="toolbar" aria-label="마을 NPC 필터">
+<label>마을<select id="village"><option value="starting_village">회색 보루</option></select></label>
 <label>이름·근무지<input id="search" type="search" placeholder="이름 또는 의무소, 보급창고…"></label>
 <label>역할<select id="role"><option value="">전체 역할</option></select></label>
 <label>행동<select id="behavior"><option value="">전체 상태</option></select></label>

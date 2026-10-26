@@ -32,3 +32,19 @@ assert.equal(view.recentChanges(old, [{...initial, state: "talking"}], 200).even
 assert.equal(view.recentChanges(old, [{...initial, state: "talking", stale: true}], 200).events.length, 0);
 assert.equal(view.matches({...entity, workplace: "의무소"}, {...filter, search: "의무소"}, true), true);
 console.log("Village priority, workplace search and observed activity checks passed.");
+
+const base = {sources: [{snapshot: {source_id: "game", session_id: "one", worlds: [
+    {world_id: "a", entities: [{entity_id: "old", name: "기존"}]},
+    {world_id: "b", entities: [{entity_id: "other", name: "다른 월드"}]}
+]}}], errors: []};
+const delta = {full: false, patches: [{server_time_unix_ms: 123, errors: [], remove_sources: [], sources: [{
+    source_id: "game", reset: false, meta: {snapshot: {source_id: "game", session_id: "one"}}, remove_worlds: [],
+    worlds: [{world_id: "a", meta: {world_id: "a"}, remove: ["old"], upsert: [{entity_id: "new", name: "새 NPC"}]}]
+}]}]};
+const merged = view.applyDelta(base, delta);
+assert.equal(merged.sources[0].snapshot.worlds[0].entities[0].entity_id, "new");
+assert.equal(merged.sources[0].snapshot.worlds[1].entities[0].entity_id, "other");
+assert.equal(base.sources[0].snapshot.worlds[0].entities[0].entity_id, "old");
+delta.patches[0].sources[0].reset = true;
+assert.equal(view.applyDelta(base, delta).sources[0].snapshot.worlds.length, 1);
+console.log("Delta merge checks passed: spawn/removal, world isolation and session reset.");

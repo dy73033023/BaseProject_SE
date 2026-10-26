@@ -7,6 +7,8 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import webbrowser
+from urllib.parse import parse_qs, urlsplit
+from delta import DeltaStream
 
 ROOT = Path(__file__).resolve().parent
 LIMIT = 2 * 1024 * 1024
@@ -89,6 +91,16 @@ def validate(message):
                 raise ValueError("Expected town object")
             text(town.get("town_id"))
             text(town.get("name"))
+            if "atmosphere" in town:
+                atmosphere = town["atmosphere"]
+                if not isinstance(atmosphere, dict) or atmosphere.get("mood") not in ("calm", "busy", "tense"):
+                    raise ValueError("Invalid atmosphere")
+                text(atmosphere.get("theme"))
+                for field in ("population", "active", "support_ready", "nearby_monsters"):
+                    if type(atmosphere.get(field)) is not int or atmosphere[field] < 0:
+                        raise ValueError("Invalid atmosphere count")
+                if atmosphere["active"] > atmosphere["population"] or atmosphere["support_ready"] > atmosphere["population"]:
+                    raise ValueError("Atmosphere population mismatch")
             if town["town_id"] in town_ids:
                 raise ValueError("Duplicate town_id")
             town_ids.add(town["town_id"])
@@ -137,6 +149,12 @@ class Store:
         self.errors = {}
         self.lock = threading.Lock()
         self.read_lock = threading.Lock()
+        self.delta_lock = threading.Lock()
+        self.delta = DeltaStream()
+
+    def changes(self, cursor):
+        with self.delta_lock:
+            return self.delta.respond(self.read(), cursor)
 
     def accept(self, message):
         validate(message)
@@ -204,6 +222,9 @@ class Handler(BaseHTTPRequestHandler):
         route = self.path.split("?", 1)[0]
         if route == "/api/state":
             return self.reply(200, self.server.store.read())
+        if route == "/api/changes":
+            cursor = parse_qs(urlsplit(self.path).query).get("cursor", [""])[0]
+            return self.reply(200, self.server.store.changes(cursor[:128]))
         assets = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
                   "/npc-view.js": ("npc-view.js", "text/javascript"),
                   "/style.css": ("style.css", "text/css")}

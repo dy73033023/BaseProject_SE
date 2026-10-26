@@ -1,0 +1,293 @@
+[
+  {
+    "id": "Foundation_2m",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Foundation_2m.glb",
+    "mesh_parts": 1,
+    "triangles": 44,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Floor_2m",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Floor_2m.glb",
+    "mesh_parts": 1,
+    "triangles": 44,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Wall_Solid_2m",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Wall_Solid_2m.glb",
+    "mesh_parts": 4,
+    "triangles": 144,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Wall_Window_2m",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Wall_Window_2m.glb",
+    "mesh_parts": 11,
+    "triangles": 412,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Wall_Door_2m",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Wall_Door_2m.glb",
+    "mesh_parts": 11,
+    "triangles": 292,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Wall_Half_1m",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Wall_Half_1m.glb",
+    "mesh_parts": 1,
+    "triangles": 44,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Corner_Pillar",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Corner_Pillar.glb",
+    "mesh_parts": 1,
+    "triangles": 44,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Roof_Flat_2m",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Roof_Flat_2m.glb",
+    "mesh_parts": 1,
+    "triangles": 44,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Roof_Slope_2m",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Roof_Slope_2m.glb",
+    "mesh_parts": 6,
+    "triangles": 92,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Roof_Ridge_2m",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Roof_Ridge_2m.glb",
+    "mesh_parts": 1,
+    "triangles": 20,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Step_1m",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Step_1m.glb",
+    "mesh_parts": 1,
+    "triangles": 44,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Fence_2m",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Fence_2m.glb",
+    "mesh_parts": 10,
+    "triangles": 192,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Pipe_Straight",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Pipe_Straight.glb",
+    "mesh_parts": 3,
+    "triangles": 108,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Pipe_Elbow",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Pipe_Elbow.glb",
+    "mesh_parts": 3,
+    "triangles": 168,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Pipe_Tee",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Pipe_Tee.glb",
+    "mesh_parts": 4,
+    "triangles": 144,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Table",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Table.glb",
+    "mesh_parts": 6,
+    "triangles": 232,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Chair",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Chair.glb",
+    "mesh_parts": 8,
+    "triangles": 352,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Bed",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Bed.glb",
+    "mesh_parts": 7,
+    "triangles": 308,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Bunk_Bed",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Bunk_Bed.glb",
+    "mesh_parts": 15,
+    "triangles": 660,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Shelf",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Shelf.glb",
+    "mesh_parts": 8,
+    "triangles": 224,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Locker",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Locker.glb",
+    "mesh_parts": 6,
+    "triangles": 144,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Crate_Wood",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Crate_Wood.glb",
+    "mesh_parts": 3,
+    "triangles": 132,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Crate_Medical",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Crate_Medical.glb",
+    "mesh_parts": 5,
+    "triangles": 156,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Barrel",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Barrel.glb",
+    "mesh_parts": 4,
+    "triangles": 208,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Generator",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Generator.glb",
+    "mesh_parts": 9,
+    "triangles": 380,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Lantern",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Lantern.glb",
+    "mesh_parts": 7,
+    "triangles": 212,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Cooking_Pot",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Cooking_Pot.glb",
+    "mesh_parts": 5,
+    "triangles": 148,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Mug",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Mug.glb",
+    "mesh_parts": 2,
+    "triangles": 80,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Shovel",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Shovel.glb",
+    "mesh_parts": 3,
+    "triangles": 116,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Hammer",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Hammer.glb",
+    "mesh_parts": 2,
+    "triangles": 72,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Wrench",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Wrench.glb",
+    "mesh_parts": 4,
+    "triangles": 176,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Door_Hinged",
+    "category": "Habitation",
+    "file": "Exports/Habitation/Door_Hinged.glb",
+    "mesh_parts": 2,
+    "triangles": 64,
+    "bones": 1,
+    "clips": [
+      "Door_Open",
+      "Door_Close"
+    ]
+  }
+]

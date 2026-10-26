@@ -208,8 +208,10 @@ int main(int argc, char** argv)
     renderer.reset(new Renderer(1280, 800));
     if (!renderer->IsInitialized())
     {
-        MessageBoxW(gameWindow, L"렌더러 또는 후처리 버퍼를 만들지 못했습니다.", L"렌더링 초기화 오류",
-                    MB_OK | MB_ICONERROR);
+        MessageBoxW(
+            gameWindow,
+            L"렌더러 초기화에 실패했습니다. 콘솔 오류와 실행 파일 옆 Resource 폴더의 메시 캐시·텍스처를 확인하십시오.",
+            L"렌더링 초기화 오류", MB_OK | MB_ICONERROR);
         renderer.reset();
         return 1;
     }

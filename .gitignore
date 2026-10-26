@@ -46,3 +46,9 @@ BaseProject_SE/x64/Debug/Monitor/
 BaseProject_SE/x64/Release/Monitor/
 BaseProject_SE/Debug/Monitor/
 BaseProject_SE/Release/Monitor/
+
+# Runtime Resource copies; authoritative GLBs/textures/cache live in BaseProject_SE/Resource.
+BaseProject_SE/x64/Debug/Resource/
+BaseProject_SE/x64/Release/Resource/
+BaseProject_SE/Debug/Resource/
+BaseProject_SE/Release/Resource/

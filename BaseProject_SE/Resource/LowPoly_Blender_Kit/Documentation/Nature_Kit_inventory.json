@@ -1,0 +1,128 @@
+[
+  {
+    "id": "Jungle_Tree_A",
+    "category": "Nature",
+    "file": "Exports/Nature/Jungle_Tree_A.glb",
+    "mesh_parts": 46,
+    "triangles": 836,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Jungle_Tree_B",
+    "category": "Nature",
+    "file": "Exports/Nature/Jungle_Tree_B.glb",
+    "mesh_parts": 46,
+    "triangles": 836,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Jungle_Tree_C",
+    "category": "Nature",
+    "file": "Exports/Nature/Jungle_Tree_C.glb",
+    "mesh_parts": 46,
+    "triangles": 836,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Rock_Large",
+    "category": "Nature",
+    "file": "Exports/Nature/Rock_Large.glb",
+    "mesh_parts": 1,
+    "triangles": 80,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Rock_Medium",
+    "category": "Nature",
+    "file": "Exports/Nature/Rock_Medium.glb",
+    "mesh_parts": 1,
+    "triangles": 20,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Rock_Small",
+    "category": "Nature",
+    "file": "Exports/Nature/Rock_Small.glb",
+    "mesh_parts": 1,
+    "triangles": 20,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Fern_Wide",
+    "category": "Nature",
+    "file": "Exports/Nature/Fern_Wide.glb",
+    "mesh_parts": 18,
+    "triangles": 360,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Fern_Small",
+    "category": "Nature",
+    "file": "Exports/Nature/Fern_Small.glb",
+    "mesh_parts": 18,
+    "triangles": 360,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Fallen_Log",
+    "category": "Nature",
+    "file": "Exports/Nature/Fallen_Log.glb",
+    "mesh_parts": 3,
+    "triangles": 130,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Alien_Spore_Cluster",
+    "category": "Nature",
+    "file": "Exports/Nature/Alien_Spore_Cluster.glb",
+    "mesh_parts": 10,
+    "triangles": 220,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Ground_Mud_2m",
+    "category": "Nature",
+    "file": "Exports/Nature/Ground_Mud_2m.glb",
+    "mesh_parts": 1,
+    "triangles": 32,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Ground_Moss_2m",
+    "category": "Nature",
+    "file": "Exports/Nature/Ground_Moss_2m.glb",
+    "mesh_parts": 1,
+    "triangles": 32,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Ground_Stone_2m",
+    "category": "Nature",
+    "file": "Exports/Nature/Ground_Stone_2m.glb",
+    "mesh_parts": 1,
+    "triangles": 32,
+    "bones": 0,
+    "clips": []
+  },
+  {
+    "id": "Ground_AshSoil_2m",
+    "category": "Nature",
+    "file": "Exports/Nature/Ground_AshSoil_2m.glb",
+    "mesh_parts": 1,
+    "triangles": 32,
+    "bones": 0,
+    "clips": []
+  }
+]

@@ -60,6 +60,17 @@ int main(int argc, char** argv)
             boundary();
             renderer.Sprite(enemy, {510, 380}, {-140, 140}, 0, 0, 4, 3);
             boundary();
+            ResourcePose pose;
+            pose.seconds = 1.25f;
+            pose.clip = "H_Walk";
+            pose.movement = .65f;
+            renderer.Mesh("NPC_Medic", {300, 480}, pose);
+            boundary();
+            renderer.Mesh("Facility_Workshop", {930, 620});
+            boundary();
+            renderer.MaterialQuad({330, 330}, {380, 350}, {380, 440}, {330, 420}, {0, 0}, {1, 0}, {1, 1}, {0, 1}, 11,
+                                  Color(.3f, 1, 1, .7f));
+            boundary();
             renderer.Composite(1.25f);
             renderer.Text(20, 20, L"품질 보존 검사", Color(), 1);
             for (int i = 0; i < 20; ++i)

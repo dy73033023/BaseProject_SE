@@ -40,6 +40,7 @@
     <ClInclude Include="Renderer.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="ResourceMeshes.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="RenderShaders.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -83,6 +84,7 @@
     <ClCompile Include="Renderer.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="ResourceMeshes.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LevelOneGame.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
@@ -90,6 +92,7 @@
     <ClCompile Include="LevelOneActivities.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="VillageEnvironment.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="WorldTravel.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="RegionPopulation.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="LevelMap.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

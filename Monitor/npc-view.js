@@ -50,15 +50,39 @@ const NpcView = (() => {
             next.set(row.key, row);
             if (!old || row.stale) continue;
             if (old.state !== row.state) {
-                events.push({name: row.name, state: row.state, at});
+                events.push({name: row.name, state: row.state, town: row.townKey || row.homeTown || row.home_town_id, at});
             } else if (old.service_ready_in_seconds > 0 && row.service_ready_in_seconds === 0) {
-                events.push({name: row.name, state: "service_ready", at});
+                events.push({name: row.name, state: "service_ready", town: row.townKey || row.homeTown || row.home_town_id, at});
             }
         }
         return {next, events};
     }
 
-    return {roles, key, matches, readTracking, villageWorlds, recentChanges};
+    function applyDelta(state, message) {
+        if (message.full) return message.state;
+        const sources = new Map(state.sources.map(source => [source.snapshot.source_id, source]));
+        let result = {...state};
+        for (const patch of message.patches) {
+            for (const id of patch.remove_sources) sources.delete(id);
+            for (const update of patch.sources) {
+                const old = update.reset ? null : sources.get(update.source_id);
+                const worlds = new Map((old?.snapshot.worlds || []).map(world => [world.world_id, world]));
+                for (const id of update.remove_worlds) worlds.delete(id);
+                for (const change of update.worlds) {
+                    const entities = new Map((worlds.get(change.world_id)?.entities || []).map(entity => [entity.entity_id, entity]));
+                    for (const id of change.remove) entities.delete(id);
+                    for (const entity of change.upsert) entities.set(entity.entity_id, entity);
+                    worlds.set(change.world_id, {...change.meta, entities: [...entities.values()]});
+                }
+                sources.set(update.source_id, {...update.meta,
+                    snapshot: {...update.meta.snapshot, worlds: [...worlds.values()]}});
+            }
+            result = {...result, server_time_unix_ms: patch.server_time_unix_ms, errors: patch.errors};
+        }
+        return {...result, sources: [...sources.values()]};
+    }
+
+    return {roles, key, matches, readTracking, villageWorlds, recentChanges, applyDelta};
 })();
 
 if (typeof module !== "undefined") module.exports = NpcView;

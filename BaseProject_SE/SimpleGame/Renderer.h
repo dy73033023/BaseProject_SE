@@ -6,6 +6,7 @@
 #include <vector>
 #include <map>
 #include <chrono>
+#include <memory>
 #include "Dependencies/glew.h"
 
 struct Vec2
@@ -46,6 +47,17 @@ struct Color
     }
 };
 
+struct ResourcePose
+{
+    float units = 48, yaw = 0, height = 0, seconds = 0, movement = 1, wind = 0;
+    Vec2 stretch = {1, 1};
+    Color tint;
+    const char* clip = nullptr;
+    bool shadow = true, loop = true;
+};
+
+class ResourceMeshes;
+
 // Screen-space renderer. All coordinates use a letterboxed 1280 x 800 canvas.
 class Renderer
 {
@@ -60,6 +72,7 @@ class Renderer
 
     void Model(const std::vector<ModelVertex>& mesh, Vec2 origin, float mirror, float movement, Color tint = Color(),
                float scale = 1, int surface = 0);
+    void Mesh(const std::string& name, Vec2 origin, const ResourcePose& pose = ResourcePose());
 
     Renderer(int width, int height);
     ~Renderer();
@@ -68,7 +81,7 @@ class Renderer
 
     bool IsInitialized() const
     {
-        return program != 0 && vao != 0 && vbo != 0 && targetsReady;
+        return program != 0 && vao != 0 && vbo != 0 && targetsReady && resourcesReady;
     }
 
     void Resize(int width, int height);
@@ -117,7 +130,9 @@ class Renderer
     };
 
     GLuint program = 0, vao = 0, vbo = 0;
-    GLuint postProgram = 0, sceneFbo = 0, sceneColor = 0, resolveFbo = 0, sceneTexture = 0;
+    std::unique_ptr<ResourceMeshes> resourceMeshes;
+    bool resourcesReady = false;
+    GLuint postProgram = 0, sceneFbo = 0, sceneColor = 0, sceneDepth = 0, resolveFbo = 0, sceneTexture = 0;
     GLuint bloomFbo[2] = {}, bloomTexture[2] = {};
     bool targetsReady = false, worldPass = true;
     std::vector<GLuint> ownedTextures;
@@ -160,7 +175,7 @@ class Renderer
     std::map<std::wstring, TextImage> textCache;
     void Flush();
     void StampVertices();
-    void SubmitTriangles(GLsizei count);
+    void SubmitTriangles(GLsizei count, GLint first = 0);
     void SelectBatch(GLuint texture = 0, int mode = 0, int material = 0);
     bool CreateTargets();
     void Fullscreen(GLuint source, GLuint bloom, int effect, Vec2 direction, float time, float injury);

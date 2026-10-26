@@ -5,11 +5,13 @@
 #include <wincodec.h>
 #include "Renderer.h"
 #include "RenderShaders.h"
+#include "ResourceMeshes.h"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <iostream>
 #include <cwchar>
+#include <fstream>
 
 #pragma comment(lib, "opengl32.lib")
 #pragma comment(lib, "gdi32.lib")
@@ -146,10 +148,30 @@ Renderer::Renderer(int width, int height)
     vertices.reserve(65536);
     Resize(width, height);
     targetsReady = postProgram && CreateTargets();
+    wchar_t executable[32768] = {};
+    GetModuleFileNameW(nullptr, executable, 32768);
+    std::wstring base(executable);
+    base = base.substr(0, base.find_last_of(L"\\/") + 1);
+    const std::wstring directories[] = {base + L"Resource\\LowPoly_Blender_Kit\\",
+                                        L"..\\Resource\\LowPoly_Blender_Kit\\",
+                                        L"BaseProject_SE\\Resource\\LowPoly_Blender_Kit\\",
+                                        L"BaseProject_SE\\BaseProject_SE\\Resource\\LowPoly_Blender_Kit\\"};
+    for (const auto& directory : directories)
+    {
+        if (std::ifstream(directory + L"Runtime\\meshes.bin", std::ios::binary).good())
+        {
+            resourceMeshes.reset(new ResourceMeshes(directory));
+            resourcesReady = resourceMeshes->Ready();
+            break;
+        }
+    }
+    if (!resourcesReady)
+        std::cerr << "Resource cache unavailable. PrepareResourceMeshes.py and copied Resource folder are required.\n";
 }
 
 Renderer::~Renderer()
 {
+    resourceMeshes.reset();
     for (auto& frame : gpuFrames)
         if (frame.queries[0])
             glDeleteQueries(4, frame.queries);
@@ -163,6 +185,7 @@ Renderer::~Renderer()
     glDeleteFramebuffers(1, &resolveFbo);
     glDeleteFramebuffers(2, bloomFbo);
     glDeleteRenderbuffers(1, &sceneColor);
+    glDeleteRenderbuffers(1, &sceneDepth);
     if (postProgram)
         glDeleteProgram(postProgram);
     if (vbo)
@@ -223,7 +246,11 @@ void Renderer::Begin()
     glClear(GL_COLOR_BUFFER_BIT);
     glBindFramebuffer(GL_FRAMEBUFFER, sceneFbo);
     glViewport(0, 0, 1280, 800);
-    glClear(GL_COLOR_BUFFER_BIT);
+    glDepthMask(GL_TRUE);
+    glStencilMask(0xff);
+    glClearDepth(1);
+    glClearStencil(0);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     glEnable(GL_MULTISAMPLE);
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
@@ -258,7 +285,7 @@ void Renderer::DrawFrameStats()
     Text(862, 238, frameTimingText, {.75f, .83f, .8f, 1}, .64f);
 }
 
-void Renderer::SubmitTriangles(GLsizei count)
+void Renderer::SubmitTriangles(GLsizei count, GLint first)
 {
     if (count <= 0)
         return;
@@ -266,8 +293,20 @@ void Renderer::SubmitTriangles(GLsizei count)
     // Count actual submissions, not the primitives accumulated in a batch.
     PROFILE_COUNT("render.draw_call_count", 1);
     PROFILE_COUNT("render.submitted_vertex_count", count);
-    glDrawArrays(GL_TRIANGLES, 0, count);
+    glDrawArrays(GL_TRIANGLES, first, count);
     ++frameDrawCalls;
+}
+
+void Renderer::Mesh(const std::string& name, Vec2 origin, const ResourcePose& pose)
+{
+    if (!resourceMeshes)
+        return;
+    Flush();
+    resourceMeshes->Draw(name, origin, pose, screenOffset,
+                         [this](GLsizei count, GLint first)
+                         {
+                             SubmitTriangles(count, first);
+                         });
 }
 
 void Renderer::SelectBatch(GLuint texture, int mode, int material)
@@ -477,6 +516,10 @@ bool Renderer::CreateTargets()
     samples = std::min(samples, 4);
     glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples, GL_RGBA16F, 1280, 800);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, sceneColor);
+    glGenRenderbuffers(1, &sceneDepth);
+    glBindRenderbuffer(GL_RENDERBUFFER, sceneDepth);
+    glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples, GL_DEPTH24_STENCIL8, 1280, 800);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, sceneDepth);
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
         return false;
     auto target = [](GLuint& fbo, GLuint& texture, int w, int h)

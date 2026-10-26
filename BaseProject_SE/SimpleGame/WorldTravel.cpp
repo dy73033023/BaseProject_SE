@@ -48,7 +48,7 @@ void LevelOneGame::ApplyProgress(const PlayerProgress& progress, bool arrival)
     damageDelay = 0;
     ClearInput();
     Notify(definition.safeVillage ? L"회색 보루 귀환 · 의뢰 담당자에게 E로 보고하고 보급을 정비하십시오."
-                                  : L"전장 진입 · 티라니드 군체 접근! 수송기로 돌아와 E를 누르면 귀환합니다.");
+                                  : L"전장 진입 · 티라니드 군체 접근! 수송 관문으로 돌아와 E를 누르면 귀환합니다.");
 }
 
 void LevelOneGame::UpdateResidents(float dt)
@@ -63,6 +63,8 @@ void LevelOneGame::UpdateResidents(float dt)
         residentTime = 0;
         time += elapsed;
         UpdateNpcs(elapsed);
+        if (definition.linkedVillages && !respawnTickets.empty())
+            UpdateWildernessPopulation(elapsed);
     }
 }
 
@@ -103,20 +105,20 @@ void LevelOneGame::BuildTransport()
         }
     };
     Actor& ship =
-        scene.Create("Transport.Dropship", ActorLayer::World, transportPosition + Vec2(0, -96), sceneryRoot.Id());
+        scene.Create("Transport.TransferGate", ActorLayer::World, transportPosition + Vec2(0, -96), sceneryRoot.Id());
     ship.renderHalfSize = {300, 380};
     ship.draw = [this](const Actor& actor)
     {
         const Vec2 p = Project(actor.position);
         renderer.SoftEllipse(p + Vec2(12, 12), 165, 62, Color(0, 0, 0, .4f));
-        if (settlementAtlas)
-            renderer.Sprite(settlementAtlas, p + Vec2(-225, -380), {450, 450}, 1, 1, 4, 2);
-        else
-            renderer.Model(models.Get(ModelCache::Beacon), p, 1, 0, Color(.7f, .95f, 1), 1.8f);
+        renderer.Mesh("Transport_Gate", p);
+        const Vec2 left = actor.position + Vec2(-76.8f, -57.6f), right = actor.position + Vec2(76.8f, -57.6f);
+        renderer.MaterialQuad(Project(left, 168), Project(right, 168), Project(right, 12), Project(left, 12), {0, 0},
+                              {1, 0}, {1, 1}, {0, 1}, 11, Color(.2f, 1.1f, 1.35f, .65f));
         const Vec2 delta = player - transportPosition;
         if (delta.x * delta.x + delta.y * delta.y < 600 * 600)
             renderer.Text(p.x - 105, p.y - 165,
-                          definition.safeVillage ? L"E · 수송기 탑승 / 전장 출격" : L"E · 수송기 탑승 / 마을 귀환",
+                          definition.safeVillage ? L"E · 수송 관문 / 전장 출격" : L"E · 수송 관문 / 마을 귀환",
                           Color(.65f, .94f, 1), .8f);
     };
 }

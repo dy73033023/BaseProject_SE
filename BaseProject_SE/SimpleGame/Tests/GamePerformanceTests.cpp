@@ -121,6 +121,8 @@ int main(int argc, char** argv)
     GameplayContractTests::Verify(level);
     GameplayContractTests::Verify(alternate);
     GameplayContractTests::VerifyVillage(renderer);
+    LevelOneGame village(renderer, 401021, MakeVillageDefinition());
+    Measure(village, renderer, prefix + "-village");
     std::cout << "Shared gameplay contract: passed on two open-world seeds\n";
     return glGetError() == GL_NO_ERROR ? 0 : 1;
 }

@@ -165,6 +165,7 @@
     <ClInclude Include="SceneGraph.h" />
     <ClInclude Include="ActorCollection.h" />
     <ClInclude Include="Renderer.h" />
+    <ClInclude Include="ResourceMeshes.h" />
     <ClInclude Include="RenderShaders.h" />
     <ClInclude Include="NavigationGrid.h" />
     <ClInclude Include="TutorialGame.h" />
@@ -207,10 +208,19 @@
       <SupportJustMyCode Condition="'$(Configuration)'=='Debug'">false</SupportJustMyCode>
     </ClCompile>
     <ClCompile Include="LevelOneGame.cpp" />
+    <ClCompile Include="ResourceMeshes.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)'=='Debug'">NotUsing</PrecompiledHeader>
+      <Optimization Condition="'$(Configuration)'=='Debug'">MaxSpeed</Optimization>
+      <InlineFunctionExpansion Condition="'$(Configuration)'=='Debug'">AnySuitable</InlineFunctionExpansion>
+      <BasicRuntimeChecks Condition="'$(Configuration)'=='Debug'">Default</BasicRuntimeChecks>
+      <DebugInformationFormat Condition="'$(Configuration)'=='Debug'">ProgramDatabase</DebugInformationFormat>
+      <SupportJustMyCode Condition="'$(Configuration)'=='Debug'">false</SupportJustMyCode>
+    </ClCompile>
     <ClCompile Include="LevelOneNpcs.cpp" />
     <ClCompile Include="LevelOneActivities.cpp" />
     <ClCompile Include="VillageEnvironment.cpp" />
     <ClCompile Include="WorldTravel.cpp" />
+    <ClCompile Include="RegionPopulation.cpp" />
     <ClCompile Include="LevelMap.cpp">
       <PrecompiledHeader Condition="'$(Configuration)'=='Debug'">NotUsing</PrecompiledHeader>
       <Optimization Condition="'$(Configuration)'=='Debug'">MaxSpeed</Optimization>
@@ -255,6 +265,8 @@
     <None Include="Tests\RunChecks.cmd" />
     <None Include="Tests\README.md" />
     <None Include="Tests\QualityBaseline.json" />
+    <None Include="Tools\PrepareResourceMeshes.py" />
+    <None Include="Tests\test_resource_meshes.py" />
     <None Include="Tests\QualityReference.zip" />
     <None Include="Shaders\SolidRect.vs" />
   </ItemGroup>
@@ -265,6 +277,18 @@
   <Target Name="CopyTutorialAssets" AfterTargets="Build">
     <MakeDir Directories="$(OutDir)Assets" />
     <Copy SourceFiles="@(Content)" DestinationFolder="$(OutDir)Assets" SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup>
+    <ResourceCache Include="$(ProjectDir)..\Resource\LowPoly_Blender_Kit\Runtime\*" />
+    <ResourceTexture Include="$(ProjectDir)..\Resource\LowPoly_Blender_Kit\Textures\*.png" />
+  </ItemGroup>
+  <Target Name="CheckResourceMeshCache" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(ProjectDir)..\Resource\LowPoly_Blender_Kit\Runtime\meshes.bin')" Text="Resource mesh cache is missing. Run SimpleGame/Tools/PrepareResourceMeshes.py once before building." />
+  </Target>
+  <Target Name="CopyResourceMeshes" AfterTargets="Build">
+    <MakeDir Directories="$(OutDir)Resource\LowPoly_Blender_Kit\Runtime;$(OutDir)Resource\LowPoly_Blender_Kit\Textures" />
+    <Copy SourceFiles="@(ResourceCache)" DestinationFolder="$(OutDir)Resource\LowPoly_Blender_Kit\Runtime" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(ResourceTexture)" DestinationFolder="$(OutDir)Resource\LowPoly_Blender_Kit\Textures" SkipUnchangedFiles="true" />
   </Target>
   <ItemGroup>
     <MonitorAsset Include="$(ProjectDir)..\..\Monitor\*.py;$(ProjectDir)..\..\Monitor\*.html;$(ProjectDir)..\..\Monitor\*.css;$(ProjectDir)..\..\Monitor\*.js;$(ProjectDir)..\..\Monitor\StartMonitor.cmd" Exclude="$(ProjectDir)..\..\Monitor\test_*.py;$(ProjectDir)..\..\Monitor\test_*.js" />

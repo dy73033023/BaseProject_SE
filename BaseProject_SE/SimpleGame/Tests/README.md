@@ -1,5 +1,11 @@
 # 렌더링 품질·배치 회귀 검사
 
+## 2026-10-21 Resource 메시 경로 (게임/GL 검사 미실행)
+
+최신 기본 표현은 `Resource_메시_적용.md`의 GLB 기반 GPU 캐시다. 아래 예전 PNG 장면의 측정·캡처 기록은 현재 메시 경로의 승인 결과가 아니다. `QualityBaseline.json`은 원본 PNG 이력을 보존하면서 현재 캐시·manifest·24개 재질 해시를 구분해 기록한다.
+
+`python Tests/test_resource_meshes.py -v`로 게임 없이 원본/캐시 일치, 바이너리 범위, GPU 방식 바인드 변환, 역할/클립, 보행 변화를 검사한다. 5개 검사는 통과했다. `RendererBatchTests`는 3D 메시와 2D 배치 사이 상태 전환·관문 효과를 포함하고, `GamePerformanceTests`는 시작 마을 측정을 추가했다. 후자의 C++ 검사는 빌드/실행하지 않았다. `RunChecks.cmd`의 모든 렌더 검사 링크 대상에 `ResourceMeshes.cpp`를 포함했다. 실제 게임 빌드는 준비된 Runtime 캐시와 Textures를 자동 복사한다.
+
 ## 2026-09-27 고정 품질 / 60FPS 목표
 
 `QualityBaseline.json`에 현재 PNG SHA-256, 1280×800 캔버스, 4샘플 MSAA, 320×200 블룸 6패스 기준을 기록했다. `RunChecks.cmd`는 PNG 해시가 다르면 컴파일 전에 실패한다. `QualityReference.zip`은 기존 승인 상태의 첫 레벨·튜토리얼 BMP 기준 화면이다. 에셋을 개선하는 경우 시각 검토 후 기준도 갱신한다.
@@ -87,3 +93,8 @@ NPC 인구 상한·배치 도달성·SceneGraph 소유권·순찰 경로 범위�
 공통 검사를 전장 단위로 갱신하고 `VerifyVillage()`에서 32명 주민의 SceneGraph 소유·배치 도달성·근무지, 안전 마을 생성 차단, 치료/상점 결제, 수송 출격, 배경 주민 갱신, 후송·재출격의 성장/재료/통신 진행 보존을 검사한다. 전장에는 민간 NPC가 없고 동시 몬스터 상한은 56이다. 이전 N 초기화와 전장 부활 기대값은 제거했다. 의뢰 수락 이전 처치 제외, 중복 보상 차단과 물자 소비 검사도 포함한다.
 
 `RunChecks.cmd performance`는 `VillageEnvironment.cpp`와 `WorldTravel.cpp`를 링크하며 게임 소스·새 PNG는 솔루션 빌드에서 함께 처리된다. 이번 작업에서는 이 도구나 게임을 빌드/실행하지 않았다. 순수 Python 데이터 검사 6개와 JavaScript의 마을 우선 선택/관심 목록/실제 관측 근황 검사는 통과했다. 기존 상세 에셋 3개 해시는 일치했고 신규 마을 아틀라스는 원본 이미지를 직접 검토한 뒤 기준에 추가했다. 기존 QualityReference 캡처는 과거 맵 이력이며 새로운 마을/전장의 픽셀 동등성 증거가 아니다.
+
+
+## 다섯 마을·100 NPC·100 사냥터 개체 (C++ 미실행)
+
+`VerifyVillage()`를 155칸 연결 지역과 마을별 20명/총 100명, 네 직선 도로 도달성·이론 이동 시간 20초, 100마리 유지·빠른 다른 위치 재생성·안전 구역 진입 차단 기준으로 갱신했다. 프로젝트와 RunChecks에 `RegionPopulation.cpp`를 추가했다. Python 데이터 검사는 분위기/증분 전송/Store 연결을, JavaScript 검사는 월드별 생성·삭제·세션 초기화 병합을 검사한다. 실제 게임 빌드·실행·FPS는 사용자 확인 대상이다.

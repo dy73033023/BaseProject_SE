@@ -3,19 +3,153 @@
   "assets": [
     {
       "path": "Assets/kadaku-environment.png",
-      "sha256": "cea102f46f8bd7c8740ada4623e8781d691f325a5e074e37b67ae4b60d211e66"
+      "sha256": "cea102f46f8bd7c8740ada4623e8781d691f325a5e074e37b67ae4b60d211e66",
+      "usage": "legacy_reference_only"
     },
     {
       "path": "Assets/titus-deathwatch-walk.png",
-      "sha256": "b24373b231ba58a7432c70766ae7921d340818bda758dfe28fb63f7968cae459"
+      "sha256": "b24373b231ba58a7432c70766ae7921d340818bda758dfe28fb63f7968cae459",
+      "usage": "legacy_reference_only"
     },
     {
       "path": "Assets/tyranids-walk.png",
-      "sha256": "ae6f696cfebc3bc94af2137feb4d4d6ee52c36860f25e49cf6aef49591a7af53"
+      "sha256": "ae6f696cfebc3bc94af2137feb4d4d6ee52c36860f25e49cf6aef49591a7af53",
+      "usage": "legacy_reference_only"
     },
     {
       "path": "Assets/kadaku-settlement.png",
-      "sha256": "daf7bd684eb3e35fb29e2dbe67cde3f7b408d16e265796fa7ca06187279b70e3"
+      "sha256": "daf7bd684eb3e35fb29e2dbe67cde3f7b408d16e265796fa7ca06187279b70e3",
+      "usage": "legacy_reference_only"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Runtime/meshes.bin",
+      "sha256": "c69690ec27ba9a2cd4373484592981762fa3a526b037434b40717bc6332be201",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Runtime/manifest.json",
+      "sha256": "4837b462cdcdabfeff6235acc6288485f962c8337c81eca6e3be1b179649d3b8",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/AshSoil_BaseColor.png",
+      "sha256": "3ee71ab6c9c5fd5d7967342b272abbbb4b6b1977a5a97256db1019e3284837b5",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/AshSoil_Normal.png",
+      "sha256": "e5cb06afa9df3278343095067a1d0190daab5b3a54a81dd02902fcd3c1deaa52",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/AshSoil_Roughness.png",
+      "sha256": "0264dc8f8218a574b1c1d66b5917b1e0764687741a5e7a97138a08dc1c78194e",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Bark_BaseColor.png",
+      "sha256": "c8454689546e6253a0abe0aadbea2f9e4c83db6302172072bd861da6f8e1851a",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Bark_Normal.png",
+      "sha256": "12efe9471addbc45b40efd406bdddbd9ef1d12b08f0fdf55a058c48e198aa4ad",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Bark_Roughness.png",
+      "sha256": "790158ee5348cf381da80ac41bd5694eaf757b3e964a3ee5d4edc60f59efa8d1",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Concrete_BaseColor.png",
+      "sha256": "252e276b0f8af5810cbc425c2571c6d9cfd0dae21e8f1291c07d57b4fcaf0de1",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Concrete_Normal.png",
+      "sha256": "077ea15fa604651ce6e4cb89feaeeb0ceb51770a947d2bbef925b4e131ad410a",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Concrete_Roughness.png",
+      "sha256": "6eb0a1a18ec6976b62e8cd749cb7fd4ddc0e408d01afefd9c2355b18cc8fe70d",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Moss_BaseColor.png",
+      "sha256": "1b6a7c69e4747291ded2961580403468dfcc0e4c7010dca1d918cdacbce236e9",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Moss_Normal.png",
+      "sha256": "caa8ba3a11abd314ad6ee1297861232ec3868f4dfe5da134a77d8c7fced8efb7",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Moss_Roughness.png",
+      "sha256": "7b60e4297dea533d98a8a601dd1845b1bee7475e536768abe658aab4573a3b99",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Mud_BaseColor.png",
+      "sha256": "5eacfc8eb5b6c09bc1c769c6db2cda3c2a923c7efbf72746b3afac710405bbcb",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Mud_Normal.png",
+      "sha256": "95166b954cf1bd9e26055084016935435d2dced88aaed0e6516471005fd945af",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Mud_Roughness.png",
+      "sha256": "cbd714e01a5302700709842bd0ab09c6263b18fb2b321535c11a98820539cecf",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Rust_BaseColor.png",
+      "sha256": "8a14d2902003d998e4b8461cd2affb79c30c0b45a6d3a02c370261d7f357c6d1",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Rust_Normal.png",
+      "sha256": "9cd92f0b7ac8a7240a16bd01650c51e01fe40aa0a3a9898b0e40a744441c6bbc",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Rust_Roughness.png",
+      "sha256": "dbae9b352db2b03b54a415d20845f7f5b4f36a16f3cf7c2e999f8d93b7e71735",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Stone_BaseColor.png",
+      "sha256": "f419dd53bbc1e107d97a22cf61bfed3b4f55f27089532f324179c78a8863a594",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Stone_Normal.png",
+      "sha256": "cae8ae57776dbb4a5a33812fa2a4a85b600717fa9c8068c2ce4186949414bf24",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Stone_Roughness.png",
+      "sha256": "011552763cd95e69c63ef8e01431f0bd6fd559eaf39a3a628ed99094ccb8b173",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Timber_BaseColor.png",
+      "sha256": "7d5cbd9239ace1487005075085914505985731107025cec466f3d871db0f0919",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Timber_Normal.png",
+      "sha256": "af03901ca7b535b081a0c0d85f5323f6c9ad92fc1de9682178a0b5da0f54c580",
+      "usage": "active_resource_mesh"
+    },
+    {
+      "path": "../Resource/LowPoly_Blender_Kit/Textures/Timber_Roughness.png",
+      "sha256": "19ab2739036def0d71d86ecdb0fd9edb82ce7565f876c9968af3c13ffcac8abf",
+      "usage": "active_resource_mesh"
     }
   ],
   "rendering": {
@@ -34,7 +168,7 @@
     "targetFrameMs": 16.6667,
     "primaryConfiguration": "Release x64"
   },
-  "policy": "Preserve assets and rendering settings. Update this baseline only with reviewed visual improvement.",
+  "policy": "Resource replacement explicitly requested on 2026-10-21. Keep original assets and HDR/MSAA/bloom. New in-game visual and FPS review pending user build.",
   "referenceFrames": {
     "archive": "Tests/QualityReference.zip",
     "levelSeed": 73033023,
@@ -45,6 +179,8 @@
       206,
       1252,
       269
-    ]
-  }
+    ],
+    "status": "historical_sprite_reference_only_not_current_mesh_approval"
+  },
+  "activeRepresentation": "Resource GLB-derived GPU mesh cache, 198 character animation clips, PBR texture arrays"
 }
