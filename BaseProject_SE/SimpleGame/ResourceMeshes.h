@@ -9,7 +9,7 @@ class ResourceMeshes
     explicit ResourceMeshes(const std::wstring& directory);
     ~ResourceMeshes();
     bool Ready() const;
-    void Draw(const std::string& name, Vec2 origin, const ResourcePose& pose, Vec2 screenOffset,
+    void Draw(const std::string& name, Vec2 origin, const ResourcePose& pose, Vec2 screenOffset, float viewScale,
               const std::function<void(GLsizei, GLint)>& submit);
 
   private:
@@ -29,7 +29,7 @@ class ResourceMeshes
     GLuint textures[3] = {};
     std::map<std::string, Mesh> meshes;
     GLint originLocation = -1, placementLocation = -1, stretchLocation = -1, tintLocation = -1;
-    GLint framesLocation = -1, blendLocation = -1, shadowLocation = -1, windLocation = -1;
+    GLint framesLocation = -1, blendLocation = -1, shadowLocation = -1, windLocation = -1, viewScaleLocation = -1;
     bool ready = false;
     unsigned int shadowStamp = 0;
 };

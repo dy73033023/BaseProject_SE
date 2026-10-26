@@ -39,7 +39,7 @@ void LevelOneGame::ApplyProgress(const PlayerProgress& progress, bool arrival)
         grenades = std::max(1, grenades);
     }
     dead = false;
-    paused = statsOpen = journalOpen = shopOpen = travelRequested = false;
+    paused = statsOpen = journalOpen = shopOpen = mapOpen = craftOpen = travelRequested = false;
     reloadTime = shotCooldown = meleeCooldown = parryTime = parryCooldown = dodgeTime = dodgeCooldown = injury = 0;
     player = camera = transportPosition + Vec2(-144, 144);
     if (scene.Blocked(player, 18) || !navigation.Reachable(player))

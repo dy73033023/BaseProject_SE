@@ -75,7 +75,7 @@ bool LevelOneGame::SpawnWildernessEnemy(Vec2 avoid, bool initial)
         const Vec2 old = position - avoid, delta = position - player;
         if (!initial)
         {
-            const Vec2 screen = Project(position);
+            const Vec2 screen = CameraView::ToScreen(Project(position));
             const bool visible = screen.x > -100 && screen.x < 1380 && screen.y > -120 && screen.y < 920;
             if (old.x * old.x + old.y * old.y < 480 * 480 || delta.x * delta.x + delta.y * delta.y < 700 * 700 ||
                 visible)

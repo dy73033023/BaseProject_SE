@@ -33,6 +33,25 @@ struct Vec2
     }
 };
 
+// Orthographic camera zoom, shared by drawing, picking and visibility checks.
+namespace CameraView
+{
+    inline float Scale()
+    {
+        return .75f;
+    }
+
+    inline Vec2 ToScreen(Vec2 p)
+    {
+        return Vec2(640, 435) + (p - Vec2(640, 435)) * Scale();
+    }
+
+    inline Vec2 FromScreen(Vec2 p)
+    {
+        return Vec2(640, 435) + (p - Vec2(640, 435)) * (1.f / Scale());
+    }
+} // namespace CameraView
+
 struct Color
 {
     float r, g, b, a;
@@ -110,6 +129,7 @@ class Renderer
     GLuint LoadTexture(const std::wstring& filename);
     void SetTime(float time);
     void SetScreenOffset(Vec2 offset);
+    void SetWorldView(bool enabled);
     void Text(float x, float y, const std::wstring& value, Color color = Color(), float scale = 1);
     void DrawSolidRect(float x, float y, float z, float size, float r, float g, float b, float a);
 
@@ -161,6 +181,7 @@ class Renderer
     GLuint batchTextures[8] = {};
     int batchTextureCount = 0, batchTextureSlot = 0;
     Vec2 screenOffset;
+    bool worldView = false;
     int batchMode = 0, batchMaterial = 0;
     unsigned long long textClock = 0;
     unsigned int frameDrawCalls = 0, lastFrameDrawCalls = 0;

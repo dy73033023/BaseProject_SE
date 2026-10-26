@@ -314,13 +314,15 @@ void SceneGraph::Draw(ActorLayer first, ActorLayer last)
     }
     {
         PROFILE_SCOPE("scene.sort_visible");
-        std::stable_sort(order.begin(), order.end(),
-                         [](const Entry& a, const Entry& b)
-                         {
-                             if (a.layer != b.layer)
-                                 return a.layer < b.layer;
-                             return a.depth != b.depth ? a.depth < b.depth : a.id < b.id;
-                         });
+        // ActorId is a unique final tie-breaker: stable_sort adds scratch allocation
+        // without changing the resulting painter order.
+        std::sort(order.begin(), order.end(),
+                  [](const Entry& a, const Entry& b)
+                  {
+                      if (a.layer != b.layer)
+                          return a.layer < b.layer;
+                      return a.depth != b.depth ? a.depth < b.depth : a.id < b.id;
+                  });
     }
     {
         PROFILE_SCOPE("scene.render_callbacks");

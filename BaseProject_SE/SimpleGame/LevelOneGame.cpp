@@ -35,7 +35,7 @@ LevelOneGame::LevelOneGame(Renderer& target, unsigned int fixedSeed, LevelDefini
     scene.projectToScreen = [this](Vec2 world)
     {
         const Vec2 relative = world - camera;
-        return Vec2(640 + (relative.x - relative.y) * .8f, 435 + (relative.x + relative.y) * .4f);
+        return CameraView::ToScreen({640 + (relative.x - relative.y) * .8f, 435 + (relative.x + relative.y) * .4f});
     };
     enemies.draw = [this](const Enemy& actor)
     {
@@ -149,7 +149,7 @@ void LevelOneGame::Reset()
     time = shotCooldown = meleeCooldown = reloadTime = parryTime = parryCooldown = 0;
     dodgeTime = dodgeCooldown = damageDelay = injury = spawnTime = navigationTime = 0;
     intro = false;
-    journalOpen = shopOpen = false;
+    journalOpen = shopOpen = mapOpen = craftOpen = false;
     shopkeeper = 0;
     activities = WorldActivities{};
     paused = statsOpen = dead = completed = false;
@@ -309,7 +309,8 @@ void LevelOneGame::Mouse(int button, bool down)
     PROFILE_SCOPE("input.mouse");
     if (button == 0)
     {
-        firing = down && !intro && !paused && !statsOpen && !journalOpen && !shopOpen && !dead;
+        firing =
+            down && !intro && !paused && !statsOpen && !journalOpen && !shopOpen && !mapOpen && !craftOpen && !dead;
     }
 }
 
@@ -338,9 +339,9 @@ void LevelOneGame::Key(unsigned char key, bool down)
 
     if (key == 27)
     {
-        if (journalOpen || shopOpen)
+        if (journalOpen || shopOpen || mapOpen || craftOpen)
         {
-            journalOpen = shopOpen = false;
+            journalOpen = shopOpen = mapOpen = craftOpen = false;
         }
         else if (statsOpen)
         {
@@ -351,6 +352,33 @@ void LevelOneGame::Key(unsigned char key, bool down)
             paused = !paused;
         }
         ClearInput();
+        return;
+    }
+
+    if ((key == 'm' || key == 'b') && !paused)
+    {
+        if (key == 'b' && (!definition.linkedVillages || VillageLayout::Find(player) < 0))
+        {
+            Notify(L"제작과 휴식은 안전 마을 안에서 이용하십시오.");
+            return;
+        }
+        const bool opening = key == 'm' ? !mapOpen : !craftOpen;
+        mapOpen = key == 'm' && opening;
+        craftOpen = key == 'b' && opening;
+        journalOpen = shopOpen = statsOpen = false;
+        ClearInput();
+        return;
+    }
+
+    if (mapOpen || craftOpen)
+    {
+        if (key >= '1' && key <= '5')
+        {
+            if (mapOpen)
+                TravelToTown(key - '1');
+            else
+                CraftSupply(key - '0');
+        }
         return;
     }
 
@@ -430,7 +458,7 @@ Vec2 LevelOneGame::Project(Vec2 world, float height) const
 
 Vec2 LevelOneGame::AimDirection() const
 {
-    const Vec2 delta = aim - Project(player, 45);
+    const Vec2 delta = CameraView::FromScreen(aim) - Project(player, 45);
     const Vec2 direction = Unit({delta.x / .8f + delta.y / .4f, delta.y / .4f - delta.x / .8f});
     return Length(direction) > .01f ? direction : facing;
 }
@@ -462,7 +490,7 @@ void LevelOneGame::SpawnEnemies(int count)
     {
         const Vec2 delta = position - player;
         const float squared = delta.x * delta.x + delta.y * delta.y;
-        const Vec2 screen = Project(position);
+        const Vec2 screen = CameraView::ToScreen(Project(position));
         const bool outsideView = screen.x < -100 || screen.x > 1380 || screen.y < -100 || screen.y > 900;
         if (outsideView && squared >= 780 * 780 && squared <= 1700 * 1700 && navigation.Reachable(position))
             floors.push_back(position);
@@ -577,7 +605,8 @@ void LevelOneGame::Hit(Enemy& enemy, float damage)
     GainExperience(enemy.elite ? 50 : 20);
     if (items.size() < 100)
     {
-        items.push_back({enemy.position, static_cast<ItemKind>(random() % 4)});
+        Item& drop = items.push_back({enemy.position, static_cast<ItemKind>(random() % 5)});
+        drop.remaining = 120;
     }
 }
 
@@ -799,11 +828,7 @@ void LevelOneGame::UpdateEnemies(float dt)
 {
     PROFILE_SCOPE("ai.update");
     navigationTime -= dt;
-    if (navigationTime <= 0)
-    {
-        navigation.UpdateTarget(player);
-        navigationTime = .2f;
-    }
+    const bool safePlayer = definition.linkedVillages && IsSafeLocation(player);
 
     for (Enemy& enemy : enemies)
     {
@@ -823,7 +848,7 @@ void LevelOneGame::UpdateEnemies(float dt)
         const float distance = Length(enemy.position - player);
         if (definition.linkedVillages)
         {
-            if (IsSafeLocation(player) || distance > 1500 || (!enemy.engaged && distance > 700))
+            if (safePlayer || distance > 1500 || (!enemy.engaged && distance > 700))
             {
                 enemy.windup = 0;
                 enemy.engaged = false;
@@ -859,7 +884,7 @@ void LevelOneGame::UpdateEnemies(float dt)
         }
         else if (distance > 52)
         {
-            const Vec2 screen = Project(enemy.position);
+            const Vec2 screen = CameraView::ToScreen(Project(enemy.position));
             const bool onScreen = screen.x > -160 && screen.x < 1440 && screen.y > -180 && screen.y < 980;
             enemy.movementTime += dt;
             if (!onScreen && enemy.movementTime < .1f)
@@ -867,6 +892,14 @@ void LevelOneGame::UpdateEnemies(float dt)
             const float movementDt = std::min(.12f, enemy.movementTime);
             enemy.movementTime = 0;
             PROFILE_COUNT("ai.enemy_movement_count", 1);
+            // Rebuild the shared flow field only when a pursuing enemy needs it.
+            // A safe town or an empty combat area needs no player-target search.
+            if (navigationTime <= 0)
+            {
+                navigation.UpdateTarget(player);
+                navigationTime = .2f;
+                PROFILE_COUNT("ai.navigation_request_count", 1);
+            }
             const Vec2 direction = Unit(navigation.Waypoint(enemy.position) - enemy.position);
             Vec2 next = enemy.position;
             Move(next, direction * (enemy.elite ? 95.f : 120.f) * movementDt);
@@ -880,7 +913,7 @@ void LevelOneGame::UpdateGameplay(float dt)
 {
     PROFILE_SCOPE("gameplay.update");
     PROFILE_COUNT("exploration.secured_count", SecuredOutposts());
-    if (intro || paused || statsOpen || journalOpen || shopOpen || dead)
+    if (intro || paused || statsOpen || journalOpen || shopOpen || mapOpen || craftOpen || dead)
     {
         return;
     }
@@ -921,7 +954,15 @@ void LevelOneGame::UpdateGameplay(float dt)
     {
         const int town = VillageLayout::Find(player);
         if (town >= 0)
+        {
             checkpoint = VillageLayout::Center(town);
+            if (activities.Discover(town))
+            {
+                GainExperience(40);
+                PROFILE_COUNT("exploration.town_discovered_count", 1);
+                Notify(std::wstring(VillageLayout::Name(town)) + L" 발견 · 경험치 40 / 증서 20 · M 빠른 이동 개방");
+            }
+        }
     }
     camera = camera + (player - camera) * std::min(1.f, dt * 8);
     if (firing && !IsSafeLocation(player))
@@ -953,6 +994,19 @@ void LevelOneGame::UpdateGameplay(float dt)
 
     UpdateEnemies(dt);
     UpdateNpcs(dt);
+    for (Item& item : items)
+    {
+        if (item.remaining >= 0)
+            item.remaining = std::max(0.f, item.remaining - dt);
+    }
+    items.RemoveIf(
+        [](const Item& item)
+        {
+            if (item.remaining != 0)
+                return false;
+            PROFILE_COUNT("economy.expired_drop_count", 1);
+            return true;
+        });
     enemies.RemoveIf(
         [](const Enemy& enemy)
         {
@@ -1161,11 +1215,13 @@ void LevelOneGame::DrawEffect(const Effect& effect)
 void LevelOneGame::DrawAtmosphere()
 {
     PROFILE_SCOPE("render.atmosphere");
+    renderer.SetWorldView(false);
     // Undo the quarter-view projection for a continuous world-space fog overlay.
     const auto worldAt = [&](float x, float y)
     {
-        const float sx = (x - 640) / .8f;
-        const float sy = (y - 435) / .4f;
+        const Vec2 p = CameraView::FromScreen({x, y});
+        const float sx = (p.x - 640) / .8f;
+        const float sy = (p.y - 435) / .4f;
         return camera + Vec2((sx + sy) * .5f, (sy - sx) * .5f);
     };
     renderer.MaterialQuad({0, 0}, {1280, 0}, {1280, 800}, {0, 800}, worldAt(0, 0), worldAt(1280, 0), worldAt(1280, 800),
@@ -1179,6 +1235,7 @@ void LevelOneGame::DrawAtmosphere()
         const Vec2 start(x < 0 ? x + 1400 : x, y < 0 ? y + 920 : y);
         renderer.Line(start, start + Vec2(-7, 20), .7f, Color(.52f, .65f, .66f, .13f));
     }
+    renderer.SetWorldView(true);
 }
 
 void LevelOneGame::DrawHud()
@@ -1200,7 +1257,7 @@ void LevelOneGame::DrawHud()
 
     renderer.Rect(20, 116, 800, 39, Color(.025f, .045f, .05f, .94f));
     renderer.Text(38, 124,
-                  IsSafeLocation(player) ? L"지휘소 경비·정찰 / 의무소 치료 / 보급창고 상점 / 정비소 통신 의뢰"
+                  IsSafeLocation(player) ? L"M 마을 지도·빠른 이동 / B 제작·휴식 / E 주민 대화 / Tab 의뢰"
                   : definition.linkedVillages
                       ? L"사냥터 몬스터 " + std::to_wstring(enemies.size()) + L" / 100 · 재생성 대기 " +
                             std::to_wstring(respawnTickets.size())
@@ -1317,9 +1374,11 @@ void LevelOneGame::DrawHud()
             renderer.Text(250, 405, L"자유 탐사 · 의뢰와 성장 상태는 현재 실행 동안 유지됩니다.", Muted, .85f);
         }
     }
-    if (journalOpen || shopOpen)
+    if (journalOpen || shopOpen || craftOpen)
         DrawActivityPanel();
-    if (!intro && !paused && !statsOpen && !journalOpen && !shopOpen && !dead)
+    if (mapOpen)
+        DrawTravelPanel();
+    if (!intro && !paused && !statsOpen && !journalOpen && !shopOpen && !mapOpen && !craftOpen && !dead)
     {
         const float spread = 5 + shotCooldown * 24;
         renderer.Line(aim + Vec2(-spread - 6, 0), aim + Vec2(-spread, 0), 1.5f, Gold);
@@ -1334,7 +1393,9 @@ void LevelOneGame::Draw()
     PROFILE_SCOPE("level.draw");
     renderer.Begin();
     renderer.SetTime(time);
+    renderer.SetWorldView(true);
     DrawWorld();
+    renderer.SetWorldView(false);
     renderer.Composite(time, injury);
     scene.Draw(ActorLayer::UserInterface, ActorLayer::Overlay);
 
@@ -1344,11 +1405,15 @@ void LevelOneGame::Draw()
 void LevelOneGame::Update(float dt)
 {
     Profiler::Get().Context(definition.id, seed,
-                            intro       ? "intro"
-                            : paused    ? "paused"
-                            : statsOpen ? "stats"
-                            : dead      ? "dead"
-                                        : "playing");
+                            intro         ? "intro"
+                            : paused      ? "paused"
+                            : statsOpen   ? "stats"
+                            : journalOpen ? "journal"
+                            : shopOpen    ? "shop"
+                            : mapOpen     ? "map"
+                            : craftOpen   ? "craft"
+                            : dead        ? "dead"
+                                          : "playing");
     PROFILE_SCOPE("level.update");
     PROFILE_COUNT("gameplay.enemy_count", enemies.size());
     PROFILE_COUNT("gameplay.item_count", items.size());
@@ -1499,6 +1564,8 @@ std::string LevelOneGame::MonitorSnapshot(bool active) const
                         : statsOpen                        ? "stats"
                         : journalOpen                      ? "journal"
                         : shopOpen                         ? "shop"
+                        : mapOpen                          ? "map"
+                        : craftOpen                        ? "craft"
                         : dead                             ? "dead"
                                                            : "playing";
     out << "{\"world_id\":" << MonitorJson::String(definition.id)

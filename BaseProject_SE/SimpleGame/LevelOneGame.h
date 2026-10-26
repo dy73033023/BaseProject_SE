@@ -69,6 +69,7 @@ class LevelOneGame
     struct Item : Actor
     {
         ItemKind kind;
+        float remaining = -1; // Authored exploration caches persist; combat drops expire.
 
         Item(Vec2 p, ItemKind kind) : Actor(p), kind(kind)
         {
@@ -151,6 +152,7 @@ class LevelOneGame
     std::vector<Vec2> wildernessSpawns;
     WorldActivities activities;
     bool journalOpen = false, shopOpen = false;
+    bool mapOpen = false, craftOpen = false;
     ActorId shopkeeper = 0;
     bool keys[256] = {};
     bool firing = false, moving = false, intro = false, paused = false, statsOpen = false;
@@ -177,6 +179,9 @@ class LevelOneGame
     void DiscussContract(int index);
     void BuySupply(int choice);
     void DrawActivityPanel();
+    void DrawTravelPanel();
+    void TravelToTown(int town);
+    void CraftSupply(int choice);
     void BuildTransport();
     bool IsSafeLocation(Vec2 position) const;
     void BuildWildernessPopulation();

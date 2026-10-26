@@ -6,7 +6,7 @@ const labels = {
     idle: "대기", moving: "이동", patrolling: "순찰", working: "근무", resting: "지원 준비",
     talking: "대화", alert: "경계", sheltering: "대피", dormant: "원거리 대기", waiting: "이동 대기",
     service_ready: "지원 준비 완료", playing: "활동 중", paused: "일시정지", stats: "능력치 확인",
-    journal: "수첩 확인", shop: "보급 교환", dead: "후송 대기", suspended: "대기 중", unloaded: "미방문",
+    journal: "수첩 확인", shop: "보급 교환", map: "지역 지도 확인", craft: "제작·정비", dead: "후송 대기", suspended: "대기 중", unloaded: "미방문",
     available: "미수락", active: "진행 중", ready: "보고 가능", claimed: "완료"
 };
 let state = {sources: [], errors: []};

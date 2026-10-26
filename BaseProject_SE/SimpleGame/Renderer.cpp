@@ -302,7 +302,7 @@ void Renderer::Mesh(const std::string& name, Vec2 origin, const ResourcePose& po
     if (!resourceMeshes)
         return;
     Flush();
-    resourceMeshes->Draw(name, origin, pose, screenOffset,
+    resourceMeshes->Draw(name, origin, pose, screenOffset, worldView ? CameraView::Scale() : 1.f,
                          [this](GLsizei count, GLint first)
                          {
                              SubmitTriangles(count, first);
@@ -336,10 +336,24 @@ void Renderer::SelectBatch(GLuint texture, int mode, int material)
     batchMaterial = material;
 }
 
+void Renderer::SetWorldView(bool enabled)
+{
+    if (worldView == enabled)
+        return;
+    Flush();
+    worldView = enabled;
+}
+
 void Renderer::StampVertices()
 {
     for (; stampedVertices < vertices.size(); ++stampedVertices)
     {
+        if (worldView)
+        {
+            const Vec2 p = CameraView::ToScreen({vertices[stampedVertices].x, vertices[stampedVertices].y});
+            vertices[stampedVertices].x = p.x;
+            vertices[stampedVertices].y = p.y;
+        }
         vertices[stampedVertices].mode = static_cast<float>(batchMode);
         vertices[stampedVertices].material = static_cast<float>(batchMaterial);
         vertices[stampedVertices].textureSlot = static_cast<float>(batchTextureSlot);

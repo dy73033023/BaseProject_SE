@@ -14,6 +14,23 @@ struct WorldActivities
 
     std::array<Contract, 3> contracts;
     int credits = 0, salvage = 0, securedRelays = 0;
+    std::array<bool, 5> discovered = {};
+    bool bountyAccepted = false;
+    int bountyBaseline = 0, bountiesCompleted = 0;
+
+    bool Discover(int town)
+    {
+        if (town < 0 || town >= int(discovered.size()) || discovered[town])
+            return false;
+        discovered[town] = true;
+        credits += 20;
+        return true;
+    }
+
+    int BountyProgress(int kills) const
+    {
+        return bountyAccepted ? std::min(12, std::max(0, kills - bountyBaseline)) : 0;
+    }
 
     static const wchar_t* Title(int index)
     {

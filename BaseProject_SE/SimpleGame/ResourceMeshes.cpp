@@ -30,6 +30,7 @@ uniform vec3 blend; // active fraction, idle fraction, locomotion weight
 uniform vec4 tint;
 uniform int shadowPass;
 uniform float wind;
+uniform float viewScale;
 out vec3 worldNormal;
 out vec3 worldPosition;
 out vec2 texcoord;
@@ -68,6 +69,7 @@ void main() {
     vec2 screen=origin.xy+origin.zw+vec2((projected.x-projected.z)*0.8,(projected.x+projected.z)*0.4-projected.y);
     // Same fixed quarter camera as SceneGraph. Higher world y or closer x/z wins.
     float depth=-(origin.y-435.0+(projected.x+projected.z)*0.4+projected.y*0.8)/20000.0;
+    screen=vec2(640.0,435.0)+(screen-vec2(640.0,435.0))*viewScale;
     gl_Position=vec4(screen.x/640.0-1.0,1.0-screen.y/400.0,depth,1.0);
     texcoord=uv*max(stretch,vec2(1.0));
     baseColor=color*tint;
@@ -274,6 +276,7 @@ ResourceMeshes::ResourceMeshes(const std::wstring& directory)
         blendLocation = glGetUniformLocation(program, "blend");
         shadowLocation = glGetUniformLocation(program, "shadowPass");
         windLocation = glGetUniformLocation(program, "wind");
+        viewScaleLocation = glGetUniformLocation(program, "viewScale");
         glUniform1i(glGetUniformLocation(program, "albedo"), 0);
         glUniform1i(glGetUniformLocation(program, "normals"), 1);
         glUniform1i(glGetUniformLocation(program, "roughness"), 2);
@@ -380,7 +383,7 @@ bool ResourceMeshes::Ready() const
 }
 
 void ResourceMeshes::Draw(const std::string& name, Vec2 origin, const ResourcePose& pose, Vec2 screenOffset,
-                          const std::function<void(GLsizei, GLint)>& submit)
+                          float viewScale, const std::function<void(GLsizei, GLint)>& submit)
 {
     PROFILE_SCOPE("resource.draw_mesh");
     const auto found = meshes.find(name);
@@ -429,6 +432,7 @@ void ResourceMeshes::Draw(const std::string& name, Vec2 origin, const ResourcePo
     glUniform4iv(framesLocation, 1, frames.data());
     glUniform3f(blendLocation, fractions[0], fractions[1], pose.movement);
     glUniform1f(windLocation, pose.wind);
+    glUniform1f(viewScaleLocation, viewScale);
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
     if (pose.shadow)

@@ -231,6 +231,7 @@ struct GameplayContractTests
             }
         }
         Require(medicFound && shopFound, "Town support roles missing");
+        VerifyOpenWorldActivities(village);
         village.player = village.transportPosition;
         village.activities.Accept(0, village.kills);
         const auto progress = village.CaptureProgress();
@@ -267,5 +268,69 @@ struct GameplayContractTests
         session.Update(.02f);
         Require(session.inBattle && battle.seed == battleSeed && battle.activities.salvage == 5,
                 "Re-entry regenerated the battlefield or lost inventory");
+    }
+
+    static void VerifyOpenWorldActivities(LevelOneGame& game)
+    {
+        game.player = VillageLayout::Center(0);
+        const int credits = game.activities.credits;
+        Require(!game.activities.Discover(0) && game.activities.credits == credits,
+                "Town discovery can be rewarded twice");
+        Press(game, 'm');
+        Require(game.mapOpen, "M did not open the region map");
+        Press(game, '2');
+        Require(game.mapOpen && game.player.x == VillageLayout::Center(0).x, "Undiscovered town accepted fast travel");
+        Press(game, 27);
+        game.player = VillageLayout::Center(1);
+        game.Update(.02f);
+        Require(game.activities.discovered[1] && game.activities.credits == credits + 20,
+                "Town discovery did not reward exploration");
+        Press(game, 'm');
+        Press(game, '1');
+        Require(!game.mapOpen && game.player.x == VillageLayout::Center(0).x, "Discovered town travel failed");
+        game.player = (VillageLayout::Center(0) + VillageLayout::Center(1)) * .5f;
+        Press(game, 'b');
+        Require(!game.craftOpen, "Crafting is available in hostile wilderness");
+        Press(game, 'm');
+        const Vec2 origin = game.player;
+        Press(game, '1');
+        Require(game.mapOpen && game.player.x == origin.x, "Fast travel escaped hostile wilderness");
+        Press(game, 27);
+        game.player = VillageLayout::Center(0);
+        game.activities.salvage = 5;
+        game.reserve = 220;
+        Press(game, 'b');
+        Press(game, '1');
+        Require(game.reserve == 240 && game.activities.salvage == 3, "Craft recipe cost/cap differs");
+        Press(game, '1');
+        Require(game.activities.salvage == 3, "Full ammunition consumed material");
+        game.activities.credits = 15;
+        game.health = 1;
+        game.armor = 0;
+        Press(game, '4');
+        Require(game.health == game.MaximumHealth() && game.armor == game.MaximumArmor() &&
+                    game.activities.credits == 0,
+                "Rest failed");
+        Press(game, 'b');
+        game.activities.contracts[0].claimed = true;
+        game.DiscussContract(0);
+        const int baseline = game.kills;
+        game.DiscussContract(0);
+        Require(game.activities.credits == 0, "Incomplete repeat bounty awarded credits");
+        game.kills = baseline + 12;
+        game.DiscussContract(0);
+        Require(game.activities.credits == 90 && game.activities.bountiesCompleted == 1, "Repeat bounty reward failed");
+        game.DiscussContract(0);
+        Require(game.activities.bountyAccepted && game.activities.BountyProgress(game.kills) == 0 &&
+                    game.activities.credits == 90,
+                "Repeat bounty reused previous kills");
+        game.items.clear();
+        game.items.push_back({game.player, LevelOneGame::ItemKind::Salvage});
+        auto& drop = game.items.push_back({game.player, LevelOneGame::ItemKind::Ammo});
+        drop.remaining = .01f;
+        game.Update(.02f);
+        Require(game.items.size() == 1 && game.items[0].kind == LevelOneGame::ItemKind::Salvage,
+                "Drop expiry removed a permanent exploration cache");
+        game.items.clear();
     }
 };
