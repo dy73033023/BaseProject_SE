@@ -70,6 +70,11 @@ namespace VillageLayout
         return Center(village) + Vec2(-576, -576);
     }
 
+    inline Vec2 Scout(int village = 0)
+    {
+        return Command(village) + Vec2(-384, 384);
+    }
+
     inline Vec2 Medical(int village = 0)
     {
         return Center(village) + Vec2(-768, 192);
@@ -82,7 +87,7 @@ namespace VillageLayout
 
     inline Vec2 Workshop(int village = 0)
     {
-        return Center(village) + Vec2(672, -576);
+        return Center(village) + Vec2(864, -672);
     }
 
     inline Vec2 Residences(int village = 0)

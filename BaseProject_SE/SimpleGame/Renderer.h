@@ -66,6 +66,12 @@ struct Color
     }
 };
 
+struct ResourceBounds
+{
+    Vec2 minimum, maximum;
+    float height = 0;
+};
+
 struct ResourcePose
 {
     float units = 48, yaw = 0, height = 0, seconds = 0, movement = 1, wind = 0;
@@ -92,6 +98,7 @@ class Renderer
     void Model(const std::vector<ModelVertex>& mesh, Vec2 origin, float mirror, float movement, Color tint = Color(),
                float scale = 1, int surface = 0);
     void Mesh(const std::string& name, Vec2 origin, const ResourcePose& pose = ResourcePose());
+    ResourceBounds MeshBounds(const std::string& name) const;
 
     Renderer(int width, int height);
     ~Renderer();

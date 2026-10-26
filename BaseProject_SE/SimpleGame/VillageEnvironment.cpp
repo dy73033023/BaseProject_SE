@@ -2,6 +2,7 @@
 #include "VillageEnvironment.h"
 #include "Profiler.h"
 #include <cmath>
+#include <algorithm>
 
 namespace
 {
@@ -39,7 +40,7 @@ namespace
                         ResourcePose pose;
                         pose.shadow = false;
                         pose.seconds = c.time;
-                        c.renderer.Mesh(paved ? "Terrain_Stone" : "Terrain_Moss", Project(p), pose);
+                        c.renderer.Mesh(paved ? "Terrain_Stone" : "Terrain_Meadow", Project(p), pose);
                     };
                 }
             }
@@ -76,6 +77,7 @@ namespace
             {
                 tone = VillageLayout::Tone(town);
                 Road(VillageLayout::Command(town), VillageLayout::Center(town));
+                Road(VillageLayout::Scout(town), VillageLayout::Center(town));
                 Road(VillageLayout::Medical(town), VillageLayout::Center(town));
                 Road(VillageLayout::Supplies(town), VillageLayout::Center(town));
                 Road(VillageLayout::Workshop(town), VillageLayout::Center(town));
@@ -83,12 +85,16 @@ namespace
                 Road(VillageLayout::Landing(town), VillageLayout::Center(town));
 
                 Facility(VillageLayout::Command(town), "Facility_Command", L"지휘소 · 경비 / 정찰");
-                Facility(VillageLayout::Center(town) + Vec2(192, -192), "Facility_Guide", L"광장 안내소");
+                Facility(VillageLayout::Scout(town), "Facility_Guide", L"정찰 대기소 · 탐사 의뢰");
                 Facility(VillageLayout::Medical(town), "Facility_Medical", L"의무소 · 치료");
                 Facility(VillageLayout::Supplies(town), "Facility_Supplies", L"보급창고 · 물자 교환");
                 Facility(VillageLayout::Workshop(town), "Facility_Workshop", L"정비소 · 통신 의뢰");
                 Facility(VillageLayout::Residences(town), "Facility_Residence", L"거주 구역");
                 Facility(VillageLayout::Residences(town) + Vec2(768, 192), "Facility_Residence", L"");
+
+                if (town > 0)
+                    Facility(VillageLayout::Landing(town) + Vec2(0, -480), "Transport_Gate",
+                             L"출격 지원시설 · 출격은 회색 보루");
 
                 for (int i = 0; i < 28; ++i)
                 {
@@ -147,12 +153,12 @@ namespace
             road.draw = [this, length, delta](const Actor& actor)
             {
                 ResourcePose pose;
-                pose.units = 86;
+                pose.units = 48;
                 pose.height = 4;
-                pose.stretch = {1, length / 172};
+                pose.stretch = {1, length / 96};
                 pose.yaw = std::atan2(delta.x, delta.y);
                 pose.shadow = false;
-                c.renderer.Mesh("Ground_Stone_2m", Project(actor.position), pose);
+                c.renderer.Mesh("Road_Path_6m", Project(actor.position), pose);
             };
         }
 
@@ -181,16 +187,29 @@ namespace
         void Facility(Vec2 position, std::string model, std::wstring label)
         {
             Actor& actor = c.scene.Create("Village.Facility", ActorLayer::World, position, c.root.Id());
-            actor.renderHalfSize = {340, 350};
-            c.scene.SetCollider(actor.Id(), {98, 98}, true);
-            for (int side : {-1, 1})
+            const ResourceBounds bounds = c.renderer.MeshBounds(model);
+            const Vec2 minimum = bounds.minimum * 48, maximum = bounds.maximum * 48;
+            const Vec2 center = (minimum + maximum) * .5f;
+            const Vec2 half = (maximum - minimum) * .5f;
+            const float reach =
+                std::max(std::abs(minimum.x), std::abs(maximum.x)) + std::max(std::abs(minimum.y), std::abs(maximum.y));
+            actor.renderHalfSize = {reach * .8f + 40, reach * .4f + bounds.height * 48 + 40};
+            Actor& footprint = c.scene.Create("Village.FacilityFootprint", ActorLayer::World, center, actor.Id());
+            c.scene.SetCollider(footprint.Id(), half, true);
+            // The supplied courtyard patch joins foundations to the meadow without
+            // adding per-tile draws. It remains a scene-owned ground actor.
+            Actor& courtyard = c.scene.Create("Village.Courtyard", ActorLayer::GroundDetail,
+                                              position + Vec2(0, maximum.y + 72), c.root.Id());
+            courtyard.renderHalfSize = {340, 180};
+            courtyard.draw = [this](const Actor& node)
             {
-                Actor& equipment =
-                    c.scene.Create("Village.ServiceEquipment", ActorLayer::World, {side * 136.f, 136}, actor.Id());
-                c.scene.SetCollider(equipment.Id(), {30, 36}, true);
-            }
+                ResourcePose pose;
+                pose.shadow = false;
+                pose.height = 2;
+                c.renderer.Mesh("Ground_Blend_Patch_8m", Project(node.position), pose);
+            };
             const Color tint = tone;
-            actor.draw = [this, model, label, tint](const Actor& actor)
+            actor.draw = [this, model, label, tint, bounds](const Actor& actor)
             {
                 const Vec2 p = Project(actor.position);
                 ResourcePose pose;
@@ -198,12 +217,13 @@ namespace
                 pose.tint = Color(.85f + tint.r * .15f, .85f + tint.g * .15f, .85f + tint.b * .15f);
                 const Vec2 delta = c.player - actor.WorldPosition();
                 const Vec2 playerScreen = Project(c.player - c.scene.DrawingParentOffset());
-                if (std::abs(p.x - playerScreen.x) < 150 && p.y > playerScreen.y && p.y < playerScreen.y + 140)
+                if (std::abs(p.x - playerScreen.x) < actor.renderHalfSize.x && p.y > playerScreen.y &&
+                    p.y < playerScreen.y + bounds.height * 48)
                     pose.tint.a = .32f;
                 c.renderer.Mesh(model, p, pose);
                 c.renderer.SoftEllipse(p + Vec2(0, -35), 30, 19, Color(1.6f, .96f, .36f, .12f));
                 if (!label.empty() && delta.x * delta.x + delta.y * delta.y < 640 * 640)
-                    c.renderer.Text(p.x - 105, p.y - 235, label, Color(.94f, .79f, .5f), .7f);
+                    c.renderer.Text(p.x - 105, p.y - bounds.height * 48 - 40, label, Color(.94f, .79f, .5f), .7f);
             };
         }
     };

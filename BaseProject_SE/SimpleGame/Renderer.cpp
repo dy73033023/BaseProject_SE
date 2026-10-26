@@ -297,6 +297,11 @@ void Renderer::SubmitTriangles(GLsizei count, GLint first)
     ++frameDrawCalls;
 }
 
+ResourceBounds Renderer::MeshBounds(const std::string& name) const
+{
+    return resourceMeshes ? resourceMeshes->Bounds(name) : ResourceBounds{};
+}
+
 void Renderer::Mesh(const std::string& name, Vec2 origin, const ResourcePose& pose)
 {
     if (!resourceMeshes)

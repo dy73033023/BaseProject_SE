@@ -1,0 +1,9 @@
+# Blender Asset Catalog Definition
+VERSION 1
+d353868b-fb70-51d3-a1dc-3d2495d71927:Humans/Assemblies:Assemblies
+14ca39aa-1a13-5704-b7f0-5ed781ed052b:Humans/Parts:Parts
+fb494b1e-fd25-5627-b9f8-355b1381ff7f:Creatures/Assemblies:Assemblies
+938138ea-2fa5-5b72-9e92-913fe3fd5127:Creatures/Parts:Parts
+5eee77c0-a1e5-59b7-99e7-001e5618fd02:Habitation:Habitation
+c5b1589c-1278-579b-95f5-3472b3c34ca4:Nature:Nature
+e5e27cde-8031-510f-8ecd-969ed43bd24e:Materials:Materials

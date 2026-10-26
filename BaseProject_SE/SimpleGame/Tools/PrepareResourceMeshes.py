@@ -19,6 +19,12 @@ OUTPUT = KIT / "Runtime"
 TEXTURES = ("AshSoil", "Bark", "Concrete", "Moss", "Mud", "Rust", "Stone", "Timber")
 IDENTITY = [1.0 if i % 5 == 0 else 0.0 for i in range(16)]
 VERTEX = struct.Struct("<19f")
+AUTHORED_PREFABS = {
+    "Facility_Command": "Building_Command", "Facility_Medical": "Building_Medical",
+    "Facility_Supplies": "Building_Supplies", "Facility_Workshop": "Building_Workshop",
+    "Facility_Residence": "Building_Residence", "Facility_Guide": "Building_Scout",
+    "Transport_Gate": "Building_Deployment",
+}
 
 
 def multiply(a, b):
@@ -203,39 +209,17 @@ def assemble(parts, models):
 def prefabs(models):
     def part(name, x=0, y=0, z=0, yaw=0, scale=1):
         return name, x, y, z, yaw, scale
-    for role in ("Command", "Medical", "Supplies", "Workshop", "Residence", "Guide"):
-        parts = []
-        for x in (-1, 1):
-            for z in (-1, 1):
-                parts.extend([part("Foundation_2m", x, 0, z), part("Floor_2m", x, .25, z), part("Roof_Flat_2m", x, 3.17, z)])
-        for x in (-1, 1):
-            parts.extend([part("Wall_Window_2m", x, .37, -2), part("Wall_Door_2m" if x == -1 else "Wall_Solid_2m", x, .37, 2)])
-        for z in (-1, 1):
-            for x in (-2, 2):
-                parts.append(part("Wall_Window_2m", x, .37, z, math.pi/2))
-        for x in (-2, 2):
-            for z in (-2, 2):
-                parts.append(part("Corner_Pillar", x, .25, z))
-        parts.extend([part("Door_Hinged", -1, .37, 2), part("Step_1m", -1, 0, 2.6), part("Lantern", 1.6, 1.6, 2.3)])
-        # Outside equipment remains readable in a fixed quarter view; the roof does not hide the service area.
-        dressing = {
-            "Command": [part("Table", -2.7, 0, 2.8), part("Chair", -3.1, 0, 3.7), part("Locker", 2.7, 0, 1.2), part("Crate_Wood", 2.8, 0, 2.8)],
-            "Medical": [part("Bed", -2.8, 0, 2.8), part("Crate_Medical", -.4, 0, 3.1), part("Crate_Medical", .7, 0, 3.1), part("Table", 2.7, 0, 2.6), part("Mug", 2.7, .84, 2.6)],
-            "Supplies": [part("Shelf", -2.7, 0, 1.6), part("Crate_Wood", -2.8, 0, 3.0), part("Crate_Wood", -2.8, .78, 3.0), part("Barrel", 2.8, 0, 3), part("Locker", 2.7, 0, 1.5)],
-            "Workshop": [part("Generator", -2.9, 0, 2.8), part("Table", 2.8, 0, 2.8), part("Wrench", 2.65, .85, 2.8), part("Hammer", 3.1, .85, 2.8), part("Pipe_Tee", 2.7, 0, 0)],
-            "Residence": [part("Bunk_Bed", -2.8, 0, 2.6), part("Cooking_Pot", .4, 0, 3.1), part("Chair", 1.4, 0, 3), part("Table", 2.8, 0, 2.4), part("Shovel", 2.5, 0, .2)],
-            "Guide": [part("Table", -2.6, 0, 2.8), part("Chair", -.2, 0, 3.1), part("Lantern", 2.7, 0, 2.7)],
-        }
-        models["Facility_"+role] = assemble(parts+dressing[role], models)
-    # No spacecraft is present in the kit. A powered transfer gate uses the supplied industrial parts.
-    models["Transport_Gate"] = assemble([part("Foundation_2m", x, 0, z) for x in (-1, 1) for z in (-1, 1)] +
-        [part("Corner_Pillar", -1.9, .25, -1.2, scale=1.25), part("Corner_Pillar", 1.9, .25, -1.2, scale=1.25),
-         part("Roof_Flat_2m", -1, 3.6, -1.2), part("Roof_Flat_2m", 1, 3.6, -1.2),
-         part("Generator", -3, 0, -1), part("Pipe_Elbow", 2.8, 0, -1), part("Lantern", -1.9, 2.7, -.9), part("Lantern", 1.9, 2.7, -.9)], models)
+    # Finished source buildings are authoritative. Never overwrite them with the
+    # previous generic box-shaped assembly when regenerating the shared cache.
+    for runtime_name, source_name in AUTHORED_PREFABS.items():
+        models[runtime_name] = models[source_name]
     models["Relay"] = assemble([part("Generator"), part("Pipe_Straight", 0, .8, 0), part("Lantern", 0, 1.9, 0), part("Crate_Wood", 1, 0, 0)], models)
     models["Ruin_Wall"] = assemble([part("Wall_Half_1m", -.5), part("Corner_Pillar", .5), part("Rock_Small", -.5, 0, .5), part("Fern_Small", .7, 0, -.4)], models)
-    for material in ("Moss", "Mud", "AshSoil", "Stone"):
+    for material in ("Moss", "Mud", "AshSoil", "Stone", "Meadow"):
         models["Terrain_"+material] = assemble([part("Ground_"+material+"_2m", x*2, 0, z*2) for x in range(-2, 3) for z in range(-2, 3)], models)
+    models["Road_Path_6m"] = assemble([
+        part("Ground_Path_2m"), part("Ground_Path_Edge_2m", -2),
+        part("Ground_Path_Edge_2m", 2, yaw=math.pi)], models)
     return models
 
 
@@ -248,7 +232,8 @@ def prepare(check=False):
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         assert manifest["source_stamp"] == stamp, "Resource cache is stale. Run PrepareResourceMeshes.py."
         assert hashlib.sha256((OUTPUT/"meshes.bin").read_bytes()).hexdigest() == manifest["cache_sha256"]
-        assert manifest["source_count"] == 57 and all(manifest["models"][n]["clip_count"] == 18 for n in ("NPC_Guard", "Titus_Deathwatch", "Quad_Stalker"))
+        assert manifest["source_count"] == len(list((KIT/"Exports").rglob("*.glb"))) and all(manifest["models"][n]["clip_count"] == 18 for n in ("NPC_Guard", "Titus_Deathwatch", "Quad_Stalker"))
+        assert manifest["authored_prefab_overrides"] == AUTHORED_PREFABS
         print(f'Resource cache verified: {len(manifest["models"])} meshes, {manifest["vertex_count"]} vertices')
         return
     palettes, models = [], {}
@@ -271,7 +256,8 @@ def prepare(check=False):
     cache = struct.pack("<8s4I", b"KADAKU3D", 1, len(models), first, len(palettes)//4) + header + vertex_data + struct.pack(f"<{len(palettes)}f", *palettes)
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT/"meshes.bin").write_bytes(cache)
-    manifest = {"format_version": 1, "source_stamp": stamp, "source_count": 57, "source_hashes": hashes,
+    manifest = {"format_version": 1, "source_stamp": stamp, "source_count": len(list((KIT/"Exports").rglob("*.glb"))),
+                "asset_revision": "2026-10-26_environment", "authored_prefab_overrides": AUTHORED_PREFABS, "source_hashes": hashes,
                 "cache_sha256": hashlib.sha256(cache).hexdigest(), "vertex_count": first, "cache_bytes": len(cache),
                 "texture_layers": TEXTURES, "models": manifest_models}
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")

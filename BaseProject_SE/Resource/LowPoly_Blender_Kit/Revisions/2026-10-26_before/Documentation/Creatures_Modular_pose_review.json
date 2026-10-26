@@ -1,0 +1,1143 @@
+{
+  "family": "creature",
+  "part_count": 82,
+  "bone_count": 27,
+  "poses": [
+    {
+      "clip": "Q_Walk.001",
+      "frame": 1,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.83,
+          0.09
+        ],
+        [
+          -0.46,
+          -0.4967,
+          0.09
+        ],
+        [
+          0.46,
+          0.5565,
+          0.123
+        ],
+        [
+          -0.46,
+          0.2567,
+          0.09
+        ]
+      ],
+      "max_abs_local_location": 0.0
+    },
+    {
+      "clip": "Q_Walk.001",
+      "frame": 13,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.6633,
+          0.09
+        ],
+        [
+          -0.46,
+          -0.3635,
+          0.123
+        ],
+        [
+          0.46,
+          0.09,
+          0.09
+        ],
+        [
+          -0.46,
+          0.4233,
+          0.09
+        ]
+      ],
+      "max_abs_local_location": 0.007
+    },
+    {
+      "clip": "Q_Walk.001",
+      "frame": 25,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.4967,
+          0.09
+        ],
+        [
+          -0.46,
+          -0.83,
+          0.09
+        ],
+        [
+          0.46,
+          0.2567,
+          0.09
+        ],
+        [
+          -0.46,
+          0.5565,
+          0.123
+        ]
+      ],
+      "max_abs_local_location": 0.0
+    },
+    {
+      "clip": "Q_Walk.001",
+      "frame": 37,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.3635,
+          0.123
+        ],
+        [
+          -0.46,
+          -0.6633,
+          0.09
+        ],
+        [
+          0.46,
+          0.4233,
+          0.09
+        ],
+        [
+          -0.46,
+          0.09,
+          0.09
+        ]
+      ],
+      "max_abs_local_location": 0.007
+    },
+    {
+      "clip": "Q_Walk.001",
+      "frame": 49,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.83,
+          0.09
+        ],
+        [
+          -0.46,
+          -0.4967,
+          0.09
+        ],
+        [
+          0.46,
+          0.5565,
+          0.123
+        ],
+        [
+          -0.46,
+          0.2567,
+          0.09
+        ]
+      ],
+      "max_abs_local_location": 0.0
+    },
+    {
+      "clip": "Q_Run.001",
+      "frame": 1,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.99,
+          0.09
+        ],
+        [
+          -0.46,
+          -0.1929,
+          0.1141
+        ],
+        [
+          0.46,
+          0.7271,
+          0.1141
+        ],
+        [
+          -0.4376,
+          -0.0191,
+          0.146
+        ]
+      ],
+      "max_abs_local_location": 0.08
+    },
+    {
+      "clip": "Q_Run.001",
+      "frame": 7,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.5733,
+          0.09
+        ],
+        [
+          -0.46,
+          -0.6142,
+          0.2896
+        ],
+        [
+          0.46,
+          0.3058,
+          0.2896
+        ],
+        [
+          -0.46,
+          0.3467,
+          0.09
+        ]
+      ],
+      "max_abs_local_location": 0.08
+    },
+    {
+      "clip": "Q_Run.001",
+      "frame": 13,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.1929,
+          0.1141
+        ],
+        [
+          -0.46,
+          -0.99,
+          0.09
+        ],
+        [
+          0.4376,
+          -0.0191,
+          0.146
+        ],
+        [
+          -0.46,
+          0.7271,
+          0.1141
+        ]
+      ],
+      "max_abs_local_location": 0.08
+    },
+    {
+      "clip": "Q_Run.001",
+      "frame": 19,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.6142,
+          0.2896
+        ],
+        [
+          -0.46,
+          -0.5733,
+          0.09
+        ],
+        [
+          0.46,
+          0.3467,
+          0.09
+        ],
+        [
+          -0.46,
+          0.3058,
+          0.2896
+        ]
+      ],
+      "max_abs_local_location": 0.08
+    },
+    {
+      "clip": "Q_Run.001",
+      "frame": 25,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.99,
+          0.09
+        ],
+        [
+          -0.46,
+          -0.1929,
+          0.1141
+        ],
+        [
+          0.46,
+          0.7271,
+          0.1141
+        ],
+        [
+          -0.4376,
+          -0.0191,
+          0.146
+        ]
+      ],
+      "max_abs_local_location": 0.08
+    },
+    {
+      "clip": "Q_Attack_Scythe_Bite.001",
+      "frame": 1,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.59,
+          0.09
+        ],
+        [
+          -0.46,
+          -0.59,
+          0.09
+        ],
+        [
+          0.46,
+          0.33,
+          0.09
+        ],
+        [
+          -0.46,
+          0.33,
+          0.09
+        ]
+      ],
+      "max_abs_local_location": 0.0
+    },
+    {
+      "clip": "Q_Attack_Scythe_Bite.001",
+      "frame": 10,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.59,
+          0.09
+        ],
+        [
+          -0.46,
+          -0.59,
+          0.09
+        ],
+        [
+          0.46,
+          0.33,
+          0.09
+        ],
+        [
+          -0.46,
+          0.33,
+          0.09
+        ]
+      ],
+      "max_abs_local_location": 0.1379
+    },
+    {
+      "clip": "Q_Attack_Scythe_Bite.001",
+      "frame": 19,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.59,
+          0.09
+        ],
+        [
+          -0.46,
+          -0.59,
+          0.09
+        ],
+        [
+          0.46,
+          0.33,
+          0.09
+        ],
+        [
+          -0.46,
+          0.33,
+          0.09
+        ]
+      ],
+      "max_abs_local_location": 0.1379
+    },
+    {
+      "clip": "Q_Attack_Scythe_Bite.001",
+      "frame": 28,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.59,
+          0.09
+        ],
+        [
+          -0.46,
+          -0.59,
+          0.09
+        ],
+        [
+          0.46,
+          0.33,
+          0.09
+        ],
+        [
+          -0.46,
+          0.33,
+          0.09
+        ]
+      ],
+      "max_abs_local_location": 0.0707
+    },
+    {
+      "clip": "Q_Attack_Scythe_Bite.001",
+      "frame": 37,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.59,
+          0.09
+        ],
+        [
+          -0.46,
+          -0.59,
+          0.09
+        ],
+        [
+          0.46,
+          0.33,
+          0.09
+        ],
+        [
+          -0.46,
+          0.33,
+          0.09
+        ]
+      ],
+      "max_abs_local_location": 0.0
+    },
+    {
+      "clip": "Q_Jump_Full_RootZ.001",
+      "frame": 1,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.59,
+          0.09
+        ],
+        [
+          -0.46,
+          -0.59,
+          0.09
+        ],
+        [
+          0.46,
+          0.33,
+          0.09
+        ],
+        [
+          -0.46,
+          0.33,
+          0.09
+        ]
+      ],
+      "max_abs_local_location": 0.0
+    },
+    {
+      "clip": "Q_Jump_Full_RootZ.001",
+      "frame": 13,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.59,
+          0.3416
+        ],
+        [
+          -0.46,
+          -0.59,
+          0.3416
+        ],
+        [
+          0.46,
+          0.33,
+          0.3416
+        ],
+        [
+          -0.46,
+          0.33,
+          0.3416
+        ]
+      ],
+      "max_abs_local_location": 0.1516
+    },
+    {
+      "clip": "Q_Jump_Full_RootZ.001",
+      "frame": 25,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.59,
+          0.64
+        ],
+        [
+          -0.46,
+          -0.59,
+          0.64
+        ],
+        [
+          0.46,
+          0.33,
+          0.64
+        ],
+        [
+          -0.46,
+          0.33,
+          0.64
+        ]
+      ],
+      "max_abs_local_location": 0.45
+    },
+    {
+      "clip": "Q_Jump_Full_RootZ.001",
+      "frame": 37,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.59,
+          0.3416
+        ],
+        [
+          -0.46,
+          -0.59,
+          0.3416
+        ],
+        [
+          0.46,
+          0.33,
+          0.3416
+        ],
+        [
+          -0.46,
+          0.33,
+          0.3416
+        ]
+      ],
+      "max_abs_local_location": 0.1516
+    },
+    {
+      "clip": "Q_Jump_Full_RootZ.001",
+      "frame": 49,
+      "max_bone_scale_error": 0.0,
+      "foot_heads": [
+        [
+          0.46,
+          -0.59,
+          0.09
+        ],
+        [
+          -0.46,
+          -0.59,
+          0.09
+        ],
+        [
+          0.46,
+          0.33,
+          0.09
+        ],
+        [
+          -0.46,
+          0.33,
+          0.09
+        ]
+      ],
+      "max_abs_local_location": 0.0
+    }
+  ],
+  "parts": [
+    {
+      "name": "Blade_Ridge_L",
+      "socket": "scythe_lower.L",
+      "part_family": "weapon_ridge",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Blade_Ridge_R",
+      "socket": "scythe_lower.R",
+      "part_family": "weapon_ridge",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Carapace_Plate_00.001",
+      "socket": "pelvis",
+      "part_family": "back_plates",
+      "vertices": 24,
+      "triangles": 44
+    },
+    {
+      "name": "Carapace_Plate_01.001",
+      "socket": "spine",
+      "part_family": "back_plates",
+      "vertices": 24,
+      "triangles": 44
+    },
+    {
+      "name": "Carapace_Plate_02.001",
+      "socket": "spine",
+      "part_family": "back_plates",
+      "vertices": 24,
+      "triangles": 44
+    },
+    {
+      "name": "Carapace_Plate_03.001",
+      "socket": "spine",
+      "part_family": "back_plates",
+      "vertices": 24,
+      "triangles": 44
+    },
+    {
+      "name": "Carapace_Plate_04.001",
+      "socket": "chest",
+      "part_family": "back_plates",
+      "vertices": 24,
+      "triangles": 44
+    },
+    {
+      "name": "Cheek_Horn",
+      "socket": "head",
+      "part_family": "horns",
+      "vertices": 21,
+      "triangles": 38
+    },
+    {
+      "name": "Cheek_Horn.001",
+      "socket": "head",
+      "part_family": "horns",
+      "vertices": 21,
+      "triangles": 38
+    },
+    {
+      "name": "Dorsal_Spike.005",
+      "socket": "spine",
+      "part_family": "dorsal_spines",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Dorsal_Spike.006",
+      "socket": "spine",
+      "part_family": "dorsal_spines",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Dorsal_Spike.007",
+      "socket": "spine",
+      "part_family": "dorsal_spines",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Dorsal_Spike.008",
+      "socket": "spine",
+      "part_family": "dorsal_spines",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Dorsal_Spike.009",
+      "socket": "spine",
+      "part_family": "dorsal_spines",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Eye.002",
+      "socket": "head",
+      "part_family": "eyes",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Eye.003",
+      "socket": "head",
+      "part_family": "eyes",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Eye_Socket.002",
+      "socket": "head",
+      "part_family": "eyes",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Eye_Socket.003",
+      "socket": "head",
+      "part_family": "eyes",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Fang.010",
+      "socket": "head",
+      "part_family": "teeth",
+      "vertices": 10,
+      "triangles": 16
+    },
+    {
+      "name": "Fang.011",
+      "socket": "head",
+      "part_family": "teeth",
+      "vertices": 10,
+      "triangles": 16
+    },
+    {
+      "name": "Fang.012",
+      "socket": "head",
+      "part_family": "teeth",
+      "vertices": 10,
+      "triangles": 16
+    },
+    {
+      "name": "Fang.013",
+      "socket": "head",
+      "part_family": "teeth",
+      "vertices": 10,
+      "triangles": 16
+    },
+    {
+      "name": "Fang.014",
+      "socket": "head",
+      "part_family": "teeth",
+      "vertices": 10,
+      "triangles": 16
+    },
+    {
+      "name": "Fang.015",
+      "socket": "head",
+      "part_family": "teeth",
+      "vertices": 10,
+      "triangles": 16
+    },
+    {
+      "name": "Fang.016",
+      "socket": "head",
+      "part_family": "teeth",
+      "vertices": 10,
+      "triangles": 16
+    },
+    {
+      "name": "Fang.017",
+      "socket": "head",
+      "part_family": "teeth",
+      "vertices": 10,
+      "triangles": 16
+    },
+    {
+      "name": "Fang.018",
+      "socket": "head",
+      "part_family": "teeth",
+      "vertices": 10,
+      "triangles": 16
+    },
+    {
+      "name": "Fang.019",
+      "socket": "head",
+      "part_family": "teeth",
+      "vertices": 10,
+      "triangles": 16
+    },
+    {
+      "name": "Foot_Talon.012",
+      "socket": "front_foot.L",
+      "part_family": "foot_claws.L",
+      "vertices": 18,
+      "triangles": 32
+    },
+    {
+      "name": "Foot_Talon.013",
+      "socket": "front_foot.L",
+      "part_family": "foot_claws.L",
+      "vertices": 18,
+      "triangles": 32
+    },
+    {
+      "name": "Foot_Talon.014",
+      "socket": "front_foot.L",
+      "part_family": "foot_claws.L",
+      "vertices": 18,
+      "triangles": 32
+    },
+    {
+      "name": "Foot_Talon.015",
+      "socket": "front_foot.R",
+      "part_family": "foot_claws.R",
+      "vertices": 18,
+      "triangles": 32
+    },
+    {
+      "name": "Foot_Talon.016",
+      "socket": "front_foot.R",
+      "part_family": "foot_claws.R",
+      "vertices": 18,
+      "triangles": 32
+    },
+    {
+      "name": "Foot_Talon.017",
+      "socket": "front_foot.R",
+      "part_family": "foot_claws.R",
+      "vertices": 18,
+      "triangles": 32
+    },
+    {
+      "name": "Foot_Talon.018",
+      "socket": "rear_foot.L",
+      "part_family": "foot_claws.L",
+      "vertices": 18,
+      "triangles": 32
+    },
+    {
+      "name": "Foot_Talon.019",
+      "socket": "rear_foot.L",
+      "part_family": "foot_claws.L",
+      "vertices": 18,
+      "triangles": 32
+    },
+    {
+      "name": "Foot_Talon.020",
+      "socket": "rear_foot.L",
+      "part_family": "foot_claws.L",
+      "vertices": 18,
+      "triangles": 32
+    },
+    {
+      "name": "Foot_Talon.021",
+      "socket": "rear_foot.R",
+      "part_family": "foot_claws.R",
+      "vertices": 18,
+      "triangles": 32
+    },
+    {
+      "name": "Foot_Talon.022",
+      "socket": "rear_foot.R",
+      "part_family": "foot_claws.R",
+      "vertices": 18,
+      "triangles": 32
+    },
+    {
+      "name": "Foot_Talon.023",
+      "socket": "rear_foot.R",
+      "part_family": "foot_claws.R",
+      "vertices": 18,
+      "triangles": 32
+    },
+    {
+      "name": "front_Armor_L.001",
+      "socket": "front_upper.L",
+      "part_family": "leg_armor",
+      "vertices": 14,
+      "triangles": 24
+    },
+    {
+      "name": "front_Armor_R.001",
+      "socket": "front_upper.R",
+      "part_family": "leg_armor",
+      "vertices": 14,
+      "triangles": 24
+    },
+    {
+      "name": "front_Femur_L.001",
+      "socket": "front_upper.L",
+      "part_family": "leg_front_upper.L",
+      "vertices": 16,
+      "triangles": 28
+    },
+    {
+      "name": "front_Femur_R.001",
+      "socket": "front_upper.R",
+      "part_family": "leg_front_upper.R",
+      "vertices": 16,
+      "triangles": 28
+    },
+    {
+      "name": "front_Tibia_L.001",
+      "socket": "front_lower.L",
+      "part_family": "leg_front_lower.L",
+      "vertices": 14,
+      "triangles": 24
+    },
+    {
+      "name": "front_Tibia_R.001",
+      "socket": "front_lower.R",
+      "part_family": "leg_front_lower.R",
+      "vertices": 14,
+      "triangles": 24
+    },
+    {
+      "name": "Head_Crest.001",
+      "socket": "head",
+      "part_family": "head_crest",
+      "vertices": 24,
+      "triangles": 44
+    },
+    {
+      "name": "Head_Elongated.001",
+      "socket": "head",
+      "part_family": "head",
+      "vertices": 40,
+      "triangles": 76
+    },
+    {
+      "name": "Jaw_Lower.001",
+      "socket": "jaw",
+      "part_family": "jaw",
+      "vertices": 24,
+      "triangles": 44
+    },
+    {
+      "name": "Joint.004",
+      "socket": "front_lower.L",
+      "part_family": "joint",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Joint.005",
+      "socket": "front_lower.R",
+      "part_family": "joint",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Joint.006",
+      "socket": "rear_lower.L",
+      "part_family": "joint",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Joint.007",
+      "socket": "rear_lower.R",
+      "part_family": "joint",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "rear_Armor_L.001",
+      "socket": "rear_upper.L",
+      "part_family": "leg_armor",
+      "vertices": 14,
+      "triangles": 24
+    },
+    {
+      "name": "rear_Armor_R.001",
+      "socket": "rear_upper.R",
+      "part_family": "leg_armor",
+      "vertices": 14,
+      "triangles": 24
+    },
+    {
+      "name": "rear_Femur_L.001",
+      "socket": "rear_upper.L",
+      "part_family": "leg_rear_upper.L",
+      "vertices": 16,
+      "triangles": 28
+    },
+    {
+      "name": "rear_Femur_R.001",
+      "socket": "rear_upper.R",
+      "part_family": "leg_rear_upper.R",
+      "vertices": 16,
+      "triangles": 28
+    },
+    {
+      "name": "rear_Tibia_L.001",
+      "socket": "rear_lower.L",
+      "part_family": "leg_rear_lower.L",
+      "vertices": 14,
+      "triangles": 24
+    },
+    {
+      "name": "rear_Tibia_R.001",
+      "socket": "rear_lower.R",
+      "part_family": "leg_rear_lower.R",
+      "vertices": 14,
+      "triangles": 24
+    },
+    {
+      "name": "Rib.010",
+      "socket": "spine",
+      "part_family": "ribs",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Rib.011",
+      "socket": "spine",
+      "part_family": "ribs",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Rib.012",
+      "socket": "spine",
+      "part_family": "ribs",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Rib.013",
+      "socket": "spine",
+      "part_family": "ribs",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Rib.014",
+      "socket": "spine",
+      "part_family": "ribs",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Rib.015",
+      "socket": "spine",
+      "part_family": "ribs",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Rib.016",
+      "socket": "spine",
+      "part_family": "ribs",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Rib.017",
+      "socket": "spine",
+      "part_family": "ribs",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Rib.018",
+      "socket": "spine",
+      "part_family": "ribs",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Rib.019",
+      "socket": "spine",
+      "part_family": "ribs",
+      "vertices": 12,
+      "triangles": 20
+    },
+    {
+      "name": "Scything_Blade_L",
+      "socket": "scythe_lower.L",
+      "part_family": "weapon_lower.L",
+      "vertices": 28,
+      "triangles": 52
+    },
+    {
+      "name": "Scything_Blade_R",
+      "socket": "scythe_lower.R",
+      "part_family": "weapon_lower.R",
+      "vertices": 28,
+      "triangles": 52
+    },
+    {
+      "name": "Tail_Barb.004",
+      "socket": "tail01",
+      "part_family": "tail_barbs",
+      "vertices": 10,
+      "triangles": 16
+    },
+    {
+      "name": "Tail_Barb.005",
+      "socket": "tail02",
+      "part_family": "tail_barbs",
+      "vertices": 10,
+      "triangles": 16
+    },
+    {
+      "name": "Tail_Barb.006",
+      "socket": "tail03",
+      "part_family": "tail_barbs",
+      "vertices": 10,
+      "triangles": 16
+    },
+    {
+      "name": "Tail_Barb.007",
+      "socket": "tail04",
+      "part_family": "tail_barbs",
+      "vertices": 10,
+      "triangles": 16
+    },
+    {
+      "name": "Tail_Segment_00.001",
+      "socket": "tail01",
+      "part_family": "tail",
+      "vertices": 16,
+      "triangles": 28
+    },
+    {
+      "name": "Tail_Segment_01.001",
+      "socket": "tail02",
+      "part_family": "tail",
+      "vertices": 16,
+      "triangles": 28
+    },
+    {
+      "name": "Tail_Segment_02.001",
+      "socket": "tail03",
+      "part_family": "tail",
+      "vertices": 16,
+      "triangles": 28
+    },
+    {
+      "name": "Tail_Segment_03.001",
+      "socket": "tail04",
+      "part_family": "tail",
+      "vertices": 16,
+      "triangles": 28
+    },
+    {
+      "name": "Thorax.001",
+      "socket": "spine",
+      "part_family": "torso",
+      "vertices": 50,
+      "triangles": 96
+    },
+    {
+      "name": "Weapon_Arm_L.001",
+      "socket": "scythe_upper.L",
+      "part_family": "weapon_upper.L",
+      "vertices": 14,
+      "triangles": 24
+    },
+    {
+      "name": "Weapon_Arm_R.001",
+      "socket": "scythe_upper.R",
+      "part_family": "weapon_upper.R",
+      "vertices": 14,
+      "triangles": 24
+    }
+  ]
+}

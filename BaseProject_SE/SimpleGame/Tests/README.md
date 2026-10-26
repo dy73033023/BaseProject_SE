@@ -4,7 +4,7 @@
 
 최신 기본 표현은 `Resource_메시_적용.md`의 GLB 기반 GPU 캐시다. 아래 예전 PNG 장면의 측정·캡처 기록은 현재 메시 경로의 승인 결과가 아니다. `QualityBaseline.json`은 원본 PNG 이력을 보존하면서 현재 캐시·manifest·24개 재질 해시를 구분해 기록한다.
 
-`python Tests/test_resource_meshes.py -v`로 게임 없이 원본/캐시 일치, 바이너리 범위, GPU 방식 바인드 변환, 역할/클립, 보행 변화를 검사한다. 5개 검사는 통과했다. `RendererBatchTests`는 3D 메시와 2D 배치 사이 상태 전환·관문 효과를 포함하고, `GamePerformanceTests`는 시작 마을 측정을 추가했다. 후자의 C++ 검사는 빌드/실행하지 않았다. `RunChecks.cmd`의 모든 렌더 검사 링크 대상에 `ResourceMeshes.cpp`를 포함했다. 실제 게임 빌드는 준비된 Runtime 캐시와 Textures를 자동 복사한다.
+`python Tests/test_resource_meshes.py -v`로 게임 없이 원본/캐시 일치, 바이너리 범위, GPU 방식 바인드 변환, 역할/클립, 보행 변화를 검사한다. 2026-10-26에는 완성 건물 별칭의 정점/경계 보존 및 새 지형/도로 검사를 추가한 6개 데이터 검사가 통과했다. `RendererBatchTests`는 3D 메시와 2D 배치 사이 상태 전환·관문 효과를 포함하고, `GamePerformanceTests`는 시작 마을 측정을 추가했다. 후자의 C++ 검사는 빌드/실행하지 않았다. `RunChecks.cmd`의 모든 렌더 검사 링크 대상에 `ResourceMeshes.cpp`를 포함했다. 실제 게임 빌드는 준비된 Runtime 캐시와 Textures를 자동 복사한다.
 
 ## 2026-09-27 고정 품질 / 60FPS 목표
 

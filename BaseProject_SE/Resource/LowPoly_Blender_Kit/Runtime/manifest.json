@@ -1,43 +1,78 @@
 {
   "format_version": 1,
-  "source_stamp": "045f43d342e6a3a964ff24d7123ebe0d3585e16617e7bab2dc253f04ebef1513",
-  "source_count": 57,
+  "source_stamp": "d191b8b055f5f041fb463a980a90443cb2f29735020ab4d5b6f8602e4ca6c5d0",
+  "source_count": 86,
+  "asset_revision": "2026-10-26_environment",
+  "authored_prefab_overrides": {
+    "Facility_Command": "Building_Command",
+    "Facility_Medical": "Building_Medical",
+    "Facility_Supplies": "Building_Supplies",
+    "Facility_Workshop": "Building_Workshop",
+    "Facility_Residence": "Building_Residence",
+    "Facility_Guide": "Building_Scout",
+    "Transport_Gate": "Building_Deployment"
+  },
   "source_hashes": {
     "Exports/Creatures/Quad_Scavenger.glb": "e3566a5e79423df7f95a3b0e3297fe07eafb84657ff4e193619c0d5dc977ab22",
     "Exports/Creatures/Quad_Siege.glb": "8b1a392f67c8e2de94954ce707ed43be94a65596485ed04a6e5a3253dc992c3a",
     "Exports/Creatures/Quad_Stalker.glb": "a8bdb3029489bc98ee13d7fb421e951c6190a750a512140c01b7b5e30bc4c3bf",
-    "Exports/Habitation/Barrel.glb": "abdd8c116c96fed7a58e63cf10d8fb63553ab92a2eca2bb7e341cabe24f1dc7e",
-    "Exports/Habitation/Bed.glb": "eddbc9d2da80be63c051f86a2b37e163f30ea5a3c24da6b8a7e3871b5dd98ab9",
-    "Exports/Habitation/Bunk_Bed.glb": "14d2bb4a12ed016b470c7735d793df80950c759b513cde99becea391e356f1fb",
-    "Exports/Habitation/Chair.glb": "d0f4fb673882f156d22ead2768f0bf3994e6de4e6eddd785f5cf724987adee1e",
-    "Exports/Habitation/Cooking_Pot.glb": "ff4e419bde23cd76526d75b3b43886013a9d1e5e0d8d6ca4b31cc54ea9a8ea2a",
-    "Exports/Habitation/Corner_Pillar.glb": "88fd47173729847ba5f3045022d9357031958f572339a81bc0a0f246b3c75b01",
-    "Exports/Habitation/Crate_Medical.glb": "16a227639a6c177073ff96d5a5769d3bae77a1d9d1b3466b14365e172af4935a",
-    "Exports/Habitation/Crate_Wood.glb": "ad4ed27853ac033cec519f8ea6967d739830b12abc842996a5bb90267cef8adb",
-    "Exports/Habitation/Door_Hinged.glb": "53a8a0e01323c42b9c46d1c132646aca18194f12ad1d2fe080f4ea4d4fc1a7b0",
-    "Exports/Habitation/Fence_2m.glb": "c9c533d49d6f03dc6591e16497aa52bd8c5829728ab428df914c38513b020b5d",
-    "Exports/Habitation/Floor_2m.glb": "857d8f08c598ab05195cbc8a3b75ac452dff6610f68c02fbf5f2f86650f67d6b",
-    "Exports/Habitation/Foundation_2m.glb": "a51a324ceca40a028b278c5a604d4b67cf389a1c4fc28ef4b1f107dc38e6c55b",
-    "Exports/Habitation/Generator.glb": "8c312b71963ffa457179e619c1f2a6dcb54c3d7aedd9c6c87a99382aa583eb94",
-    "Exports/Habitation/Hammer.glb": "fafe4451893ea5ecf29cdd1f4a1cadf26b781ca30dc8256a1c1b5c89799942dc",
-    "Exports/Habitation/Lantern.glb": "f594691c423f5e33d9601bc68cf9c3dd4f0e124dba7af533c78d816ac7bfc418",
-    "Exports/Habitation/Locker.glb": "3a7f5d01c18bc32a9539d6cd2e33814395308b6be0a6191c8c5eb34660bd8ff2",
-    "Exports/Habitation/Mug.glb": "12852555c31ddaeed137821e300188b44fe01bec2a779df853d8a90111a58e0b",
-    "Exports/Habitation/Pipe_Elbow.glb": "1f84654bd98f691dbed5b15b279c00593110870d5187a62bfa635dbed4154a93",
-    "Exports/Habitation/Pipe_Straight.glb": "54b32b4b52b7e0586a2cae2701b89c4195d52e8e3faa8552bca23866f17d80f4",
-    "Exports/Habitation/Pipe_Tee.glb": "6ee5546958660d7087f2bac9cd2c1903ec57ada253584075e620a9be63bb6d3a",
-    "Exports/Habitation/Roof_Flat_2m.glb": "ef31e2560df24632ec7a135c5c5de34a7d1e9f82ad931da8a233a048102b72c8",
-    "Exports/Habitation/Roof_Ridge_2m.glb": "d6462b08a37aa5c0e7e2f047d44ca013a79fa294405cf393a95905bc16c4803c",
-    "Exports/Habitation/Roof_Slope_2m.glb": "46c6d4b72446c05c34fb1bdbdf8d67f2572f74cedfa886cb23208dccebc893b0",
-    "Exports/Habitation/Shelf.glb": "dd579223ff69c6ff41b711685efe193a404a44ce4c3c2706b131d0540c504530",
-    "Exports/Habitation/Shovel.glb": "9071437f3bb5ad9aa927bd935392c2c2c99f0b62a9352ed86113c12a619c385f",
-    "Exports/Habitation/Step_1m.glb": "25b33d752caba077c94c7ec34a9a8f2dfe4eab690b79de5dcde1ead19be184b9",
-    "Exports/Habitation/Table.glb": "04dc96e83e4f0202623705fc5c770f05f1363408ea7e13a6dfe3a8fa52369d29",
-    "Exports/Habitation/Wall_Door_2m.glb": "43f3b98079bc3e161430eeaf27b0b4bb605f2c0080a240d682ad5d28c4275607",
-    "Exports/Habitation/Wall_Half_1m.glb": "e582fc3724eaac11e4902129593b288299bf5a02bd8743e22ef7ce00e6d872e3",
-    "Exports/Habitation/Wall_Solid_2m.glb": "2f0461a3a9b72601d1a4972c6e6a1f7afd3ffd0e4a6ae5126c3b99e1dc759f74",
-    "Exports/Habitation/Wall_Window_2m.glb": "a9dbbd3cbe4ff1293cf9ae69b48ae9b19cbcfc3aae012aa23c312641f9a0e1e7",
-    "Exports/Habitation/Wrench.glb": "1aa79f41193073ad1b3b4d6bdf72f29a3b3d9010b13b9a489e20f5f3c1843d1d",
+    "Exports/Habitation/Balcony_2m.glb": "5cb11fa8e818bda91159169e62ef99c463f450ffc1213a3b76c4c9ee159dabb2",
+    "Exports/Habitation/Barrel.glb": "284cf04d6b238ab78deaf9207e44b2e398be7678e0e01c708f942b70b48b6cef",
+    "Exports/Habitation/Bed.glb": "46865f24aa82cb4c69296113b8b930bd05741752a3905ffb779106152fa003e7",
+    "Exports/Habitation/Building_Command.glb": "3ee6e19a83f2cf7344cfdc16e992fccff42773e93f3a5849c175c26d91f4ca39",
+    "Exports/Habitation/Building_Deployment.glb": "2ab4ebf3cbd818e5d2ffa6c72da125c44118fb7a28b110c445e652c8845b090b",
+    "Exports/Habitation/Building_Medical.glb": "8d4ebbf561452ca29947f9e941cbb154409e25d351b107dc4698f4d8108d4be4",
+    "Exports/Habitation/Building_Residence.glb": "b35edc89867943bf0b31e2f38805e5f6c198ecc809e66a5308cb60a08c8ae4bb",
+    "Exports/Habitation/Building_Scout.glb": "6a5fffe8d0452e7537d43a31623176a45bf72485b2a9c49c87d54d4873e207de",
+    "Exports/Habitation/Building_Supplies.glb": "54f44aa63c93e31588387e4f46b46d70a47ac0f930afbfc85381b7bed944f92f",
+    "Exports/Habitation/Building_Workshop.glb": "73ae343ae813cdc1b48a6c83eaf2f74489da1e8b1de53badbaa0c46ef6339311",
+    "Exports/Habitation/Bunk_Bed.glb": "ef5f10560f8c8949914e5d4f46ca0af6f73770463a179856b206201e69b1fc28",
+    "Exports/Habitation/Chair.glb": "3addda57000625d24f05426d5e7ff355d713c69fd339244f8cc747ddfe20f1a5",
+    "Exports/Habitation/Cooking_Pot.glb": "445d8e2617a294f06a49a4407fce3bc16dc79134b90db93256131176a07f517e",
+    "Exports/Habitation/Corner_Pillar.glb": "b06f2206ba76cc1d6acf42585a84c396eaa0539acb3b9013e8216b3ad55ef62d",
+    "Exports/Habitation/Crate_Medical.glb": "3b6ff0193e822ac6a6ac247acfd650e3c190be5365412cd2522fbcf288ae2e02",
+    "Exports/Habitation/Crate_Wood.glb": "f4d41e2c34fcd1045368464692b22dc6fc3a4c5d30f0bcfcf013a4d7b92c52f6",
+    "Exports/Habitation/Door_Hinged.glb": "f49063b35a4e6d5e609d9c7573cbbfdb677d040ee12c7f6c9af702b4fb7a796c",
+    "Exports/Habitation/Fence_2m.glb": "271cfe1352a3817ce916178bfba1c3d57d91b13cd741e0cbddbad92c0f4c9318",
+    "Exports/Habitation/Floor_2m.glb": "214eb3685fc5facb49f86ee4f04e8e988de1c166f64fcda95192efe8a1f6334d",
+    "Exports/Habitation/Foundation_2m.glb": "86a9823cfc45ed30adc207d1c2172844860a468a4ffeb13eb23bddb92ad7c535",
+    "Exports/Habitation/Generator.glb": "75e4ca5f5e4431755eca7926d20e7d8d19fd96729c3995bfef13120c3aa1a285",
+    "Exports/Habitation/Hammer.glb": "3e40fe9ac0f708a0dcee79302cd9b550c906d92f53b61f604e4c0bad4bac2556",
+    "Exports/Habitation/Lantern.glb": "f9a37f41b0a436363d2afe03fa2b980d036618b63ce78c79f444ee5017339cb1",
+    "Exports/Habitation/Loading_Ramp.glb": "d4cc8f6aa196cc45e1772d2a32ca210d307445cf3c335ce4f493b2abfe0de6e1",
+    "Exports/Habitation/Locker.glb": "06af41383f2ed322656233e17aaa6aca1687baf208364db44811d9dccd90efb9",
+    "Exports/Habitation/Mug.glb": "381215f1416fdd9dabe2864f7be8b2cf6a89c7f8edfebc1eb74ec0a9a450b9cd",
+    "Exports/Habitation/Pipe_Elbow.glb": "8185cadb8902365159e629bf9dd3c59eca839d2dc31a131718a3228b8c718451",
+    "Exports/Habitation/Pipe_Straight.glb": "9161cbe77b6db8d95e54e0247debe2dd414f9a06f1aa99325d3e2781ff89dbb4",
+    "Exports/Habitation/Pipe_Tee.glb": "57dd5df4fa7b6fb92d16bd64c69b789181227755404010632b5bb1c835c5c1e3",
+    "Exports/Habitation/Planter.glb": "845ecd2cc3b0156ac114bdc9db4500107231f9287fa08e9b8cf1932b646c7e7a",
+    "Exports/Habitation/Porch_Canopy_2m.glb": "25c7099aa94c3c1f94025a2750c1dca9e59abefd94d49b16e037b43d07f9b699",
+    "Exports/Habitation/Roof_Barrel_6m.glb": "5acfe5eaec62c170d4177f2d33c8aabf8ffd8459cc2b0b5b06f785fc82294478",
+    "Exports/Habitation/Roof_Flat_2m.glb": "f9a0c14a71cf3986d695034e6ace43dffd0990ca5d214bbf03dba0849ad4ec5c",
+    "Exports/Habitation/Roof_Gable_4m.glb": "f0d1477182a9d274ad1a9f2fb51dfb31c78f8f3f9c85d10f36467032cdb4f2b0",
+    "Exports/Habitation/Roof_Ridge_2m.glb": "7f607112caad6b09c598a492b04f3619118045dc3078274b2e661d829a112068",
+    "Exports/Habitation/Roof_Shed_4m.glb": "3551fa4490d3469cbc06fa9f335308593e51cd1a7bf3591bfc31b1274ff60b68",
+    "Exports/Habitation/Roof_Slope_2m.glb": "999eb0ec28de8c183ebaf2006ef6e283a20dd2348f9f4ecbb6eb5022d0ba5785",
+    "Exports/Habitation/Shelf.glb": "b2cf107500e8dae0389af22682ffe3417adb8b1046246d18eb8e4cfb50a1faec",
+    "Exports/Habitation/Shovel.glb": "129b7397b4bd6746f590eee36f7279349ef75b7797efc6416e4c5790cc1f21a3",
+    "Exports/Habitation/Sign_Command.glb": "8e6887cc6813e29616e46787d9137a534a478419e16b12879388c7af92277403",
+    "Exports/Habitation/Sign_Medical.glb": "8a7bd46381b6671c66d0d587f46a9006a3a377d12bce4b0864b9bbbeb58df2a5",
+    "Exports/Habitation/Sign_Supplies.glb": "96a20163279995bea09a2c7a6fc93efc44de269c7fade0b6077e88099b1d3c52",
+    "Exports/Habitation/Sign_Workshop.glb": "0770cdc92b934fcaac5d49ea9bd0ae4b865665b913a5f3538b155b9e2699a75f",
+    "Exports/Habitation/Step_1m.glb": "8f00724a931a7ee426fb70cd0b471b651032455cb4a0175e8f817c6b1f27afff",
+    "Exports/Habitation/Step_Entry_1m.glb": "c589fd0a9f38f2f783c7f79b44e1e4fdf65c952f9dc47733a4d8c4d11f933b85",
+    "Exports/Habitation/Table.glb": "3c54a2847250251d728a1b9a3d178cdaf4c7a6a8d142feb2e55c699253900b7e",
+    "Exports/Habitation/Wall_Door_2m.glb": "9c8e739265e71acd11299d9122426ae944f9d8732b47bc50360880b704c2a442",
+    "Exports/Habitation/Wall_Half_1m.glb": "8e47708ad0ea34ea214e6f140f8d074347bae7b4369677e5f597cb56bc2d1288",
+    "Exports/Habitation/Wall_Ivory_2m.glb": "bd9164495f9558794fbe98ac02728ac2210785ac5639ac8320e78b35397df64b",
+    "Exports/Habitation/Wall_Ochre_2m.glb": "c18829f884ccf0316263479ea3bf25c7afdf313c25db9c2915aaf6a6f8e83dfe",
+    "Exports/Habitation/Wall_Solid_2m.glb": "195149c73077de066ca3a4c3af0a3467000095f424958b88a38b851fa6272794",
+    "Exports/Habitation/Wall_Teal_2m.glb": "84309b5f4852fee63b064b59749c0314212e85e36d5bdd9656dd92e04458c602",
+    "Exports/Habitation/Wall_Terracotta_2m.glb": "420641e2b3c8d3bc6494e6b0cbcd459f17cfece7cc4b6bb0df495bb8baccaa74",
+    "Exports/Habitation/Wall_Window_2m.glb": "dcb2f966d8ebddb5743e6005976a99151e1a6e60b9698c17d64424cd0523b9df",
+    "Exports/Habitation/Water_Tank.glb": "5e96b8f675b60c1667b69ea3cff5a565fe3bfa9da44eb3619052e57f7962d8cb",
+    "Exports/Habitation/Window_Shutter_1m.glb": "b7de99564a0a5b861d67b4c5ff82064341e35a4f574acd5c80d58c94d29538d5",
+    "Exports/Habitation/Wrench.glb": "60ef6a1af5cf651dba066ad2106d544cd1389f50965abbfcce7e185d7a887dd9",
     "Exports/Humans/NPC_Guard.glb": "7019033abc11670ff73a63c175b0b871bde736e9c36ba31bf47545113c0e6403",
     "Exports/Humans/NPC_Medic.glb": "143df96196c9f12d09fa5f3a821a0d1751133f374c1e411b80cafcea5ea7b501",
     "Exports/Humans/NPC_Quartermaster.glb": "57aa107e17c64a69f10b809a901ce442b017ad6d861d8c3ce28e38f2542a2fca",
@@ -46,48 +81,52 @@
     "Exports/Humans/NPC_Technician.glb": "e46a4e1d522fd3975fcc54fb284ffe5c25cf7982d42abcef3a3438013dd9936c",
     "Exports/Humans/Titus_Deathwatch.glb": "a86a439bf39497cceb9357737d7557d7fd4a57e39a8b1eba87a0bbeb31a74ed9",
     "Exports/Humans/Titus_Ultramarine.glb": "6cd4e403a4f8dff3cc810789c1e8d9da4ddec06d67f48095a310343d06e06a8f",
-    "Exports/Nature/Alien_Spore_Cluster.glb": "e1393e16abf00d85b92a03c50edcaf6214af6a58ee1723fbb5a1571dcbe2abd5",
-    "Exports/Nature/Fallen_Log.glb": "73700ea7a9c92865e93d8ade61d8a5cb67d7a2e971bb4ee4028c16688fe4d044",
-    "Exports/Nature/Fern_Small.glb": "3afab884727193579f53ee1234f7c32fa29c2a9da498d9c1d0495b16622f527b",
-    "Exports/Nature/Fern_Wide.glb": "bfed7e9e46b4e19c985ba0aa52de949576d71cac2ecf1ec08f76f125e141ec63",
-    "Exports/Nature/Ground_AshSoil_2m.glb": "00e9eb5d64a1b0adb3b1260d4c6a44199e2f9a6ac0e411c136ca38b3412c831a",
-    "Exports/Nature/Ground_Moss_2m.glb": "e8d83d7b743780993d0a55da32327ba6d4ccf121d240b20e02ad599e5db0d899",
-    "Exports/Nature/Ground_Mud_2m.glb": "45442bedcacfe1382d51d467d67c64435da090f9c307121b105cfeaefc25772e",
-    "Exports/Nature/Ground_Stone_2m.glb": "4163abb1264da22b048164b946fb329e6e943c04651cb986f9eb9596f4bef778",
-    "Exports/Nature/Jungle_Tree_A.glb": "8ef7cc4f68c93bfe8eb797883bdd61a20a5612e50cea4ed67d68ac54435313b0",
-    "Exports/Nature/Jungle_Tree_B.glb": "410440f593a885ad88914e845f1a4d097045272103eae222fa421da11cbce91b",
-    "Exports/Nature/Jungle_Tree_C.glb": "65b1433b969b1f48da4dc93aa1a36ff4b21e00f1e64013b6765d69c88197d6ea",
-    "Exports/Nature/Rock_Large.glb": "2c9321f8f6038df98a8f055068e831b1270aacd38b452cb40b27ec501ebf6db5",
-    "Exports/Nature/Rock_Medium.glb": "849a83ecf4d632cfad27950478bbe4404c5ff0cbe7cc374106363dfe8aea5a8b",
-    "Exports/Nature/Rock_Small.glb": "bd23210e27b75ce636eb6fc318b6323f83621e0c110987e3552503718bf42459",
-    "Textures/AshSoil_BaseColor.png": "3ee71ab6c9c5fd5d7967342b272abbbb4b6b1977a5a97256db1019e3284837b5",
-    "Textures/AshSoil_Normal.png": "e5cb06afa9df3278343095067a1d0190daab5b3a54a81dd02902fcd3c1deaa52",
-    "Textures/AshSoil_Roughness.png": "0264dc8f8218a574b1c1d66b5917b1e0764687741a5e7a97138a08dc1c78194e",
-    "Textures/Bark_BaseColor.png": "c8454689546e6253a0abe0aadbea2f9e4c83db6302172072bd861da6f8e1851a",
-    "Textures/Bark_Normal.png": "12efe9471addbc45b40efd406bdddbd9ef1d12b08f0fdf55a058c48e198aa4ad",
-    "Textures/Bark_Roughness.png": "790158ee5348cf381da80ac41bd5694eaf757b3e964a3ee5d4edc60f59efa8d1",
-    "Textures/Concrete_BaseColor.png": "252e276b0f8af5810cbc425c2571c6d9cfd0dae21e8f1291c07d57b4fcaf0de1",
-    "Textures/Concrete_Normal.png": "077ea15fa604651ce6e4cb89feaeeb0ceb51770a947d2bbef925b4e131ad410a",
-    "Textures/Concrete_Roughness.png": "6eb0a1a18ec6976b62e8cd749cb7fd4ddc0e408d01afefd9c2355b18cc8fe70d",
-    "Textures/Moss_BaseColor.png": "1b6a7c69e4747291ded2961580403468dfcc0e4c7010dca1d918cdacbce236e9",
-    "Textures/Moss_Normal.png": "caa8ba3a11abd314ad6ee1297861232ec3868f4dfe5da134a77d8c7fced8efb7",
-    "Textures/Moss_Roughness.png": "7b60e4297dea533d98a8a601dd1845b1bee7475e536768abe658aab4573a3b99",
-    "Textures/Mud_BaseColor.png": "5eacfc8eb5b6c09bc1c769c6db2cda3c2a923c7efbf72746b3afac710405bbcb",
-    "Textures/Mud_Normal.png": "95166b954cf1bd9e26055084016935435d2dced88aaed0e6516471005fd945af",
-    "Textures/Mud_Roughness.png": "cbd714e01a5302700709842bd0ab09c6263b18fb2b321535c11a98820539cecf",
-    "Textures/Rust_BaseColor.png": "8a14d2902003d998e4b8461cd2affb79c30c0b45a6d3a02c370261d7f357c6d1",
-    "Textures/Rust_Normal.png": "9cd92f0b7ac8a7240a16bd01650c51e01fe40aa0a3a9898b0e40a744441c6bbc",
-    "Textures/Rust_Roughness.png": "dbae9b352db2b03b54a415d20845f7f5b4f36a16f3cf7c2e999f8d93b7e71735",
-    "Textures/Stone_BaseColor.png": "f419dd53bbc1e107d97a22cf61bfed3b4f55f27089532f324179c78a8863a594",
-    "Textures/Stone_Normal.png": "cae8ae57776dbb4a5a33812fa2a4a85b600717fa9c8068c2ce4186949414bf24",
-    "Textures/Stone_Roughness.png": "011552763cd95e69c63ef8e01431f0bd6fd559eaf39a3a628ed99094ccb8b173",
-    "Textures/Timber_BaseColor.png": "7d5cbd9239ace1487005075085914505985731107025cec466f3d871db0f0919",
-    "Textures/Timber_Normal.png": "af03901ca7b535b081a0c0d85f5323f6c9ad92fc1de9682178a0b5da0f54c580",
-    "Textures/Timber_Roughness.png": "19ab2739036def0d71d86ecdb0fd9edb82ce7565f876c9968af3c13ffcac8abf"
+    "Exports/Nature/Alien_Spore_Cluster.glb": "32262fae58f1651b6e0a75c502b564efbce99f357aa4f5ae7f85f0809d228b5f",
+    "Exports/Nature/Fallen_Log.glb": "769fb0a19c14ed2d697def2fef1e7ae0873df352cb3241103203e63daa5af52a",
+    "Exports/Nature/Fern_Small.glb": "fe7c4ac1a33de4615b76b5b7e252d0382f5d9da3bdde1f00ec5af3f1ab1f7e35",
+    "Exports/Nature/Fern_Wide.glb": "82811437edfdb0e0ff14b5160ca62e8d08e7c90fe53ab9e1739415b08b36282b",
+    "Exports/Nature/Ground_AshSoil_2m.glb": "5ff5fc83079e2190b186da0a7529c3c6b866bd2668584f7a9353ff590809354f",
+    "Exports/Nature/Ground_Blend_Patch_8m.glb": "2f9a327b5e0c8057f0e8e4583afc89265b5a7d6cbfd97c9e1e08696eeeed6c38",
+    "Exports/Nature/Ground_Meadow_2m.glb": "fdc267c367fe3ec86dca5f63557f77c93510bb63153e832fa5a0860758a8052e",
+    "Exports/Nature/Ground_Moss_2m.glb": "f1b8a1021421dd522318d07e45b03c2245bf5b535fb9c448c66e5eda5fc9bd8a",
+    "Exports/Nature/Ground_Mud_2m.glb": "c2b1c2315226e63a6502f9f2151c302c78d39f7f04dc409ea51392349a3cbe95",
+    "Exports/Nature/Ground_Path_2m.glb": "dcb33a4c148a02a44820d1db6bb3b147af2864ce282166f72d1d198f0464013b",
+    "Exports/Nature/Ground_Path_Edge_2m.glb": "0ece0b639ccb01123a0009400455e7bc2c31189e8ca3ded0b5172e0383f2682b",
+    "Exports/Nature/Ground_Stone_2m.glb": "93d4b0082078c5a68f3c3d2404160e652d4e63fd2ff553133fd4646035307bef",
+    "Exports/Nature/Jungle_Tree_A.glb": "79c574574c5f2f7a4aa38a32e4b9b969dcef80485b128591434e750b85f198b5",
+    "Exports/Nature/Jungle_Tree_B.glb": "af0f139a2f762c4f9f9de77c25b88142484bb92b2ce0749fb9163aa6d5d84f26",
+    "Exports/Nature/Jungle_Tree_C.glb": "e4fa44fe61d9dff6b45a8f40bc3cea56c45feb46f9ec88525443daf72771c692",
+    "Exports/Nature/Rock_Large.glb": "b8f7ebb1c0d375a522549806e74144e83ad6a5e5d2e229d7d193b46d8bbd1b9c",
+    "Exports/Nature/Rock_Medium.glb": "c430bbc048f5a82baf8932ea19c12c038940dbdebcf5b0503cf590b9f579b949",
+    "Exports/Nature/Rock_Small.glb": "596f12e64394c0de24b11f8a04a4c642254338aae1d21b5bd2bb647a4ca46953",
+    "Textures/AshSoil_BaseColor.png": "4efe0606466a146025f6a28718502945075d39663f0238a9f62cdd47fdfe6a28",
+    "Textures/AshSoil_Normal.png": "8c78e1836356365638f8a245ab5e1e49e870136670995fe5de19be1e4673b3ca",
+    "Textures/AshSoil_Roughness.png": "7ce05237c62d751508297cfe10082bce1949491fbd9327194243249b835a55e8",
+    "Textures/Bark_BaseColor.png": "e5fc983dcaaa9e3f9abbb04b19527d6c142bc52325e3bddf193d60f2b891f870",
+    "Textures/Bark_Normal.png": "d8a40c8bc1be97f0f9a08f4c05ffe8a16add25ec7e8fd89e9989ae1f19334bdf",
+    "Textures/Bark_Roughness.png": "9fa32113dadb2d8005372ba1b79d5d6947c15515f70ad90194d1d72fe2a4a794",
+    "Textures/Concrete_BaseColor.png": "e5a497f3bf472ba2fed7b4905d09d8f800e06dadc7ed62dcb3bbce890bad03c4",
+    "Textures/Concrete_Normal.png": "7a62da241552512b16ddbfc93b58a70ad166136fa0e6ee91d982f7aa702cde87",
+    "Textures/Concrete_Roughness.png": "0d27d8f0d4dffc73aa806040c8012c8b5f5111175443341d78b309d9d6699378",
+    "Textures/Moss_BaseColor.png": "d9f998c48da5082e43f7c192cdb749d91c24dcbb1fadc2f979f978e52ab53d4f",
+    "Textures/Moss_Normal.png": "0abe239523374717c33985f6b1e672d6e4f5505fddda39fd99f1bad97cd0d46b",
+    "Textures/Moss_Roughness.png": "34fcfc99c994e64edd8b0c932bc4c6e75fcc26820627d5c5a478754235da89ef",
+    "Textures/Mud_BaseColor.png": "06c7e62237faee28b27fa6304aa4aaa5d161d14c6bcad0951df8e82856bf3a3e",
+    "Textures/Mud_Normal.png": "24367e853e74fa457ae62ec055725560a80abd015c18a3bd38d893bc2f97320c",
+    "Textures/Mud_Roughness.png": "3154b8974e599a19769c9434c46aa274acf3ad808974d0e6ecbf993910411908",
+    "Textures/Rust_BaseColor.png": "6403db7185e37ae0c44c680e38005ec39d96d2c41b1c28ae7e5ce1163cf75e5b",
+    "Textures/Rust_Normal.png": "0affc47539407fd05ee3d1a24f9decc4faac066947b3d4afb3fd9afc33c1e8a8",
+    "Textures/Rust_Roughness.png": "8f574f9e879549e535a96339daf5c9ec5709ea11b80e4fe82db723fcbe3c1abf",
+    "Textures/Stone_BaseColor.png": "8ce9e960f74e3822abbb2fdb6c311aab93a7d29521726732400045459c2ad11e",
+    "Textures/Stone_Normal.png": "c8149e62d3b41acddee4761c8e3ebb1889accce3ccd98fa6a1f5e3e6936d8c84",
+    "Textures/Stone_Roughness.png": "7778eb7379e69cfa4f3b28d3f99a07d19f12bf85057a912fccefcebc5be310a1",
+    "Textures/Timber_BaseColor.png": "8cbb0f802f92a4d558ef7bdacfa9cbe175ae5c2f90e99aa3f5ab9fc9507974b0",
+    "Textures/Timber_Normal.png": "b20b5a7fbf40c7a9af2410317eb5418a05efe97fbdf9f6ae12bab42af73f6695",
+    "Textures/Timber_Roughness.png": "d16a21abac2b4f3075fe11b9c2165396c04dfa09fbe08619b037d06456ea57be"
   },
-  "cache_sha256": "c69690ec27ba9a2cd4373484592981762fa3a526b037434b40717bc6332be201",
-  "vertex_count": 198732,
-  "cache_bytes": 19015568,
+  "cache_sha256": "a4679ba62fc92efead41f676b6a50f95726ada8199c5ecffc2623c5ee2f7cc6e",
+  "vertex_count": 318726,
+  "cache_bytes": 28138336,
   "texture_layers": [
     "AshSoil",
     "Bark",
@@ -110,6 +149,19 @@
         0.5557177364826202,
         1.0099999904632568,
         0.5443048179149628
+      ]
+    },
+    "Balcony_2m": {
+      "vertices": 864,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -1.024999976158142,
+        -0.06499999761581421,
+        0.0,
+        1.024999976158142,
+        0.7892478108406067,
+        0.9299999475479126
       ]
     },
     "Barrel": {
@@ -136,6 +188,97 @@
         0.44999998807907104,
         0.7599999867379665,
         1.0
+      ]
+    },
+    "Building_Command": {
+      "vertices": 15780,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -3.2499999403953552,
+        0.0,
+        -2.1600000858306885,
+        3.6499996185302734,
+        5.710000112652779,
+        2.860000044107437
+      ]
+    },
+    "Building_Deployment": {
+      "vertices": 9306,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -3.9719996452331543,
+        0.0,
+        -2.7702255249023438,
+        4.150000095367432,
+        4.353776454925537,
+        4.599999904632568
+      ]
+    },
+    "Building_Medical": {
+      "vertices": 13944,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -2.315000057220459,
+        -0.009999990463256836,
+        -2.359999895095825,
+        3.1000001430511475,
+        3.7699999809265137,
+        3.3341224193573
+      ]
+    },
+    "Building_Residence": {
+      "vertices": 18816,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -2.315000057220459,
+        0.0,
+        -2.4014477133750916,
+        3.9639999866485596,
+        5.769999980926514,
+        3.1036208868026733
+      ]
+    },
+    "Building_Scout": {
+      "vertices": 13404,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -3.2500001192092896,
+        0.0,
+        -1.8600000143051147,
+        2.7183275520801544,
+        3.4000000953674316,
+        2.9341224431991577
+      ]
+    },
+    "Building_Supplies": {
+      "vertices": 9048,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -3.315000057220459,
+        0.0,
+        -2.359999895095825,
+        3.9220004081726074,
+        3.950000047683716,
+        4.199999809265137
+      ]
+    },
+    "Building_Workshop": {
+      "vertices": 7920,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -2.761326313018799,
+        0.0,
+        -2.301862955093384,
+        3.450000047683716,
+        4.1900001130998135,
+        2.301862955093384
       ]
     },
     "Bunk_Bed": {
@@ -230,81 +373,81 @@
       ]
     },
     "Facility_Command": {
-      "vertices": 14376,
+      "vertices": 15780,
       "bones": 0,
       "clip_count": 0,
       "bounds": [
-        -3.45,
-        -0.009999990463256836,
-        -2.1749999970197678,
-        3.230000007152557,
-        3.370000002980232,
-        3.9249999940395357
+        -3.2499999403953552,
+        0.0,
+        -2.1600000858306885,
+        3.6499996185302734,
+        5.710000112652779,
+        2.860000044107437
       ]
     },
     "Facility_Guide": {
-      "vertices": 14184,
+      "vertices": 13404,
       "bones": 0,
       "clip_count": 0,
       "bounds": [
-        -3.35,
+        -3.2500001192092896,
         0.0,
-        -2.1749999970197678,
-        2.825,
-        3.370000002980232,
-        3.3249999940395356
+        -1.8600000143051147,
+        2.7183275520801544,
+        3.4000000953674316,
+        2.9341224431991577
       ]
     },
     "Facility_Medical": {
-      "vertices": 14592,
+      "vertices": 13944,
       "bones": 0,
       "clip_count": 0,
       "bounds": [
-        -3.249999988079071,
+        -2.315000057220459,
         -0.009999990463256836,
-        -2.1749999970197678,
-        3.45,
-        3.370000002980232,
-        3.8
+        -2.359999895095825,
+        3.1000001430511475,
+        3.7699999809265137,
+        3.3341224193573
       ]
     },
     "Facility_Residence": {
-      "vertices": 16320,
+      "vertices": 18816,
       "bones": 0,
       "clip_count": 0,
       "bounds": [
-        -3.249999988079071,
+        -2.315000057220459,
         0.0,
-        -2.1749999970197678,
-        3.55,
-        3.370000002980232,
-        3.6
+        -2.4014477133750916,
+        3.9639999866485596,
+        5.769999980926514,
+        3.1036208868026733
       ]
     },
     "Facility_Supplies": {
-      "vertices": 14316,
+      "vertices": 9048,
       "bones": 0,
       "clip_count": 0,
       "bounds": [
-        -3.2749999880790712,
-        -0.009999990463256836,
-        -2.1749999970197678,
-        3.1219999969005583,
-        3.370000002980232,
-        3.3350000083446503
+        -3.315000057220459,
+        0.0,
+        -2.359999895095825,
+        3.9220004081726074,
+        3.950000047683716,
+        4.199999809265137
       ]
     },
     "Facility_Workshop": {
-      "vertices": 14808,
+      "vertices": 7920,
       "bones": 0,
       "clip_count": 0,
       "bounds": [
-        -3.4,
+        -2.761326313018799,
         0.0,
-        -2.1749999970197678,
-        3.55,
-        3.370000002980232,
-        3.2000000059604643
+        -2.301862955093384,
+        3.450000047683716,
+        4.1900001130998135,
+        2.301862955093384
       ]
     },
     "Fallen_Log": {
@@ -411,6 +554,32 @@
         1.0
       ]
     },
+    "Ground_Blend_Patch_8m": {
+      "vertices": 1536,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -4.0,
+        -0.008890876546502113,
+        -4.0,
+        4.0,
+        0.008955475874245167,
+        4.0
+      ]
+    },
+    "Ground_Meadow_2m": {
+      "vertices": 684,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -1.0,
+        -0.008890876546502113,
+        -1.0,
+        1.0,
+        0.07000000029802322,
+        1.0
+      ]
+    },
     "Ground_Moss_2m": {
       "vertices": 96,
       "bones": 0,
@@ -434,6 +603,32 @@
         -1.0,
         1.0,
         0.023726824671030045,
+        1.0
+      ]
+    },
+    "Ground_Path_2m": {
+      "vertices": 684,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -1.0,
+        -0.008890876546502113,
+        -1.0,
+        1.0,
+        0.07000000029802322,
+        1.0
+      ]
+    },
+    "Ground_Path_Edge_2m": {
+      "vertices": 684,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -1.0,
+        -0.008890876546502113,
+        -1.0,
+        1.0,
+        0.07000000029802322,
         1.0
       ]
     },
@@ -515,6 +710,19 @@
         0.125
       ]
     },
+    "Loading_Ramp": {
+      "vertices": 24,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -1.0,
+        0.0,
+        -1.399999976158142,
+        1.0,
+        0.36000001430511475,
+        0.0
+      ]
+    },
     "Locker": {
       "vertices": 432,
       "bones": 0,
@@ -529,7 +737,7 @@
       ]
     },
     "Mug": {
-      "vertices": 240,
+      "vertices": 228,
       "bones": 0,
       "clip_count": 0,
       "bounds": [
@@ -658,6 +866,32 @@
         0.12839263677597046
       ]
     },
+    "Planter": {
+      "vertices": 912,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -0.4000000059604645,
+        0.0,
+        -0.17499999701976776,
+        0.4000000059604645,
+        0.6699999943375587,
+        0.17499999701976776
+      ]
+    },
+    "Porch_Canopy_2m": {
+      "vertices": 1200,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -1.0030000060796738,
+        0.019999999552965164,
+        0.0023087320765527997,
+        1.0030000060796738,
+        2.191141158616165,
+        1.3341224193572998
+      ]
+    },
     "Quad_Scavenger": {
       "vertices": 6228,
       "bones": 27,
@@ -710,6 +944,19 @@
         0.33500000834465027
       ]
     },
+    "Road_Path_6m": {
+      "vertices": 2052,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -3.0,
+        -0.008890876546502113,
+        -1.0000000000000002,
+        3.0,
+        0.07000000029802322,
+        1.0000000000000002
+      ]
+    },
     "Rock_Large": {
       "vertices": 240,
       "bones": 0,
@@ -749,6 +996,19 @@
         0.19602389633655548
       ]
     },
+    "Roof_Barrel_6m": {
+      "vertices": 2190,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -3.2423088550567627,
+        0.08887121081352234,
+        -2.2702255249023438,
+        3.2423088550567627,
+        1.323776364326477,
+        2.2750000953674316
+      ]
+    },
     "Roof_Flat_2m": {
       "vertices": 132,
       "bones": 0,
@@ -762,6 +1022,19 @@
         1.0
       ]
     },
+    "Roof_Gable_4m": {
+      "vertices": 996,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -2.315000057220459,
+        0.019689112901687622,
+        -2.359999895095825,
+        2.315000057220459,
+        1.040000081062317,
+        2.359999895095825
+      ]
+    },
     "Roof_Ridge_2m": {
       "vertices": 60,
       "bones": 0,
@@ -773,6 +1046,19 @@
         1.0,
         0.23856407403945923,
         0.1599999964237213
+      ]
+    },
+    "Roof_Shed_4m": {
+      "vertices": 660,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -2.261326313018799,
+        0.019999999552965164,
+        -2.301862955093384,
+        2.2639999389648438,
+        0.8031838536262512,
+        2.301862955093384
       ]
     },
     "Roof_Slope_2m": {
@@ -827,6 +1113,58 @@
         0.03749999962747097
       ]
     },
+    "Sign_Command": {
+      "vertices": 420,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -0.33000001311302185,
+        0.04000002145767212,
+        -0.03999999910593033,
+        0.33000001311302185,
+        0.5600000023841858,
+        0.08399999886751175
+      ]
+    },
+    "Sign_Medical": {
+      "vertices": 396,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -0.33000001311302185,
+        0.04000002145767212,
+        -0.03999999910593033,
+        0.33000001311302185,
+        0.5600000023841858,
+        0.06950000114738941
+      ]
+    },
+    "Sign_Supplies": {
+      "vertices": 528,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -0.33000001311302185,
+        0.04000002145767212,
+        -0.03999999910593033,
+        0.33000001311302185,
+        0.5600000023841858,
+        0.07999999821186066
+      ]
+    },
+    "Sign_Workshop": {
+      "vertices": 1248,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -0.33000001311302185,
+        0.04000002145767212,
+        -0.03999999910593033,
+        0.33000001311302185,
+        0.5600000023841858,
+        0.11402559652924538
+      ]
+    },
     "Step_1m": {
       "vertices": 132,
       "bones": 0,
@@ -838,6 +1176,19 @@
         0.5,
         0.25,
         0.25
+      ]
+    },
+    "Step_Entry_1m": {
+      "vertices": 396,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -0.6000000238418579,
+        0.0,
+        -0.6200000047683716,
+        0.6000000238418579,
+        0.23999999463558197,
+        0.36000000685453415
       ]
     },
     "Table": {
@@ -863,6 +1214,19 @@
         -5.0,
         5.0,
         0.021249474957585335,
+        5.0
+      ]
+    },
+    "Terrain_Meadow": {
+      "vertices": 17100,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -5.0,
+        -0.008890876546502113,
+        -5.0,
+        5.0,
+        0.07000000029802322,
         5.0
       ]
     },
@@ -932,16 +1296,16 @@
       ]
     },
     "Transport_Gate": {
-      "vertices": 3972,
+      "vertices": 9306,
       "bones": 0,
       "clip_count": 0,
       "bounds": [
-        -3.5,
+        -3.9719996452331543,
         0.0,
-        -2.2,
-        2.935000005364418,
-        4.0,
-        2.0
+        -2.7702255249023438,
+        4.150000095367432,
+        4.353776454925537,
+        4.599999904632568
       ]
     },
     "Wall_Door_2m": {
@@ -970,6 +1334,32 @@
         0.10000000149011612
       ]
     },
+    "Wall_Ivory_2m": {
+      "vertices": 132,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -1.0,
+        0.0,
+        -0.10000000149011612,
+        1.0,
+        2.799999952316284,
+        0.10000000149011612
+      ]
+    },
+    "Wall_Ochre_2m": {
+      "vertices": 132,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -1.0,
+        0.0,
+        -0.10000000149011612,
+        1.0,
+        2.799999952316284,
+        0.10000000149011612
+      ]
+    },
     "Wall_Solid_2m": {
       "vertices": 432,
       "bones": 0,
@@ -983,6 +1373,32 @@
         0.16999999806284904
       ]
     },
+    "Wall_Teal_2m": {
+      "vertices": 132,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -1.0,
+        0.0,
+        -0.10000000149011612,
+        1.0,
+        2.799999952316284,
+        0.10000000149011612
+      ]
+    },
+    "Wall_Terracotta_2m": {
+      "vertices": 132,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -1.0,
+        0.0,
+        -0.10000000149011612,
+        1.0,
+        2.799999952316284,
+        0.10000000149011612
+      ]
+    },
     "Wall_Window_2m": {
       "vertices": 1236,
       "bones": 0,
@@ -994,6 +1410,32 @@
         1.0,
         2.799999952316284,
         0.16999999806284904
+      ]
+    },
+    "Water_Tank": {
+      "vertices": 924,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -0.44999998807907104,
+        0.0,
+        -0.44999998807907104,
+        0.44999998807907104,
+        1.0499999523162842,
+        0.44999998807907104
+      ]
+    },
+    "Window_Shutter_1m": {
+      "vertices": 2112,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -0.6800000071525574,
+        0.029999997466802597,
+        -0.057499999180436134,
+        0.6800000071525574,
+        1.1700000166893005,
+        0.09999999776482582
       ]
     },
     "Wrench": {

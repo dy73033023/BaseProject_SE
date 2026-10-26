@@ -1,4 +1,5 @@
 {
+  "revision": "2026-10-26",
   "files": [
     {
       "file": "Exports/Creatures/Quad_Scavenger.glb",
@@ -9,93 +10,75 @@
       "animations": [
         {
           "name": "Q_Bind",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Idle",
-          "duration_seconds": 2.033333,
-          "has_motion": true
+          "duration_seconds": 2.033333
         },
         {
           "name": "Q_Walk",
-          "duration_seconds": 1.633333,
-          "has_motion": true
+          "duration_seconds": 1.633333
         },
         {
           "name": "Q_Run",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "Q_Turn_L90",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "Q_Turn_R90",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "Q_Turn_180",
-          "duration_seconds": 1.233333,
-          "has_motion": true
+          "duration_seconds": 1.233333
         },
         {
           "name": "Q_Attack_Scythe_Bite",
-          "duration_seconds": 1.233333,
-          "has_motion": true
+          "duration_seconds": 1.233333
         },
         {
           "name": "Q_Jump_Start",
-          "duration_seconds": 0.433333,
-          "has_motion": true
+          "duration_seconds": 0.433333
         },
         {
           "name": "Q_Jump_Air",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "Q_Jump_Land",
-          "duration_seconds": 0.566667,
-          "has_motion": true
+          "duration_seconds": 0.566667
         },
         {
           "name": "Q_Jump_Full_RootZ",
-          "duration_seconds": 1.633333,
-          "has_motion": true
+          "duration_seconds": 1.633333
         },
         {
           "name": "Q_Pose_Neutral",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_L45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_R45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_L90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_R90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_Back180",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         }
       ],
       "sha256": "e3566a5e79423df7f95a3b0e3297fe07eafb84657ff4e193619c0d5dc977ab22"
@@ -109,93 +92,75 @@
       "animations": [
         {
           "name": "Q_Bind",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Idle",
-          "duration_seconds": 2.033333,
-          "has_motion": true
+          "duration_seconds": 2.033333
         },
         {
           "name": "Q_Walk",
-          "duration_seconds": 1.633333,
-          "has_motion": true
+          "duration_seconds": 1.633333
         },
         {
           "name": "Q_Run",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "Q_Turn_L90",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "Q_Turn_R90",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "Q_Turn_180",
-          "duration_seconds": 1.233333,
-          "has_motion": true
+          "duration_seconds": 1.233333
         },
         {
           "name": "Q_Attack_Scythe_Bite",
-          "duration_seconds": 1.233333,
-          "has_motion": true
+          "duration_seconds": 1.233333
         },
         {
           "name": "Q_Jump_Start",
-          "duration_seconds": 0.433333,
-          "has_motion": true
+          "duration_seconds": 0.433333
         },
         {
           "name": "Q_Jump_Air",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "Q_Jump_Land",
-          "duration_seconds": 0.566667,
-          "has_motion": true
+          "duration_seconds": 0.566667
         },
         {
           "name": "Q_Jump_Full_RootZ",
-          "duration_seconds": 1.633333,
-          "has_motion": true
+          "duration_seconds": 1.633333
         },
         {
           "name": "Q_Pose_Neutral",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_L45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_R45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_L90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_R90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_Back180",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         }
       ],
       "sha256": "8b1a392f67c8e2de94954ce707ed43be94a65596485ed04a6e5a3253dc992c3a"
@@ -209,395 +174,600 @@
       "animations": [
         {
           "name": "Q_Bind",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Idle",
-          "duration_seconds": 2.033333,
-          "has_motion": true
+          "duration_seconds": 2.033333
         },
         {
           "name": "Q_Walk",
-          "duration_seconds": 1.633333,
-          "has_motion": true
+          "duration_seconds": 1.633333
         },
         {
           "name": "Q_Run",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "Q_Turn_L90",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "Q_Turn_R90",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "Q_Turn_180",
-          "duration_seconds": 1.233333,
-          "has_motion": true
+          "duration_seconds": 1.233333
         },
         {
           "name": "Q_Attack_Scythe_Bite",
-          "duration_seconds": 1.233333,
-          "has_motion": true
+          "duration_seconds": 1.233333
         },
         {
           "name": "Q_Jump_Start",
-          "duration_seconds": 0.433333,
-          "has_motion": true
+          "duration_seconds": 0.433333
         },
         {
           "name": "Q_Jump_Air",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "Q_Jump_Land",
-          "duration_seconds": 0.566667,
-          "has_motion": true
+          "duration_seconds": 0.566667
         },
         {
           "name": "Q_Jump_Full_RootZ",
-          "duration_seconds": 1.633333,
-          "has_motion": true
+          "duration_seconds": 1.633333
         },
         {
           "name": "Q_Pose_Neutral",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_L45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_R45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_L90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_R90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "Q_Pose_Back180",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         }
       ],
       "sha256": "a8bdb3029489bc98ee13d7fb421e951c6190a750a512140c01b7b5e30bc4c3bf"
     },
     {
+      "file": "Exports/Habitation/Balcony_2m.glb",
+      "bytes": 27868,
+      "triangles": 288,
+      "meshes": 13,
+      "skins": 0,
+      "animations": [],
+      "sha256": "5cb11fa8e818bda91159169e62ef99c463f450ffc1213a3b76c4c9ee159dabb2"
+    },
+    {
       "file": "Exports/Habitation/Barrel.glb",
-      "bytes": 522192,
+      "bytes": 366124,
       "triangles": 208,
       "meshes": 4,
       "skins": 0,
       "animations": [],
-      "sha256": "abdd8c116c96fed7a58e63cf10d8fb63553ab92a2eca2bb7e341cabe24f1dc7e"
+      "sha256": "284cf04d6b238ab78deaf9207e44b2e398be7678e0e01c708f942b70b48b6cef"
     },
     {
       "file": "Exports/Habitation/Bed.glb",
-      "bytes": 533560,
+      "bytes": 377492,
       "triangles": 308,
       "meshes": 7,
       "skins": 0,
       "animations": [],
-      "sha256": "eddbc9d2da80be63c051f86a2b37e163f30ea5a3c24da6b8a7e3871b5dd98ab9"
+      "sha256": "46865f24aa82cb4c69296113b8b930bd05741752a3905ffb779106152fa003e7"
+    },
+    {
+      "file": "Exports/Habitation/Building_Command.glb",
+      "bytes": 1126984,
+      "triangles": 5260,
+      "meshes": 143,
+      "skins": 0,
+      "animations": [],
+      "sha256": "3ee6e19a83f2cf7344cfdc16e992fccff42773e93f3a5849c175c26d91f4ca39"
+    },
+    {
+      "file": "Exports/Habitation/Building_Deployment.glb",
+      "bytes": 612988,
+      "triangles": 3102,
+      "meshes": 77,
+      "skins": 0,
+      "animations": [],
+      "sha256": "2ab4ebf3cbd818e5d2ffa6c72da125c44118fb7a28b110c445e652c8845b090b"
+    },
+    {
+      "file": "Exports/Habitation/Building_Medical.glb",
+      "bytes": 765420,
+      "triangles": 4648,
+      "meshes": 122,
+      "skins": 0,
+      "animations": [],
+      "sha256": "8d4ebbf561452ca29947f9e941cbb154409e25d351b107dc4698f4d8108d4be4"
+    },
+    {
+      "file": "Exports/Habitation/Building_Residence.glb",
+      "bytes": 570332,
+      "triangles": 6272,
+      "meshes": 181,
+      "skins": 0,
+      "animations": [],
+      "sha256": "b35edc89867943bf0b31e2f38805e5f6c198ecc809e66a5308cb60a08c8ae4bb"
+    },
+    {
+      "file": "Exports/Habitation/Building_Scout.glb",
+      "bytes": 1060460,
+      "triangles": 4468,
+      "meshes": 124,
+      "skins": 0,
+      "animations": [],
+      "sha256": "6a5fffe8d0452e7537d43a31623176a45bf72485b2a9c49c87d54d4873e207de"
+    },
+    {
+      "file": "Exports/Habitation/Building_Supplies.glb",
+      "bytes": 923284,
+      "triangles": 3016,
+      "meshes": 83,
+      "skins": 0,
+      "animations": [],
+      "sha256": "54f44aa63c93e31588387e4f46b46d70a47ac0f930afbfc85381b7bed944f92f"
+    },
+    {
+      "file": "Exports/Habitation/Building_Workshop.glb",
+      "bytes": 891108,
+      "triangles": 2640,
+      "meshes": 72,
+      "skins": 0,
+      "animations": [],
+      "sha256": "73ae343ae813cdc1b48a6c83eaf2f74489da1e8b1de53badbaa0c46ef6339311"
     },
     {
       "file": "Exports/Habitation/Bunk_Bed.glb",
-      "bytes": 564780,
+      "bytes": 408716,
       "triangles": 660,
       "meshes": 15,
       "skins": 0,
       "animations": [],
-      "sha256": "14d2bb4a12ed016b470c7735d793df80950c759b513cde99becea391e356f1fb"
+      "sha256": "ef5f10560f8c8949914e5d4f46ca0af6f73770463a179856b206201e69b1fc28"
     },
     {
       "file": "Exports/Habitation/Chair.glb",
-      "bytes": 1081840,
+      "bytes": 685248,
       "triangles": 352,
       "meshes": 8,
       "skins": 0,
       "animations": [],
-      "sha256": "d0f4fb673882f156d22ead2768f0bf3994e6de4e6eddd785f5cf724987adee1e"
+      "sha256": "3addda57000625d24f05426d5e7ff355d713c69fd339244f8cc747ddfe20f1a5"
     },
     {
       "file": "Exports/Habitation/Cooking_Pot.glb",
-      "bytes": 13876,
+      "bytes": 14116,
       "triangles": 148,
       "meshes": 5,
       "skins": 0,
       "animations": [],
-      "sha256": "ff4e419bde23cd76526d75b3b43886013a9d1e5e0d8d6ca4b31cc54ea9a8ea2a"
+      "sha256": "445d8e2617a294f06a49a4407fce3bc16dc79134b90db93256131176a07f517e"
     },
     {
       "file": "Exports/Habitation/Corner_Pillar.glb",
-      "bytes": 251040,
+      "bytes": 383060,
       "triangles": 44,
       "meshes": 1,
       "skins": 0,
       "animations": [],
-      "sha256": "88fd47173729847ba5f3045022d9357031958f572339a81bc0a0f246b3c75b01"
+      "sha256": "b06f2206ba76cc1d6acf42585a84c396eaa0539acb3b9013e8216b3ad55ef62d"
     },
     {
       "file": "Exports/Habitation/Crate_Medical.glb",
-      "bytes": 521684,
+      "bytes": 365624,
       "triangles": 156,
       "meshes": 5,
       "skins": 0,
       "animations": [],
-      "sha256": "16a227639a6c177073ff96d5a5769d3bae77a1d9d1b3466b14365e172af4935a"
+      "sha256": "3b6ff0193e822ac6a6ac247acfd650e3c190be5365412cd2522fbcf288ae2e02"
     },
     {
       "file": "Exports/Habitation/Crate_Wood.glb",
-      "bytes": 1062568,
+      "bytes": 665992,
       "triangles": 132,
       "meshes": 3,
       "skins": 0,
       "animations": [],
-      "sha256": "ad4ed27853ac033cec519f8ea6967d739830b12abc842996a5bb90267cef8adb"
+      "sha256": "f4d41e2c34fcd1045368464692b22dc6fc3a4c5d30f0bcfcf013a4d7b92c52f6"
     },
     {
       "file": "Exports/Habitation/Door_Hinged.glb",
-      "bytes": 518868,
+      "bytes": 362760,
       "triangles": 64,
       "meshes": 2,
       "skins": 1,
       "animations": [
         {
           "name": "Door_Open",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "Door_Close",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         }
       ],
-      "sha256": "53a8a0e01323c42b9c46d1c132646aca18194f12ad1d2fe080f4ea4d4fc1a7b0"
+      "sha256": "f49063b35a4e6d5e609d9c7573cbbfdb677d040ee12c7f6c9af702b4fb7a796c"
     },
     {
       "file": "Exports/Habitation/Fence_2m.glb",
-      "bytes": 524448,
+      "bytes": 368384,
       "triangles": 192,
       "meshes": 10,
       "skins": 0,
       "animations": [],
-      "sha256": "c9c533d49d6f03dc6591e16497aa52bd8c5829728ab428df914c38513b020b5d"
+      "sha256": "271cfe1352a3817ce916178bfba1c3d57d91b13cd741e0cbddbad92c0f4c9318"
     },
     {
       "file": "Exports/Habitation/Floor_2m.glb",
-      "bytes": 251008,
+      "bytes": 383028,
       "triangles": 44,
       "meshes": 1,
       "skins": 0,
       "animations": [],
-      "sha256": "857d8f08c598ab05195cbc8a3b75ac452dff6610f68c02fbf5f2f86650f67d6b"
+      "sha256": "214eb3685fc5facb49f86ee4f04e8e988de1c166f64fcda95192efe8a1f6334d"
     },
     {
       "file": "Exports/Habitation/Foundation_2m.glb",
-      "bytes": 562744,
+      "bytes": 410132,
       "triangles": 44,
       "meshes": 1,
       "skins": 0,
       "animations": [],
-      "sha256": "a51a324ceca40a028b278c5a604d4b67cf389a1c4fc28ef4b1f107dc38e6c55b"
+      "sha256": "86a9823cfc45ed30adc207d1c2172844860a468a4ffeb13eb23bddb92ad7c535"
     },
     {
       "file": "Exports/Habitation/Generator.glb",
-      "bytes": 540364,
+      "bytes": 384300,
       "triangles": 380,
       "meshes": 9,
       "skins": 0,
       "animations": [],
-      "sha256": "8c312b71963ffa457179e619c1f2a6dcb54c3d7aedd9c6c87a99382aa583eb94"
+      "sha256": "75e4ca5f5e4431755eca7926d20e7d8d19fd96729c3995bfef13120c3aa1a285"
     },
     {
       "file": "Exports/Habitation/Hammer.glb",
-      "bytes": 551852,
+      "bytes": 311580,
       "triangles": 72,
       "meshes": 2,
       "skins": 0,
       "animations": [],
-      "sha256": "fafe4451893ea5ecf29cdd1f4a1cadf26b781ca30dc8256a1c1b5c89799942dc"
+      "sha256": "3e40fe9ac0f708a0dcee79302cd9b550c906d92f53b61f604e4c0bad4bac2556"
     },
     {
       "file": "Exports/Habitation/Lantern.glb",
-      "bytes": 526056,
+      "bytes": 369992,
       "triangles": 212,
       "meshes": 7,
       "skins": 0,
       "animations": [],
-      "sha256": "f594691c423f5e33d9601bc68cf9c3dd4f0e124dba7af533c78d816ac7bfc418"
+      "sha256": "f9a37f41b0a436363d2afe03fa2b980d036618b63ce78c79f444ee5017339cb1"
+    },
+    {
+      "file": "Exports/Habitation/Loading_Ramp.glb",
+      "bytes": 1988,
+      "triangles": 8,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "d4cc8f6aa196cc45e1772d2a32ca210d307445cf3c335ce4f493b2abfe0de6e1"
     },
     {
       "file": "Exports/Habitation/Locker.glb",
-      "bytes": 521644,
+      "bytes": 365556,
       "triangles": 144,
       "meshes": 6,
       "skins": 0,
       "animations": [],
-      "sha256": "3a7f5d01c18bc32a9539d6cd2e33814395308b6be0a6191c8c5eb34660bd8ff2"
+      "sha256": "06af41383f2ed322656233e17aaa6aca1687baf208364db44811d9dccd90efb9"
     },
     {
       "file": "Exports/Habitation/Mug.glb",
-      "bytes": 7192,
-      "triangles": 80,
+      "bytes": 7176,
+      "triangles": 76,
       "meshes": 2,
       "skins": 0,
       "animations": [],
-      "sha256": "12852555c31ddaeed137821e300188b44fe01bec2a779df853d8a90111a58e0b"
+      "sha256": "381215f1416fdd9dabe2864f7be8b2cf6a89c7f8edfebc1eb74ec0a9a450b9cd"
     },
     {
       "file": "Exports/Habitation/Pipe_Elbow.glb",
-      "bytes": 519036,
+      "bytes": 362976,
       "triangles": 168,
       "meshes": 3,
       "skins": 0,
       "animations": [],
-      "sha256": "1f84654bd98f691dbed5b15b279c00593110870d5187a62bfa635dbed4154a93"
+      "sha256": "8185cadb8902365159e629bf9dd3c59eca839d2dc31a131718a3228b8c718451"
     },
     {
       "file": "Exports/Habitation/Pipe_Straight.glb",
-      "bytes": 514456,
+      "bytes": 358396,
       "triangles": 108,
       "meshes": 3,
       "skins": 0,
       "animations": [],
-      "sha256": "54b32b4b52b7e0586a2cae2701b89c4195d52e8e3faa8552bca23866f17d80f4"
+      "sha256": "9161cbe77b6db8d95e54e0247debe2dd414f9a06f1aa99325d3e2781ff89dbb4"
     },
     {
       "file": "Exports/Habitation/Pipe_Tee.glb",
-      "bytes": 517424,
+      "bytes": 361360,
       "triangles": 144,
       "meshes": 4,
       "skins": 0,
       "animations": [],
-      "sha256": "6ee5546958660d7087f2bac9cd2c1903ec57ada253584075e620a9be63bb6d3a"
+      "sha256": "57dd5df4fa7b6fb92d16bd64c69b789181227755404010632b5bb1c835c5c1e3"
+    },
+    {
+      "file": "Exports/Habitation/Planter.glb",
+      "bytes": 35504,
+      "triangles": 304,
+      "meshes": 14,
+      "skins": 0,
+      "animations": [],
+      "sha256": "845ecd2cc3b0156ac114bdc9db4500107231f9287fa08e9b8cf1932b646c7e7a"
+    },
+    {
+      "file": "Exports/Habitation/Porch_Canopy_2m.glb",
+      "bytes": 36720,
+      "triangles": 400,
+      "meshes": 10,
+      "skins": 0,
+      "animations": [],
+      "sha256": "25c7099aa94c3c1f94025a2750c1dca9e59abefd94d49b16e037b43d07f9b699"
+    },
+    {
+      "file": "Exports/Habitation/Roof_Barrel_6m.glb",
+      "bytes": 48072,
+      "triangles": 730,
+      "meshes": 6,
+      "skins": 0,
+      "animations": [],
+      "sha256": "5acfe5eaec62c170d4177f2d33c8aabf8ffd8459cc2b0b5b06f785fc82294478"
     },
     {
       "file": "Exports/Habitation/Roof_Flat_2m.glb",
-      "bytes": 510204,
+      "bytes": 354144,
       "triangles": 44,
       "meshes": 1,
       "skins": 0,
       "animations": [],
-      "sha256": "ef31e2560df24632ec7a135c5c5de34a7d1e9f82ad931da8a233a048102b72c8"
+      "sha256": "f9a0c14a71cf3986d695034e6ace43dffd0990ca5d214bbf03dba0849ad4ec5c"
+    },
+    {
+      "file": "Exports/Habitation/Roof_Gable_4m.glb",
+      "bytes": 36544,
+      "triangles": 332,
+      "meshes": 21,
+      "skins": 0,
+      "animations": [],
+      "sha256": "f0d1477182a9d274ad1a9f2fb51dfb31c78f8f3f9c85d10f36467032cdb4f2b0"
     },
     {
       "file": "Exports/Habitation/Roof_Ridge_2m.glb",
-      "bytes": 508128,
+      "bytes": 352068,
       "triangles": 20,
       "meshes": 1,
       "skins": 0,
       "animations": [],
-      "sha256": "d6462b08a37aa5c0e7e2f047d44ca013a79fa294405cf393a95905bc16c4803c"
+      "sha256": "7f607112caad6b09c598a492b04f3619118045dc3078274b2e661d829a112068"
+    },
+    {
+      "file": "Exports/Habitation/Roof_Shed_4m.glb",
+      "bytes": 25324,
+      "triangles": 220,
+      "meshes": 15,
+      "skins": 0,
+      "animations": [],
+      "sha256": "3551fa4490d3469cbc06fa9f335308593e51cd1a7bf3591bfc31b1274ff60b68"
     },
     {
       "file": "Exports/Habitation/Roof_Slope_2m.glb",
-      "bytes": 516448,
+      "bytes": 360388,
       "triangles": 92,
       "meshes": 6,
       "skins": 0,
       "animations": [],
-      "sha256": "46c6d4b72446c05c34fb1bdbdf8d67f2572f74cedfa886cb23208dccebc893b0"
+      "sha256": "999eb0ec28de8c183ebaf2006ef6e283a20dd2348f9f4ecbb6eb5022d0ba5785"
     },
     {
       "file": "Exports/Habitation/Shelf.glb",
-      "bytes": 1072564,
+      "bytes": 675976,
       "triangles": 224,
       "meshes": 8,
       "skins": 0,
       "animations": [],
-      "sha256": "dd579223ff69c6ff41b711685efe193a404a44ce4c3c2706b131d0540c504530"
+      "sha256": "b2cf107500e8dae0389af22682ffe3417adb8b1046246d18eb8e4cfb50a1faec"
     },
     {
       "file": "Exports/Habitation/Shovel.glb",
-      "bytes": 555860,
+      "bytes": 315588,
       "triangles": 116,
       "meshes": 3,
       "skins": 0,
       "animations": [],
-      "sha256": "9071437f3bb5ad9aa927bd935392c2c2c99f0b62a9352ed86113c12a619c385f"
+      "sha256": "129b7397b4bd6746f590eee36f7279349ef75b7797efc6416e4c5790cc1f21a3"
     },
     {
-      "file": "Exports/Habitation/Step_1m.glb",
-      "bytes": 250976,
-      "triangles": 44,
-      "meshes": 1,
+      "file": "Exports/Habitation/Sign_Command.glb",
+      "bytes": 15360,
+      "triangles": 140,
+      "meshes": 7,
       "skins": 0,
       "animations": [],
-      "sha256": "25b33d752caba077c94c7ec34a9a8f2dfe4eab690b79de5dcde1ead19be184b9"
+      "sha256": "8e6887cc6813e29616e46787d9137a534a478419e16b12879388c7af92277403"
     },
     {
-      "file": "Exports/Habitation/Table.glb",
-      "bytes": 1071924,
-      "triangles": 232,
-      "meshes": 6,
+      "file": "Exports/Habitation/Sign_Medical.glb",
+      "bytes": 12640,
+      "triangles": 132,
+      "meshes": 3,
       "skins": 0,
       "animations": [],
-      "sha256": "04dc96e83e4f0202623705fc5c770f05f1363408ea7e13a6dfe3a8fa52369d29"
+      "sha256": "8a7bd46381b6671c66d0d587f46a9006a3a377d12bce4b0864b9bbbeb58df2a5"
     },
     {
-      "file": "Exports/Habitation/Wall_Door_2m.glb",
-      "bytes": 834012,
-      "triangles": 292,
-      "meshes": 11,
-      "skins": 0,
-      "animations": [],
-      "sha256": "43f3b98079bc3e161430eeaf27b0b4bb605f2c0080a240d682ad5d28c4275607"
-    },
-    {
-      "file": "Exports/Habitation/Wall_Half_1m.glb",
-      "bytes": 562820,
-      "triangles": 44,
-      "meshes": 1,
-      "skins": 0,
-      "animations": [],
-      "sha256": "e582fc3724eaac11e4902129593b288299bf5a02bd8743e22ef7ce00e6d872e3"
-    },
-    {
-      "file": "Exports/Habitation/Wall_Solid_2m.glb",
-      "bytes": 1324580,
-      "triangles": 144,
-      "meshes": 4,
-      "skins": 0,
-      "animations": [],
-      "sha256": "2f0461a3a9b72601d1a4972c6e6a1f7afd3ffd0e4a6ae5126c3b99e1dc759f74"
-    },
-    {
-      "file": "Exports/Habitation/Wall_Window_2m.glb",
-      "bytes": 596016,
-      "triangles": 412,
-      "meshes": 11,
-      "skins": 0,
-      "animations": [],
-      "sha256": "a9dbbd3cbe4ff1293cf9ae69b48ae9b19cbcfc3aae012aa23c312641f9a0e1e7"
-    },
-    {
-      "file": "Exports/Habitation/Wrench.glb",
-      "bytes": 16148,
+      "file": "Exports/Habitation/Sign_Supplies.glb",
+      "bytes": 16496,
       "triangles": 176,
       "meshes": 4,
       "skins": 0,
       "animations": [],
-      "sha256": "1aa79f41193073ad1b3b4d6bdf72f29a3b3d9010b13b9a489e20f5f3c1843d1d"
+      "sha256": "96a20163279995bea09a2c7a6fc93efc44de269c7fade0b6077e88099b1d3c52"
+    },
+    {
+      "file": "Exports/Habitation/Sign_Workshop.glb",
+      "bytes": 38748,
+      "triangles": 416,
+      "meshes": 10,
+      "skins": 0,
+      "animations": [],
+      "sha256": "0770cdc92b934fcaac5d49ea9bd0ae4b865665b913a5f3538b155b9e2699a75f"
+    },
+    {
+      "file": "Exports/Habitation/Step_1m.glb",
+      "bytes": 382992,
+      "triangles": 44,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "8f00724a931a7ee426fb70cd0b471b651032455cb4a0175e8f817c6b1f27afff"
+    },
+    {
+      "file": "Exports/Habitation/Step_Entry_1m.glb",
+      "bytes": 12428,
+      "triangles": 132,
+      "meshes": 3,
+      "skins": 0,
+      "animations": [],
+      "sha256": "c589fd0a9f38f2f783c7f79b44e1e4fdf65c952f9dc47733a4d8c4d11f933b85"
+    },
+    {
+      "file": "Exports/Habitation/Table.glb",
+      "bytes": 675344,
+      "triangles": 232,
+      "meshes": 6,
+      "skins": 0,
+      "animations": [],
+      "sha256": "3c54a2847250251d728a1b9a3d178cdaf4c7a6a8d142feb2e55c699253900b7e"
+    },
+    {
+      "file": "Exports/Habitation/Wall_Door_2m.glb",
+      "bytes": 813180,
+      "triangles": 292,
+      "meshes": 11,
+      "skins": 0,
+      "animations": [],
+      "sha256": "9c8e739265e71acd11299d9122426ae944f9d8732b47bc50360880b704c2a442"
+    },
+    {
+      "file": "Exports/Habitation/Wall_Half_1m.glb",
+      "bytes": 410208,
+      "triangles": 44,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "8e47708ad0ea34ea214e6f140f8d074347bae7b4369677e5f597cb56bc2d1288"
+    },
+    {
+      "file": "Exports/Habitation/Wall_Ivory_2m.glb",
+      "bytes": 4780,
+      "triangles": 44,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "bd9164495f9558794fbe98ac02728ac2210785ac5639ac8320e78b35397df64b"
+    },
+    {
+      "file": "Exports/Habitation/Wall_Ochre_2m.glb",
+      "bytes": 4784,
+      "triangles": 44,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "c18829f884ccf0316263479ea3bf25c7afdf313c25db9c2915aaf6a6f8e83dfe"
+    },
+    {
+      "file": "Exports/Habitation/Wall_Solid_2m.glb",
+      "bytes": 1147448,
+      "triangles": 144,
+      "meshes": 4,
+      "skins": 0,
+      "animations": [],
+      "sha256": "195149c73077de066ca3a4c3af0a3467000095f424958b88a38b851fa6272794"
+    },
+    {
+      "file": "Exports/Habitation/Wall_Teal_2m.glb",
+      "bytes": 4776,
+      "triangles": 44,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "84309b5f4852fee63b064b59749c0314212e85e36d5bdd9656dd92e04458c602"
+    },
+    {
+      "file": "Exports/Habitation/Wall_Terracotta_2m.glb",
+      "bytes": 4788,
+      "triangles": 44,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "420641e2b3c8d3bc6494e6b0cbcd459f17cfece7cc4b6bb0df495bb8baccaa74"
+    },
+    {
+      "file": "Exports/Habitation/Wall_Window_2m.glb",
+      "bytes": 443404,
+      "triangles": 412,
+      "meshes": 11,
+      "skins": 0,
+      "animations": [],
+      "sha256": "dcb2f966d8ebddb5743e6005976a99151e1a6e60b9698c17d64424cd0523b9df"
+    },
+    {
+      "file": "Exports/Habitation/Water_Tank.glb",
+      "bytes": 25864,
+      "triangles": 308,
+      "meshes": 7,
+      "skins": 0,
+      "animations": [],
+      "sha256": "5e96b8f675b60c1667b69ea3cff5a565fe3bfa9da44eb3619052e57f7962d8cb"
+    },
+    {
+      "file": "Exports/Habitation/Window_Shutter_1m.glb",
+      "bytes": 62976,
+      "triangles": 704,
+      "meshes": 16,
+      "skins": 0,
+      "animations": [],
+      "sha256": "b7de99564a0a5b861d67b4c5ff82064341e35a4f574acd5c80d58c94d29538d5"
+    },
+    {
+      "file": "Exports/Habitation/Wrench.glb",
+      "bytes": 16380,
+      "triangles": 176,
+      "meshes": 4,
+      "skins": 0,
+      "animations": [],
+      "sha256": "60ef6a1af5cf651dba066ad2106d544cd1389f50965abbfcce7e185d7a887dd9"
     },
     {
       "file": "Exports/Humans/NPC_Guard.glb",
@@ -608,93 +778,75 @@
       "animations": [
         {
           "name": "H_Bind_A",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Idle",
-          "duration_seconds": 2.033333,
-          "has_motion": true
+          "duration_seconds": 2.033333
         },
         {
           "name": "H_Walk",
-          "duration_seconds": 1.233333,
-          "has_motion": true
+          "duration_seconds": 1.233333
         },
         {
           "name": "H_Run",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "H_Turn_L90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_R90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_180",
-          "duration_seconds": 0.966667,
-          "has_motion": true
+          "duration_seconds": 0.966667
         },
         {
           "name": "H_Attack_Melee",
-          "duration_seconds": 1.033333,
-          "has_motion": true
+          "duration_seconds": 1.033333
         },
         {
           "name": "H_Jump_Start",
-          "duration_seconds": 0.366667,
-          "has_motion": true
+          "duration_seconds": 0.366667
         },
         {
           "name": "H_Jump_Air",
-          "duration_seconds": 0.7,
-          "has_motion": true
+          "duration_seconds": 0.7
         },
         {
           "name": "H_Jump_Land",
-          "duration_seconds": 0.433333,
-          "has_motion": true
+          "duration_seconds": 0.433333
         },
         {
           "name": "H_Jump_Full_RootZ",
-          "duration_seconds": 1.433333,
-          "has_motion": true
+          "duration_seconds": 1.433333
         },
         {
           "name": "H_Pose_Neutral",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_Back180",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         }
       ],
       "sha256": "7019033abc11670ff73a63c175b0b871bde736e9c36ba31bf47545113c0e6403"
@@ -708,93 +860,75 @@
       "animations": [
         {
           "name": "H_Bind_A",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Idle",
-          "duration_seconds": 2.033333,
-          "has_motion": true
+          "duration_seconds": 2.033333
         },
         {
           "name": "H_Walk",
-          "duration_seconds": 1.233333,
-          "has_motion": true
+          "duration_seconds": 1.233333
         },
         {
           "name": "H_Run",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "H_Turn_L90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_R90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_180",
-          "duration_seconds": 0.966667,
-          "has_motion": true
+          "duration_seconds": 0.966667
         },
         {
           "name": "H_Attack_Melee",
-          "duration_seconds": 1.033333,
-          "has_motion": true
+          "duration_seconds": 1.033333
         },
         {
           "name": "H_Jump_Start",
-          "duration_seconds": 0.366667,
-          "has_motion": true
+          "duration_seconds": 0.366667
         },
         {
           "name": "H_Jump_Air",
-          "duration_seconds": 0.7,
-          "has_motion": true
+          "duration_seconds": 0.7
         },
         {
           "name": "H_Jump_Land",
-          "duration_seconds": 0.433333,
-          "has_motion": true
+          "duration_seconds": 0.433333
         },
         {
           "name": "H_Jump_Full_RootZ",
-          "duration_seconds": 1.433333,
-          "has_motion": true
+          "duration_seconds": 1.433333
         },
         {
           "name": "H_Pose_Neutral",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_Back180",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         }
       ],
       "sha256": "143df96196c9f12d09fa5f3a821a0d1751133f374c1e411b80cafcea5ea7b501"
@@ -808,93 +942,75 @@
       "animations": [
         {
           "name": "H_Bind_A",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Idle",
-          "duration_seconds": 2.033333,
-          "has_motion": true
+          "duration_seconds": 2.033333
         },
         {
           "name": "H_Walk",
-          "duration_seconds": 1.233333,
-          "has_motion": true
+          "duration_seconds": 1.233333
         },
         {
           "name": "H_Run",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "H_Turn_L90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_R90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_180",
-          "duration_seconds": 0.966667,
-          "has_motion": true
+          "duration_seconds": 0.966667
         },
         {
           "name": "H_Attack_Melee",
-          "duration_seconds": 1.033333,
-          "has_motion": true
+          "duration_seconds": 1.033333
         },
         {
           "name": "H_Jump_Start",
-          "duration_seconds": 0.366667,
-          "has_motion": true
+          "duration_seconds": 0.366667
         },
         {
           "name": "H_Jump_Air",
-          "duration_seconds": 0.7,
-          "has_motion": true
+          "duration_seconds": 0.7
         },
         {
           "name": "H_Jump_Land",
-          "duration_seconds": 0.433333,
-          "has_motion": true
+          "duration_seconds": 0.433333
         },
         {
           "name": "H_Jump_Full_RootZ",
-          "duration_seconds": 1.433333,
-          "has_motion": true
+          "duration_seconds": 1.433333
         },
         {
           "name": "H_Pose_Neutral",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_Back180",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         }
       ],
       "sha256": "57aa107e17c64a69f10b809a901ce442b017ad6d861d8c3ce28e38f2542a2fca"
@@ -908,93 +1024,75 @@
       "animations": [
         {
           "name": "H_Bind_A",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Idle",
-          "duration_seconds": 2.033333,
-          "has_motion": true
+          "duration_seconds": 2.033333
         },
         {
           "name": "H_Walk",
-          "duration_seconds": 1.233333,
-          "has_motion": true
+          "duration_seconds": 1.233333
         },
         {
           "name": "H_Run",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "H_Turn_L90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_R90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_180",
-          "duration_seconds": 0.966667,
-          "has_motion": true
+          "duration_seconds": 0.966667
         },
         {
           "name": "H_Attack_Melee",
-          "duration_seconds": 1.033333,
-          "has_motion": true
+          "duration_seconds": 1.033333
         },
         {
           "name": "H_Jump_Start",
-          "duration_seconds": 0.366667,
-          "has_motion": true
+          "duration_seconds": 0.366667
         },
         {
           "name": "H_Jump_Air",
-          "duration_seconds": 0.7,
-          "has_motion": true
+          "duration_seconds": 0.7
         },
         {
           "name": "H_Jump_Land",
-          "duration_seconds": 0.433333,
-          "has_motion": true
+          "duration_seconds": 0.433333
         },
         {
           "name": "H_Jump_Full_RootZ",
-          "duration_seconds": 1.433333,
-          "has_motion": true
+          "duration_seconds": 1.433333
         },
         {
           "name": "H_Pose_Neutral",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_Back180",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         }
       ],
       "sha256": "69b7b89ab60c7a3117dc47ea5dcca96884d29eca04fd920e58fc6e9ed5d83600"
@@ -1008,93 +1106,75 @@
       "animations": [
         {
           "name": "H_Bind_A",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Idle",
-          "duration_seconds": 2.033333,
-          "has_motion": true
+          "duration_seconds": 2.033333
         },
         {
           "name": "H_Walk",
-          "duration_seconds": 1.233333,
-          "has_motion": true
+          "duration_seconds": 1.233333
         },
         {
           "name": "H_Run",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "H_Turn_L90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_R90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_180",
-          "duration_seconds": 0.966667,
-          "has_motion": true
+          "duration_seconds": 0.966667
         },
         {
           "name": "H_Attack_Melee",
-          "duration_seconds": 1.033333,
-          "has_motion": true
+          "duration_seconds": 1.033333
         },
         {
           "name": "H_Jump_Start",
-          "duration_seconds": 0.366667,
-          "has_motion": true
+          "duration_seconds": 0.366667
         },
         {
           "name": "H_Jump_Air",
-          "duration_seconds": 0.7,
-          "has_motion": true
+          "duration_seconds": 0.7
         },
         {
           "name": "H_Jump_Land",
-          "duration_seconds": 0.433333,
-          "has_motion": true
+          "duration_seconds": 0.433333
         },
         {
           "name": "H_Jump_Full_RootZ",
-          "duration_seconds": 1.433333,
-          "has_motion": true
+          "duration_seconds": 1.433333
         },
         {
           "name": "H_Pose_Neutral",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_Back180",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         }
       ],
       "sha256": "59666f7185d782e075180bf903004114d5ac550ac6a3199efac8cc562c65e674"
@@ -1108,93 +1188,75 @@
       "animations": [
         {
           "name": "H_Bind_A",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Idle",
-          "duration_seconds": 2.033333,
-          "has_motion": true
+          "duration_seconds": 2.033333
         },
         {
           "name": "H_Walk",
-          "duration_seconds": 1.233333,
-          "has_motion": true
+          "duration_seconds": 1.233333
         },
         {
           "name": "H_Run",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "H_Turn_L90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_R90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_180",
-          "duration_seconds": 0.966667,
-          "has_motion": true
+          "duration_seconds": 0.966667
         },
         {
           "name": "H_Attack_Melee",
-          "duration_seconds": 1.033333,
-          "has_motion": true
+          "duration_seconds": 1.033333
         },
         {
           "name": "H_Jump_Start",
-          "duration_seconds": 0.366667,
-          "has_motion": true
+          "duration_seconds": 0.366667
         },
         {
           "name": "H_Jump_Air",
-          "duration_seconds": 0.7,
-          "has_motion": true
+          "duration_seconds": 0.7
         },
         {
           "name": "H_Jump_Land",
-          "duration_seconds": 0.433333,
-          "has_motion": true
+          "duration_seconds": 0.433333
         },
         {
           "name": "H_Jump_Full_RootZ",
-          "duration_seconds": 1.433333,
-          "has_motion": true
+          "duration_seconds": 1.433333
         },
         {
           "name": "H_Pose_Neutral",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_Back180",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         }
       ],
       "sha256": "e46a4e1d522fd3975fcc54fb284ffe5c25cf7982d42abcef3a3438013dd9936c"
@@ -1208,93 +1270,75 @@
       "animations": [
         {
           "name": "H_Bind_A",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Idle",
-          "duration_seconds": 2.033333,
-          "has_motion": true
+          "duration_seconds": 2.033333
         },
         {
           "name": "H_Walk",
-          "duration_seconds": 1.233333,
-          "has_motion": true
+          "duration_seconds": 1.233333
         },
         {
           "name": "H_Run",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "H_Turn_L90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_R90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_180",
-          "duration_seconds": 0.966667,
-          "has_motion": true
+          "duration_seconds": 0.966667
         },
         {
           "name": "H_Attack_Melee",
-          "duration_seconds": 1.033333,
-          "has_motion": true
+          "duration_seconds": 1.033333
         },
         {
           "name": "H_Jump_Start",
-          "duration_seconds": 0.366667,
-          "has_motion": true
+          "duration_seconds": 0.366667
         },
         {
           "name": "H_Jump_Air",
-          "duration_seconds": 0.7,
-          "has_motion": true
+          "duration_seconds": 0.7
         },
         {
           "name": "H_Jump_Land",
-          "duration_seconds": 0.433333,
-          "has_motion": true
+          "duration_seconds": 0.433333
         },
         {
           "name": "H_Jump_Full_RootZ",
-          "duration_seconds": 1.433333,
-          "has_motion": true
+          "duration_seconds": 1.433333
         },
         {
           "name": "H_Pose_Neutral",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_Back180",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         }
       ],
       "sha256": "a86a439bf39497cceb9357737d7557d7fd4a57e39a8b1eba87a0bbeb31a74ed9"
@@ -1308,231 +1352,265 @@
       "animations": [
         {
           "name": "H_Bind_A",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Idle",
-          "duration_seconds": 2.033333,
-          "has_motion": true
+          "duration_seconds": 2.033333
         },
         {
           "name": "H_Walk",
-          "duration_seconds": 1.233333,
-          "has_motion": true
+          "duration_seconds": 1.233333
         },
         {
           "name": "H_Run",
-          "duration_seconds": 0.833333,
-          "has_motion": true
+          "duration_seconds": 0.833333
         },
         {
           "name": "H_Turn_L90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_R90",
-          "duration_seconds": 0.633333,
-          "has_motion": true
+          "duration_seconds": 0.633333
         },
         {
           "name": "H_Turn_180",
-          "duration_seconds": 0.966667,
-          "has_motion": true
+          "duration_seconds": 0.966667
         },
         {
           "name": "H_Attack_Melee",
-          "duration_seconds": 1.033333,
-          "has_motion": true
+          "duration_seconds": 1.033333
         },
         {
           "name": "H_Jump_Start",
-          "duration_seconds": 0.366667,
-          "has_motion": true
+          "duration_seconds": 0.366667
         },
         {
           "name": "H_Jump_Air",
-          "duration_seconds": 0.7,
-          "has_motion": true
+          "duration_seconds": 0.7
         },
         {
           "name": "H_Jump_Land",
-          "duration_seconds": 0.433333,
-          "has_motion": true
+          "duration_seconds": 0.433333
         },
         {
           "name": "H_Jump_Full_RootZ",
-          "duration_seconds": 1.433333,
-          "has_motion": true
+          "duration_seconds": 1.433333
         },
         {
           "name": "H_Pose_Neutral",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R45",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_L90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_R90",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         },
         {
           "name": "H_Pose_Back180",
-          "duration_seconds": 0.066667,
-          "has_motion": false
+          "duration_seconds": 0.066667
         }
       ],
       "sha256": "6cd4e403a4f8dff3cc810789c1e8d9da4ddec06d67f48095a310343d06e06a8f"
     },
     {
       "file": "Exports/Nature/Alien_Spore_Cluster.glb",
-      "bytes": 25024,
+      "bytes": 25272,
       "triangles": 220,
       "meshes": 10,
       "skins": 0,
       "animations": [],
-      "sha256": "e1393e16abf00d85b92a03c50edcaf6214af6a58ee1723fbb5a1571dcbe2abd5"
+      "sha256": "32262fae58f1651b6e0a75c502b564efbce99f357aa4f5ae7f85f0809d228b5f"
     },
     {
       "file": "Exports/Nature/Fallen_Log.glb",
-      "bytes": 1092392,
+      "bytes": 598784,
       "triangles": 130,
       "meshes": 3,
       "skins": 0,
       "animations": [],
-      "sha256": "73700ea7a9c92865e93d8ade61d8a5cb67d7a2e971bb4ee4028c16688fe4d044"
+      "sha256": "769fb0a19c14ed2d697def2fef1e7ae0873df352cb3241103203e63daa5af52a"
     },
     {
       "file": "Exports/Nature/Fern_Small.glb",
-      "bytes": 42956,
+      "bytes": 43192,
       "triangles": 360,
       "meshes": 18,
       "skins": 0,
       "animations": [],
-      "sha256": "3afab884727193579f53ee1234f7c32fa29c2a9da498d9c1d0495b16622f527b"
+      "sha256": "fe7c4ac1a33de4615b76b5b7e252d0382f5d9da3bdde1f00ec5af3f1ab1f7e35"
     },
     {
       "file": "Exports/Nature/Fern_Wide.glb",
-      "bytes": 42900,
+      "bytes": 43140,
       "triangles": 360,
       "meshes": 18,
       "skins": 0,
       "animations": [],
-      "sha256": "bfed7e9e46b4e19c985ba0aa52de949576d71cac2ecf1ec08f76f125e141ec63"
+      "sha256": "82811437edfdb0e0ff14b5160ca62e8d08e7c90fe53ab9e1739415b08b36282b"
     },
     {
       "file": "Exports/Nature/Ground_AshSoil_2m.glb",
-      "bytes": 500632,
+      "bytes": 366404,
       "triangles": 32,
       "meshes": 1,
       "skins": 0,
       "animations": [],
-      "sha256": "00e9eb5d64a1b0adb3b1260d4c6a44199e2f9a6ac0e411c136ca38b3412c831a"
+      "sha256": "5ff5fc83079e2190b186da0a7529c3c6b866bd2668584f7a9353ff590809354f"
+    },
+    {
+      "file": "Exports/Nature/Ground_Blend_Patch_8m.glb",
+      "bytes": 70604,
+      "triangles": 512,
+      "meshes": 1,
+      "skins": 0,
+      "animations": [],
+      "sha256": "2f9a327b5e0c8057f0e8e4583afc89265b5a7d6cbfd97c9e1e08696eeeed6c38"
+    },
+    {
+      "file": "Exports/Nature/Ground_Meadow_2m.glb",
+      "bytes": 32088,
+      "triangles": 228,
+      "meshes": 6,
+      "skins": 0,
+      "animations": [],
+      "sha256": "fdc267c367fe3ec86dca5f63557f77c93510bb63153e832fa5a0860758a8052e"
     },
     {
       "file": "Exports/Nature/Ground_Moss_2m.glb",
-      "bytes": 493192,
+      "bytes": 337540,
       "triangles": 32,
       "meshes": 1,
       "skins": 0,
       "animations": [],
-      "sha256": "e8d83d7b743780993d0a55da32327ba6d4ccf121d240b20e02ad599e5db0d899"
+      "sha256": "f1b8a1021421dd522318d07e45b03c2245bf5b535fb9c448c66e5eda5fc9bd8a"
     },
     {
       "file": "Exports/Nature/Ground_Mud_2m.glb",
-      "bytes": 478772,
+      "bytes": 338024,
       "triangles": 32,
       "meshes": 1,
       "skins": 0,
       "animations": [],
-      "sha256": "45442bedcacfe1382d51d467d67c64435da090f9c307121b105cfeaefc25772e"
+      "sha256": "c2b1c2315226e63a6502f9f2151c302c78d39f7f04dc409ea51392349a3cbe95"
+    },
+    {
+      "file": "Exports/Nature/Ground_Path_2m.glb",
+      "bytes": 44448,
+      "triangles": 228,
+      "meshes": 6,
+      "skins": 0,
+      "animations": [],
+      "sha256": "dcb33a4c148a02a44820d1db6bb3b147af2864ce282166f72d1d198f0464013b"
+    },
+    {
+      "file": "Exports/Nature/Ground_Path_Edge_2m.glb",
+      "bytes": 41372,
+      "triangles": 228,
+      "meshes": 6,
+      "skins": 0,
+      "animations": [],
+      "sha256": "0ece0b639ccb01123a0009400455e7bc2c31189e8ca3ded0b5172e0383f2682b"
     },
     {
       "file": "Exports/Nature/Ground_Stone_2m.glb",
-      "bytes": 250872,
+      "bytes": 382896,
       "triangles": 32,
       "meshes": 1,
       "skins": 0,
       "animations": [],
-      "sha256": "4163abb1264da22b048164b946fb329e6e943c04651cb986f9eb9596f4bef778"
+      "sha256": "93d4b0082078c5a68f3c3d2404160e652d4e63fd2ff553133fd4646035307bef"
     },
     {
       "file": "Exports/Nature/Jungle_Tree_A.glb",
-      "bytes": 637352,
+      "bytes": 384260,
       "triangles": 836,
       "meshes": 46,
       "skins": 0,
       "animations": [],
-      "sha256": "8ef7cc4f68c93bfe8eb797883bdd61a20a5612e50cea4ed67d68ac54435313b0"
+      "sha256": "79c574574c5f2f7a4aa38a32e4b9b969dcef80485b128591434e750b85f198b5"
     },
     {
       "file": "Exports/Nature/Jungle_Tree_B.glb",
-      "bytes": 637384,
+      "bytes": 384292,
       "triangles": 836,
       "meshes": 46,
       "skins": 0,
       "animations": [],
-      "sha256": "410440f593a885ad88914e845f1a4d097045272103eae222fa421da11cbce91b"
+      "sha256": "af0f139a2f762c4f9f9de77c25b88142484bb92b2ce0749fb9163aa6d5d84f26"
     },
     {
       "file": "Exports/Nature/Jungle_Tree_C.glb",
-      "bytes": 637388,
+      "bytes": 384296,
       "triangles": 836,
       "meshes": 46,
       "skins": 0,
       "animations": [],
-      "sha256": "65b1433b969b1f48da4dc93aa1a36ff4b21e00f1e64013b6765d69c88197d6ea"
+      "sha256": "e4fa44fe61d9dff6b45a8f40bc3cea56c45feb46f9ec88525443daf72771c692"
     },
     {
       "file": "Exports/Nature/Rock_Large.glb",
-      "bytes": 255908,
+      "bytes": 387928,
       "triangles": 80,
       "meshes": 1,
       "skins": 0,
       "animations": [],
-      "sha256": "2c9321f8f6038df98a8f055068e831b1270aacd38b452cb40b27ec501ebf6db5"
+      "sha256": "b8f7ebb1c0d375a522549806e74144e83ad6a5e5d2e229d7d193b46d8bbd1b9c"
     },
     {
       "file": "Exports/Nature/Rock_Medium.glb",
-      "bytes": 249788,
+      "bytes": 381808,
       "triangles": 20,
       "meshes": 1,
       "skins": 0,
       "animations": [],
-      "sha256": "849a83ecf4d632cfad27950478bbe4404c5ff0cbe7cc374106363dfe8aea5a8b"
+      "sha256": "c430bbc048f5a82baf8932ea19c12c038940dbdebcf5b0503cf590b9f579b949"
     },
     {
       "file": "Exports/Nature/Rock_Small.glb",
-      "bytes": 249792,
+      "bytes": 381812,
       "triangles": 20,
       "meshes": 1,
       "skins": 0,
       "animations": [],
-      "sha256": "bd23210e27b75ce636eb6fc318b6323f83621e0c110987e3552503718bf42459"
+      "sha256": "596f12e64394c0de24b11f8a04a4c642254338aae1d21b5bd2bb647a4ca46953"
     }
   ],
   "errors": [],
   "counts": {
     "Creatures": 3,
-    "Habitation": 32,
+    "Habitation": 57,
     "Humans": 8,
-    "Nature": 14
+    "Nature": 18
   },
-  "total_glb": 57,
-  "total_clip_instances": 200
+  "total_glb": 86,
+  "total_clip_instances": 200,
+  "runtime": {
+    "models": 99,
+    "bytes": 26682576,
+    "vertex_count": 299574,
+    "prefab_overrides": {
+      "Facility_Command": "Building_Command",
+      "Facility_Medical": "Building_Medical",
+      "Facility_Supplies": "Building_Supplies",
+      "Facility_Workshop": "Building_Workshop",
+      "Facility_Residence": "Building_Residence",
+      "Facility_Guide": "Building_Scout",
+      "Transport_Gate": "Building_Deployment"
+    },
+    "hash_valid": true
+  },
+  "unchanged_actor_glbs": 11
 }

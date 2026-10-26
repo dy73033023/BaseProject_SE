@@ -37,7 +37,7 @@ class ResourceCacheTests(unittest.TestCase):
 
     def test_cache_matches_supplied_sources(self):
         PREPARE.prepare(check=True)
-        self.assertEqual(len(self.models), 70)
+        self.assertEqual(len(self.models), len(list((PREPARE.KIT/"Exports").rglob("*.glb"))) + 15)
         self.assertEqual(self.palette_offset+self.texel_count*16, len(self.data))
         first = 0
         for model in self.models.values():
@@ -65,6 +65,22 @@ class ResourceCacheTests(unittest.TestCase):
         palette = array.array("f")
         palette.frombytes(self.data[self.palette_offset:])
         self.assertTrue(all(math.isfinite(x) for x in palette))
+
+    def test_authored_buildings_survive_cache_regeneration(self):
+        for alias, source in PREPARE.AUTHORED_PREFABS.items():
+            actual, authored = self.models[alias], self.models[source]
+            self.assertEqual(actual["count"], authored["count"], alias)
+            self.assertEqual(actual["bounds"], authored["bounds"], alias)
+            def geometry(model):
+                start = self.vertex_offset + model["first"] * 76
+                return self.data[start:start + model["count"] * 76]
+            self.assertEqual(geometry(actual), geometry(authored), alias)
+        for terrain in ("Terrain_Meadow", "Road_Path_6m", "Ground_Blend_Patch_8m"):
+            self.assertIn(terrain, self.models)
+        self.assertAlmostEqual(self.models["Terrain_Meadow"]["bounds"][3] -
+                               self.models["Terrain_Meadow"]["bounds"][0], 10, delta=.001)
+        self.assertAlmostEqual(self.models["Road_Path_6m"]["bounds"][3] -
+                               self.models["Road_Path_6m"]["bounds"][0], 6, delta=.001)
 
     def test_gpu_bind_pose_matches_glb_world_bounds(self):
         # Apply the cache exactly as the vertex shader does; compare with independently

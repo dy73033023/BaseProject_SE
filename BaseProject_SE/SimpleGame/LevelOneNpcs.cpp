@@ -35,7 +35,7 @@ void LevelOneGame::BuildNpcs()
         const Station stations[] = {
             {NpcRole::Guard, VillageLayout::Command(town), L"지휘소 경계", 2},
             {NpcRole::Guard, VillageLayout::Landing(town) + Vec2(-192, 384), L"출격장 경계", 2},
-            {NpcRole::Scout, VillageLayout::Command(town) + Vec2(-384, 384), L"정찰 대기소", 2},
+            {NpcRole::Scout, VillageLayout::Scout(town), L"정찰 대기소", 2},
             {NpcRole::Medic, VillageLayout::Medical(town), L"의무소", 2},
             {NpcRole::Quartermaster, VillageLayout::Supplies(town), L"보급창고", 2},
             {NpcRole::Engineer, VillageLayout::Workshop(town), L"정비소", 2},

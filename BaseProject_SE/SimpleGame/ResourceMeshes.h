@@ -9,6 +9,7 @@ class ResourceMeshes
     explicit ResourceMeshes(const std::wstring& directory);
     ~ResourceMeshes();
     bool Ready() const;
+    ResourceBounds Bounds(const std::string& name) const;
     void Draw(const std::string& name, Vec2 origin, const ResourcePose& pose, Vec2 screenOffset, float viewScale,
               const std::function<void(GLsizei, GLint)>& submit);
 
@@ -23,6 +24,7 @@ class ResourceMeshes
     {
         unsigned int first = 0, count = 0, bones = 0;
         std::map<std::string, Clip> clips;
+        ResourceBounds bounds;
     };
 
     GLuint program = 0, vao = 0, vbo = 0, boneBuffer = 0, boneTexture = 0;

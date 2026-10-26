@@ -129,12 +129,14 @@ void LevelOneGame::Reset()
     }
     RebuildNavigation();
     player = camera = map.Spawn();
+    checkpoint = player;
+    BuildTransport();
+    if (definition.safeVillage)
+        RebuildNavigation();
     navigation.UpdateTarget(player);
     if (environment)
         map.RestrictToReachable(navigation);
     BuildMinimap();
-    checkpoint = player;
-    BuildTransport();
     BuildOutposts();
     BuildNpcs();
     enemies.clear();

@@ -109,7 +109,7 @@ void main() {
         bitangent*=handedness;
         float inv=inversesqrt(max(max(dot(tangent,tangent),dot(bitangent,bitangent)),0.00001));
         vec3 detail=texture(normals,uvw).xyz*2.0-1.0;
-        detail.xy*=0.32;
+        detail.xy*=0.12;
         n=normalize(tangent*inv*detail.x+bitangent*inv*detail.y+n*detail.z);
     }
     vec3 light=normalize(vec3(-0.5,1.0,-0.4));
@@ -215,6 +215,14 @@ ResourceMeshes::ResourceMeshes(const std::wstring& directory)
             Read(input, clips);
             float bounds[6];
             Read(input, bounds);
+            for (float bound : bounds)
+            {
+                if (!std::isfinite(bound))
+                    throw std::runtime_error("Invalid Resource mesh bounds");
+            }
+            if (bounds[0] > bounds[3] || bounds[1] > bounds[4] || bounds[2] > bounds[5])
+                throw std::runtime_error("Inverted Resource mesh bounds");
+            mesh.bounds = {{bounds[0], bounds[2]}, {bounds[3], bounds[5]}, bounds[4]};
             if (mesh.first > vertexCount || mesh.count > vertexCount - mesh.first || mesh.bones > 64 || clips > 64 ||
                 name[63] != 0)
                 throw std::runtime_error("Invalid Resource mesh entry");
@@ -375,6 +383,11 @@ ResourceMeshes::~ResourceMeshes()
     glDeleteVertexArrays(1, &vao);
     if (program)
         glDeleteProgram(program);
+}
+
+ResourceBounds ResourceMeshes::Bounds(const std::string& name) const
+{
+    return meshes.at(name).bounds;
 }
 
 bool ResourceMeshes::Ready() const

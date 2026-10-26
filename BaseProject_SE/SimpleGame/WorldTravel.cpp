@@ -105,14 +105,24 @@ void LevelOneGame::BuildTransport()
         }
     };
     Actor& ship =
-        scene.Create("Transport.TransferGate", ActorLayer::World, transportPosition + Vec2(0, -96), sceneryRoot.Id());
-    ship.renderHalfSize = {300, 380};
+        scene.Create("Transport.TransferGate", ActorLayer::World, transportPosition + Vec2(0, -480), sceneryRoot.Id());
+    const ResourceBounds bounds = renderer.MeshBounds("Transport_Gate");
+    const Vec2 minimum = bounds.minimum * 48, maximum = bounds.maximum * 48;
+    const float reach =
+        std::max(std::abs(minimum.x), std::abs(maximum.x)) + std::max(std::abs(minimum.y), std::abs(maximum.y));
+    ship.renderHalfSize = {reach * .8f + 40, reach * .4f + bounds.height * 48 + 40};
+    if (definition.safeVillage)
+    {
+        Actor& footprint =
+            scene.Create("Transport.HangarFootprint", ActorLayer::World, (minimum + maximum) * .5f, ship.Id());
+        scene.SetCollider(footprint.Id(), (maximum - minimum) * .5f, true);
+    }
     ship.draw = [this](const Actor& actor)
     {
         const Vec2 p = Project(actor.position);
         renderer.SoftEllipse(p + Vec2(12, 12), 165, 62, Color(0, 0, 0, .4f));
         renderer.Mesh("Transport_Gate", p);
-        const Vec2 left = actor.position + Vec2(-76.8f, -57.6f), right = actor.position + Vec2(76.8f, -57.6f);
+        const Vec2 left = actor.position + Vec2(-76.8f, 144), right = actor.position + Vec2(76.8f, 144);
         renderer.MaterialQuad(Project(left, 168), Project(right, 168), Project(right, 12), Project(left, 12), {0, 0},
                               {1, 0}, {1, 1}, {0, 1}, 11, Color(.2f, 1.1f, 1.35f, .65f));
         const Vec2 delta = player - transportPosition;
