@@ -82,6 +82,7 @@ struct ResourcePose
 };
 
 class ResourceMeshes;
+class WindowsFont;
 
 // Screen-space renderer. All coordinates use a letterboxed 1280 x 800 canvas.
 class Renderer
@@ -158,6 +159,7 @@ class Renderer
 
     GLuint program = 0, vao = 0, vbo = 0;
     std::unique_ptr<ResourceMeshes> resourceMeshes;
+    std::unique_ptr<WindowsFont> textFont;
     bool resourcesReady = false;
     GLuint postProgram = 0, sceneFbo = 0, sceneColor = 0, sceneDepth = 0, resolveFbo = 0, sceneTexture = 0;
     GLuint bloomFbo[2] = {}, bloomTexture[2] = {};

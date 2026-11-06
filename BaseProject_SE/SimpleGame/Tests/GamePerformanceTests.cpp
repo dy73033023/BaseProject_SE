@@ -1,7 +1,7 @@
 #include "../LevelOneGame.h"
 #include "../Profiler.h"
 #include "GameplayContractTests.h"
-#include "../Dependencies/freeglut.h"
+#include "../GameWindow.h"
 #include <windows.h>
 #include <algorithm>
 #include <chrono>
@@ -95,19 +95,9 @@ template <class Game> void Measure(Game& game, Renderer& renderer, const std::st
 int main(int argc, char** argv)
 {
     const std::string prefix = argc > 1 ? argv[1] : "../x64/Debug/performance";
-    glutInit(&argc, argv);
-    glutInitDisplayMode(GLUT_RGBA | GLUT_DOUBLE);
-    glutInitWindowSize(1280, 800);
-    glutInitContextVersion(3, 3);
-    glutInitContextProfile(GLUT_CORE_PROFILE);
-    glutCreateWindow("Performance check");
-    glutHideWindow();
-    glewExperimental = GL_TRUE;
-    if (glewInit() != GLEW_OK)
+    GameWindow context(1280, 800, "Performance check", false);
+    if (!context.Handle())
         return 1;
-    while (glGetError() != GL_NO_ERROR)
-    {
-    }
     Renderer renderer(1280, 800);
     if (!renderer.IsInitialized())
         return 1;

@@ -5,11 +5,11 @@
 ## 개발 환경과 기본 도구
 
 - Codex를 기반으로 현재 프로젝트에서 개발을 진행한다.
-- 기존 C++ / OpenGL / GLEW / FreeGLUT 및 Visual Studio 솔루션을 기본 개발 기반으로 유지한다. 별도 요청 없이 다른 게임 엔진이나 도구 체계로 전환하지 않는다.
+- 현재 기본 개발 기반은 C++ / OpenGL / GLEW / GLFW와 Visual Studio 솔루션이다. 2026-11-06 사용자 요청으로 FreeGLUT를 GLFW로 전환했다. 별도 요청 없이 다른 게임 엔진이나 도구 체계로 전환하지 않는다.
 - 작업 공간: `C:\GameSoftwareEngineering`
 - 솔루션: `BaseProject_SE/SimpleGame.sln`
 - 소스 폴더: `BaseProject_SE/SimpleGame`
-- 현재 프로젝트 설정은 MSVC v143 및 Windows SDK 10.0을 사용한다.
+- 현재 프로젝트는 설치된 Visual Studio의 기본 MSVC 도구 집합과 Windows SDK 10.0을 사용한다. GLFW·GLEW 소스 빌드와 CMake 경로는 `GLFW_전환과_빌드.md`를 따른다.
 
 ## 확정된 게임 목표
 

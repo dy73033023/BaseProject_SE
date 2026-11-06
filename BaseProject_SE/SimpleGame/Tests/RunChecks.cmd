@@ -1,40 +1,29 @@
 @echo off
 setlocal
-for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "TestVisualStudio=%%i"
-if not defined TestVisualStudio exit /b 1
-call "%TestVisualStudio%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
+set "GameRoot=%~dp0..\..\.."
+set "GameCheckSource=%~dp0.."
+set "GameCmake=cmake"
+set "GameCtest=ctest"
+set "GameConfiguration=Release"
+if "%3"=="debug" set "GameConfiguration=Debug"
+for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "GameVS=%%i"
+if exist "%GameVS%\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" (
+    set "GameCmake=%GameVS%\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
+    set "GameCtest=%GameVS%\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\ctest.exe"
+)
+powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $root=$env:GameCheckSource; $baseline=Get-Content (Join-Path $root 'Tests/QualityBaseline.json') -Raw | ConvertFrom-Json; foreach($asset in $baseline.assets) { $hash=(Get-FileHash -LiteralPath (Join-Path $root $asset.path) -Algorithm SHA256).Hash; if($hash -ne $asset.sha256) { throw ('Asset baseline mismatch: '+$asset.path) } }"
 if errorlevel 1 exit /b 1
-pushd "%~dp0.."
-powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $baseline=Get-Content 'Tests/QualityBaseline.json' -Raw | ConvertFrom-Json; foreach($asset in $baseline.assets) { $sha=[System.Security.Cryptography.SHA256]::Create(); try { $hash=[BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes((Join-Path (Get-Location) $asset.path)))).Replace('-','') } finally { $sha.Dispose() }; if($hash -ne $asset.sha256) { throw ('Asset baseline mismatch: '+$asset.path) } }"
+set "GameCheckBuild=%GameRoot%\out\checks"
+"%GameCmake%" -S "%GameRoot%" -B "%GameCheckBuild%" -A x64 -DBUILD_TESTING=ON
 if errorlevel 1 exit /b 1
-if not exist x64\Debug\Checks mkdir x64\Debug\Checks
+"%GameCmake%" --build "%GameCheckBuild%" --config %GameConfiguration%
+if errorlevel 1 exit /b 1
 if "%1"=="performance" goto performance
-cl /nologo /EHsc /std:c++14 /utf-8 /MD /Y- /Fo:x64\Debug\Checks\ Tests\RendererBatchTests.cpp Renderer.cpp ResourceMeshes.cpp /Fe:..\x64\Debug\RendererBatchTests.exe /link /LIBPATH:Dependencies\x64 freeglut.lib glew32.lib shell32.lib
-if errorlevel 1 exit /b 1
-cl /nologo /EHsc /std:c++14 /utf-8 /MD /Y- /Fo:x64\Debug\Checks\ Tests\SceneGraphTests.cpp Actor.cpp SceneGraph.cpp /Fe:..\x64\Debug\SceneGraphTests.exe
-if errorlevel 1 exit /b 1
-..\x64\Debug\SceneGraphTests.exe
-if errorlevel 1 exit /b 1
-..\x64\Debug\RendererBatchTests.exe
-if errorlevel 1 exit /b 1
-cl /nologo /O2 /EHsc /std:c++14 /utf-8 /MD /Y- /Fo:x64\Debug\Checks\ Tests\ProfilerTests.cpp /Fe:..\x64\Debug\ProfilerTests.exe
-if errorlevel 1 exit /b 1
-..\x64\Debug\ProfilerTests.exe
+"%GameCtest%" --test-dir "%GameCheckBuild%" -C %GameConfiguration% --output-on-failure -E GamePerformanceTests
 exit /b %errorlevel%
 
 :performance
-set "TestCompile=/O2 /MD"
-if "%3"=="debug" goto debugPerformance
-cl /nologo %TestCompile% /EHsc /std:c++14 /utf-8 /Y- /Fo:x64\Debug\Checks\ Tests\GamePerformanceTests.cpp Renderer.cpp ResourceMeshes.cpp Actor.cpp SceneGraph.cpp LevelOneGame.cpp LevelOneNpcs.cpp LevelOneActivities.cpp VillageEnvironment.cpp WorldTravel.cpp RegionPopulation.cpp LevelMap.cpp NavigationGrid.cpp /Fe:..\x64\Debug\GamePerformanceTests.exe /link /LIBPATH:Dependencies\x64 freeglut.lib glew32.lib shell32.lib
-if errorlevel 1 exit /b 1
-..\x64\Debug\GamePerformanceTests.exe %2
-exit /b %errorlevel%
-
-
-:debugPerformance
-cl /nologo /c /O2 /Ob2 /EHsc /std:c++14 /utf-8 /MDd /Zi /Y- /Fo:x64\Debug\Checks\ Renderer.cpp ResourceMeshes.cpp Actor.cpp SceneGraph.cpp LevelMap.cpp NavigationGrid.cpp
-if errorlevel 1 exit /b 1
-cl /nologo /Od /EHsc /std:c++14 /utf-8 /MDd /Zi /Y- /Fo:x64\Debug\Checks\ Tests\GamePerformanceTests.cpp LevelOneGame.cpp LevelOneNpcs.cpp LevelOneActivities.cpp VillageEnvironment.cpp WorldTravel.cpp RegionPopulation.cpp /Fe:..\x64\Debug\GamePerformanceTests.exe /link x64\Debug\Checks\Renderer.obj x64\Debug\Checks\ResourceMeshes.obj x64\Debug\Checks\Actor.obj x64\Debug\Checks\SceneGraph.obj x64\Debug\Checks\LevelMap.obj x64\Debug\Checks\NavigationGrid.obj /LIBPATH:Dependencies\x64 freeglut.lib glew32.lib shell32.lib
-if errorlevel 1 exit /b 1
-..\x64\Debug\GamePerformanceTests.exe %2
+set "GameCapturePrefix=%~2"
+if not defined GameCapturePrefix set "GameCapturePrefix=%GameCheckBuild%\bin\%GameConfiguration%\performance"
+"%GameCheckBuild%\bin\%GameConfiguration%\GamePerformanceTests.exe" "%GameCapturePrefix%"
 exit /b %errorlevel%

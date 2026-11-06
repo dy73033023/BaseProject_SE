@@ -1,25 +1,15 @@
 // Hidden OpenGL integration check: batched draws must match individual submissions.
 #include "../Renderer.h"
-#include "../Dependencies/freeglut.h"
+#include "../GameWindow.h"
 #include <algorithm>
 #include <cstdlib>
 #include <iostream>
 
 int main(int argc, char** argv)
 {
-    glutInit(&argc, argv);
-    glutInitDisplayMode(GLUT_RGBA | GLUT_DOUBLE);
-    glutInitWindowSize(1280, 800);
-    glutInitContextVersion(3, 3);
-    glutInitContextProfile(GLUT_CORE_PROFILE);
-    const int window = glutCreateWindow("Renderer regression check");
-    glutHideWindow();
-    glewExperimental = GL_TRUE;
-    if (glewInit() != GLEW_OK)
+    GameWindow context(1280, 800, "Renderer regression check", false);
+    if (!context.Handle())
         return EXIT_FAILURE;
-    while (glGetError() != GL_NO_ERROR)
-    {
-    }
 
     int result = EXIT_SUCCESS;
     {
@@ -100,6 +90,5 @@ int main(int argc, char** argv)
         if (maximumDifference > 2 || batchedCalls >= referenceCalls || error != GL_NO_ERROR)
             result = EXIT_FAILURE;
     }
-    glutDestroyWindow(window);
     return result;
 }

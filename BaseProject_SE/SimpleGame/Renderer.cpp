@@ -6,6 +6,7 @@
 #include "Renderer.h"
 #include "RenderShaders.h"
 #include "ResourceMeshes.h"
+#include "WindowsFont.h"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -87,6 +88,9 @@ namespace
 
 Renderer::Renderer(int width, int height)
 {
+    textFont.reset(new WindowsFont());
+    if (!textFont->Ready())
+        return;
     // Embedded shaders make launching the executable independent of its working directory.
     const char* vs = RenderShaders::SceneVertex;
     const char* fs = RenderShaders::SceneFragment;
@@ -432,8 +436,7 @@ Renderer::TextImage Renderer::CreateText(const std::wstring& value)
     HDC dc = CreateCompatibleDC(nullptr);
     if (!dc)
         return result;
-    HFONT font = CreateFontW(-22, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
-                             CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Malgun Gothic");
+    HFONT font = static_cast<HFONT>(textFont->Handle());
     HGDIOBJ oldFont = font ? SelectObject(dc, font) : nullptr;
     SIZE size = {};
     GetTextExtentPoint32W(dc, value.c_str(), static_cast<int>(value.size()), &size);
@@ -473,8 +476,6 @@ Renderer::TextImage Renderer::CreateText(const std::wstring& value)
     }
     if (oldFont)
         SelectObject(dc, oldFont);
-    if (font)
-        DeleteObject(font);
     DeleteDC(dc);
     return result;
 }

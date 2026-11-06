@@ -1,4 +1,6 @@
 # Visual Studio local state
+out/
+CMakeUserPresets.json
 .vs/
 *.suo
 *.user
@@ -52,3 +54,11 @@ BaseProject_SE/x64/Debug/Resource/
 BaseProject_SE/x64/Release/Resource/
 BaseProject_SE/Debug/Resource/
 BaseProject_SE/Release/Resource/
+BaseProject_SE/x64/Debug/Assets/Fonts/
+BaseProject_SE/x64/Release/Assets/Fonts/
+BaseProject_SE/Debug/Assets/Fonts/
+BaseProject_SE/Release/Assets/Fonts/
+BaseProject_SE/x64/Debug/Licenses/
+BaseProject_SE/x64/Release/Licenses/
+BaseProject_SE/Debug/Licenses/
+BaseProject_SE/Release/Licenses/

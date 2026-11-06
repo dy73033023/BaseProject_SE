@@ -1,3 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 BaseProject_SE/Resource/LowPoly_Blender_Kit/Runtime/manifest.json text eol=lf
+BaseProject_SE/SimpleGame/ThirdParty/** -text
+BaseProject_SE/SimpleGame/Assets/Fonts/** -text

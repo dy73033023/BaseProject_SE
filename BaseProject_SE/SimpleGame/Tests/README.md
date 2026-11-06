@@ -1,3 +1,9 @@
+## 2026-11-06 GLFW 전환
+
+창·입력·GPU 컨텍스트는 GLFW를 사용하며 기존 렌더링/게임 검사도 GameWindow를 공유한다. `RunChecks.cmd`는 루트 CMake를 통해 동봉한 GLFW/GLEW 소스를 정적으로 빌드한다. 네 빌드 구성, 폰트와 DPI 입력 확인, 빌드 명령은 루트 `GLFW_전환과_빌드.md`를 따른다. `WindowInputTests`는 기존 ASCII 키 매핑과 DPI 커서 변환을 확인한다. 2026-11-06 빌드 오류 수정 후 솔루션 네 구성과 CMake Release 빌드가 통과했고 WindowInputTests 실행도 통과했다. GPU/게임 검사 실행은 수행하지 않았다.
+
+게임을 실행하지 않는 파일 검사는 SimpleGame에서 `python Tools/VerifyBundledDependencies.py`다. 기존 아래 성능/화면 기록은 과거 결과이며 GLFW 전환 후 실측으로 간주하지 않는다.
+
 # 렌더링 품질·배치 회귀 검사
 
 ## 2026-10-21 Resource 메시 경로 (게임/GL 검사 미실행)

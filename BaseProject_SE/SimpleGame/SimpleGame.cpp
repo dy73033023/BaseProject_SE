@@ -13,7 +13,8 @@ This program is free software under the What The Hell License.
 #include <cmath>
 #include <mmsystem.h>
 #include "Dependencies/glew.h"
-#include "Dependencies/freeglut.h"
+#include "GameWindow.h"
+#include "WindowInput.h"
 #include "Renderer.h"
 #include "GameSession.h"
 #include "Profiler.h"
@@ -31,6 +32,18 @@ namespace
     bool synchronizedSwap = false;
     bool visible = true;
     HWND gameWindow = nullptr;
+    GLFWwindow* window = nullptr;
+
+    struct TimerResolution
+    {
+        bool active = timeBeginPeriod(1) == TIMERR_NOERROR;
+
+        ~TimerResolution()
+        {
+            if (active)
+                timeEndPeriod(1);
+        }
+    };
 
     void OpenWorldMonitor()
     {
@@ -97,51 +110,72 @@ namespace
             game->Draw();
             {
                 PROFILE_SCOPE("frame.present_wait");
-                glutSwapBuffers();
+                glfwSwapBuffers(window);
             }
             Profiler::Get().EndFrame();
             nextFrame = start + std::chrono::microseconds(16667);
         }
     }
 
-    void Resize(int w, int h)
+    void Motion(GLFWwindow* handle, double x, double y)
     {
-        if (renderer)
-            renderer->Resize(w, h);
+        if (!game || !renderer)
+            return;
+        int width = 0, height = 0, framebufferWidth = 0, framebufferHeight = 0;
+        glfwGetWindowSize(handle, &width, &height);
+        glfwGetFramebufferSize(handle, &framebufferWidth, &framebufferHeight);
+        const auto pixel = WindowInput::FramebufferCursor(x, y, width, height, framebufferWidth, framebufferHeight);
+        game->Aim(renderer->MousePosition(static_cast<int>(pixel[0]), static_cast<int>(pixel[1])));
     }
 
-    void KeyDown(unsigned char key, int, int)
+    void Resize(GLFWwindow* handle, int width, int height)
     {
-        if (game)
-            game->Key(key, true);
+        visible = width > 0 && height > 0 && !glfwGetWindowAttrib(handle, GLFW_ICONIFIED);
+        if (renderer && visible)
+            renderer->Resize(width, height);
+        double x = 0, y = 0;
+        glfwGetCursorPos(handle, &x, &y);
+        Motion(handle, x, y);
     }
 
-    void KeyUp(unsigned char key, int, int)
+    void Key(GLFWwindow*, int key, int, int action, int)
     {
-        if (game)
-            game->Key(key, false);
+        if (!game || action == GLFW_REPEAT)
+            return;
+        const int gameplayKey = WindowInput::GameplayKey(key);
+        if (gameplayKey >= 0)
+            game->Key(static_cast<unsigned char>(gameplayKey), action == GLFW_PRESS);
     }
 
-    void Mouse(int button, int state, int x, int y)
+    void Mouse(GLFWwindow* handle, int button, int action, int)
     {
+        double x = 0, y = 0;
+        glfwGetCursorPos(handle, &x, &y);
+        Motion(handle, x, y);
         if (game)
         {
-            game->Aim(renderer->MousePosition(x, y));
-            game->Mouse(button, state == GLUT_DOWN);
+            // Preserve the gameplay mouse numbering used before this migration.
+            const int gameplayButton = button == GLFW_MOUSE_BUTTON_LEFT     ? 0
+                                       : button == GLFW_MOUSE_BUTTON_MIDDLE ? 1
+                                                                            : 2;
+            if (button <= GLFW_MOUSE_BUTTON_MIDDLE)
+                game->Mouse(gameplayButton, action == GLFW_PRESS);
         }
     }
 
-    void Motion(int x, int y)
+    void Focus(GLFWwindow*, int)
     {
-        if (game)
-            game->Aim(renderer->MousePosition(x, y));
-    }
-
-    void Visibility(int state)
-    {
-        visible = state == GLUT_VISIBLE;
         if (game)
             game->ClearInput();
+        previousFrame = nextFrame = FrameClock::now();
+    }
+
+    void Iconify(GLFWwindow* handle, int)
+    {
+        int width = 0, height = 0;
+        glfwGetFramebufferSize(handle, &width, &height);
+        Resize(handle, width, height);
+        Focus(handle, 0);
     }
 
     void Close()
@@ -166,78 +200,87 @@ namespace
         {
             previousFrame = FrameClock::now();
             PROFILE_SCOPE("frame.hidden_sleep");
-            Sleep(10);
+            glfwWaitEventsTimeout(.01);
             return;
         }
         // Swap interval paces supported displays. Otherwise wait only the remainder of 16.67 ms.
         if (!synchronizedSwap && FrameClock::now() < nextFrame)
         {
             PROFILE_SCOPE("frame.limiter_sleep");
-            Sleep(1);
+            glfwWaitEventsTimeout(.001);
             return;
         }
-        glutPostRedisplay();
+        Display();
     }
 } // namespace
 
-int main(int argc, char** argv)
+int main()
 {
-    glutInit(&argc, argv);
-    glutInitContextVersion(3, 3);
-    glutInitContextProfile(GLUT_CORE_PROFILE);
-    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
-    glutInitWindowSize(1280, 800);
-    glutCreateWindow(" ");
-    gameWindow = WindowFromDC(wglGetCurrentDC());
-    SetWindowTextW(gameWindow, L"카다쿠 변경 · 오픈월드 RPG / Tab 의뢰 수첩");
-    glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE, GLUT_ACTION_GLUTMAINLOOP_RETURNS);
-    glewExperimental = GL_TRUE;
-    GLenum status = glewInit();
-    if (status != GLEW_OK || !GLEW_VERSION_3_3)
+    GameWindow context(1280, 800, u8"카다쿠 변경 · 오픈월드 RPG / Tab 의뢰 수첩");
+    window = context.Handle();
+    gameWindow = static_cast<HWND>(context.NativeHandle());
+    if (!window)
     {
-        MessageBoxW(gameWindow, L"그래픽 초기화에 실패했습니다. OpenGL 3.3 지원과 그래픽 드라이버를 확인하십시오.",
-                    L"그래픽 초기화 오류", MB_OK | MB_ICONERROR);
+        MessageBoxW(nullptr, L"창/그래픽 초기화에 실패했습니다. OpenGL 3.3 지원과 드라이버를 확인하십시오.",
+                    L"GLFW 초기화 오류", MB_OK | MB_ICONERROR);
         return 1;
     }
-    // GLEW can leave GL_INVALID_ENUM when initializing a core context.
-    while (glGetError() != GL_NO_ERROR)
+    try
     {
+        Profiler::Get().Metadata("window.backend", "GLFW 3.4 (static)");
+        Profiler::Get().Metadata("gpu_renderer", reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
+        Profiler::Get().Metadata("gl_version", reinterpret_cast<const char*>(glGetString(GL_VERSION)));
+        renderer.reset(new Renderer(1280, 800));
+        if (!renderer->IsInitialized())
+        {
+            MessageBoxW(gameWindow,
+                        L"렌더러 초기화 실패: 콘솔과 실행 파일 옆 Resource·Assets/Fonts 폴더를 확인하십시오.",
+                        L"렌더링 초기화 오류", MB_OK | MB_ICONERROR);
+            Close();
+            return 1;
+        }
+        game.reset(new GameSession(*renderer));
+        monitor.reset(new WorldMonitor());
+        glfwSetFramebufferSizeCallback(window, Resize);
+        glfwSetKeyCallback(window, Key);
+        glfwSetMouseButtonCallback(window, Mouse);
+        glfwSetCursorPosCallback(window, Motion);
+        glfwSetWindowFocusCallback(window, Focus);
+        glfwSetWindowIconifyCallback(window, Iconify);
+        glfwSetWindowRefreshCallback(window,
+                                     [](GLFWwindow*)
+                                     {
+                                         nextFrame = FrameClock::now();
+                                     });
+        int width = 0, height = 0;
+        glfwGetFramebufferSize(window, &width, &height);
+        Resize(window, width, height);
+        // glfwSwapInterval has no success return. Query the same WGL extension as
+        // before, retaining the software limiter if synchronized swapping is unavailable.
+        glfwSwapInterval(1);
+        using GetSwapInterval = int(WINAPI*)();
+        const auto getSwapInterval = reinterpret_cast<GetSwapInterval>(glfwGetProcAddress("wglGetSwapIntervalEXT"));
+        synchronizedSwap = getSwapInterval && getSwapInterval() == 1;
+        Profiler::Get().Metadata("vsync_requested", "true");
+        Profiler::Get().Metadata("vsync_confirmed", synchronizedSwap ? "true" : "false");
+        TimerResolution timerResolution;
+        OpenWorldMonitor();
+        previousFrame = nextFrame = FrameClock::now();
+        while (!glfwWindowShouldClose(window))
+        {
+            glfwPollEvents();
+            if (glfwWindowShouldClose(window))
+                break;
+            ScheduleFrame();
+        }
+        // Destroy GPU resources and the monitor worker while the context is current.
+        Close();
     }
-    Profiler::Get().Metadata("gpu_renderer", reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
-    Profiler::Get().Metadata("gl_version", reinterpret_cast<const char*>(glGetString(GL_VERSION)));
-    renderer.reset(new Renderer(1280, 800));
-    if (!renderer->IsInitialized())
+    catch (const std::exception& error)
     {
-        MessageBoxW(
-            gameWindow,
-            L"렌더러 초기화에 실패했습니다. 콘솔 오류와 실행 파일 옆 Resource 폴더의 메시 캐시·텍스처를 확인하십시오.",
-            L"렌더링 초기화 오류", MB_OK | MB_ICONERROR);
-        renderer.reset();
+        std::cerr << "Game initialization/runtime error: " << error.what() << '\n';
+        Close();
         return 1;
     }
-    game.reset(new GameSession(*renderer));
-    monitor.reset(new WorldMonitor());
-    OpenWorldMonitor();
-    glutIgnoreKeyRepeat(1);
-    glutDisplayFunc(Display);
-    glutReshapeFunc(Resize);
-    glutKeyboardFunc(KeyDown);
-    glutKeyboardUpFunc(KeyUp);
-    glutMouseFunc(Mouse);
-    glutMotionFunc(Motion);
-    glutPassiveMotionFunc(Motion);
-    glutVisibilityFunc(Visibility);
-    glutCloseFunc(Close);
-    using SetSwapInterval = BOOL(WINAPI*)(int);
-    const auto swapInterval = reinterpret_cast<SetSwapInterval>(wglGetProcAddress("wglSwapIntervalEXT"));
-    if (swapInterval)
-        synchronizedSwap = swapInterval(1) == TRUE;
-    Profiler::Get().Metadata("vsync_requested", synchronizedSwap ? "true" : "false");
-    const bool timerResolution = timeBeginPeriod(1) == TIMERR_NOERROR;
-    previousFrame = nextFrame = FrameClock::now();
-    glutIdleFunc(ScheduleFrame);
-    glutMainLoop();
-    if (timerResolution)
-        timeEndPeriod(1);
     return 0;
 }
