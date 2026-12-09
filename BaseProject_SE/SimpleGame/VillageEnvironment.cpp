@@ -148,18 +148,24 @@ namespace
         {
             const Vec2 delta = to - from;
             const float length = std::sqrt(delta.x * delta.x + delta.y * delta.y);
-            Actor& road = c.scene.Create("Village.Road", ActorLayer::GroundDetail, (from + to) * .5f, c.root.Id());
-            road.renderHalfSize = {length, length * .5f + 120};
-            road.draw = [this, length, delta](const Actor& actor)
+            const int chunks = std::max(1, int(std::ceil(length / 576.f)));
+            const float span = length / chunks;
+            for (int chunk = 0; chunk < chunks; ++chunk)
             {
-                ResourcePose pose;
-                pose.units = 48;
-                pose.height = 4;
-                pose.stretch = {1, length / 96};
-                pose.yaw = std::atan2(delta.x, delta.y);
-                pose.shadow = false;
-                c.renderer.Mesh("Road_Path_6m", Project(actor.position), pose);
-            };
+                const Vec2 position = from + delta * ((chunk + .5f) / chunks);
+                Actor& road = c.scene.Create("Village.Road", ActorLayer::GroundDetail, position, c.root.Id());
+                road.renderHalfSize = {(span + 288) * .4f + 20, (span + 288) * .2f + 60};
+                road.draw = [this, span, delta](const Actor& actor)
+                {
+                    ResourcePose pose;
+                    pose.units = 48;
+                    pose.height = 4;
+                    pose.stretch = {1, span / 576};
+                    pose.yaw = std::atan2(delta.x, delta.y);
+                    pose.shadow = false;
+                    c.renderer.Mesh("Road_Path_12m", Project(actor.position), pose);
+                };
+            }
         }
 
         void Prop(Vec2 position, std::string model, float yaw, float units)

@@ -38,7 +38,7 @@ target_compile_options(GamePlatform PRIVATE /utf-8)
 target_link_libraries(GamePlatform PUBLIC GameGlew glfw user32 gdi32 shell32)
 
 set(GAME_CORE
-    Actor.cpp SceneGraph.cpp Renderer.cpp ResourceMeshes.cpp WindowsFont.cpp
+    Actor.cpp SceneGraph.cpp Renderer.cpp ResourceMeshes.cpp WindowsFont.cpp CheckpointStore.cpp
     LevelOneGame.cpp LevelOneNpcs.cpp LevelOneActivities.cpp VillageEnvironment.cpp
     WorldTravel.cpp RegionPopulation.cpp LevelMap.cpp NavigationGrid.cpp ModelCache.cpp)
 list(TRANSFORM GAME_CORE PREPEND "${GAME}/")
@@ -75,7 +75,7 @@ game_runtime_files(SimpleGame)
 option(BUILD_TESTING "Build regression checks (not run automatically)" OFF)
 if(BUILD_TESTING)
     enable_testing()
-    foreach(check IN ITEMS RendererBatchTests GamePerformanceTests SceneGraphTests ProfilerTests WindowInputTests)
+    foreach(check IN ITEMS RendererBatchTests GamePerformanceTests SceneGraphTests ProfilerTests WindowInputTests CheckpointTests)
         add_executable(${check} "${GAME}/Tests/${check}.cpp")
         target_compile_options(${check} PRIVATE /utf-8)
         target_link_libraries(${check} PRIVATE GameCore)

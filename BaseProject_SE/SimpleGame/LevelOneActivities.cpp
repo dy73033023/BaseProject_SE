@@ -40,7 +40,8 @@ void LevelOneGame::BuildActivities()
         if (best < 60 * 60)
             break;
         placed.push_back(chosen);
-        items.push_back({chosen, ItemKind::Salvage});
+        Item& cache = items.push_back({chosen, ItemKind::Salvage});
+        cache.cacheIndex = index;
     }
     PROFILE_COUNT("activities.salvage_cache_count", placed.size());
 }
@@ -203,7 +204,7 @@ void LevelOneGame::DrawActivityPanel()
                 std::to_wstring(activities.bountiesCompleted) +
                 (activities.bountyAccepted ? L"회 · 경비병에게 보고" : L"회 · 첫 토벌 완료 후 경비병에게 수락"),
             muted, .72f);
-        renderer.Text(170, 553, L"M 지역 지도 · B 제작·휴식 · I 능력치 · 진행은 현재 실행 동안 유지", muted, .7f);
+        renderer.Text(170, 553, L"M 지역 지도 · B 제작·휴식 · I 능력치 · 마을에서 F5 기록 / F9 복원", muted, .7f);
     }
     renderer.Text(170, 610, craftOpen ? L"B / Esc · 닫기" : L"Tab / J / Esc · 닫기", gold, .85f);
 }
@@ -311,6 +312,6 @@ void LevelOneGame::DrawTravelPanel()
         renderer.Text(140, 590, L"현재 공세 전장에 있습니다. 수송 관문에서 E로 마을에 귀환하십시오.", white, .75f);
     renderer.Text(140, 630, L"안전 마을에서 1~5: 개방한 마을로 무료 이동 · M / Esc: 닫기", gold, .7f);
     renderer.Text(140, 670,
-                  toastTime > 0 ? toast : L"직접 탐험하여 경로를 개방합니다. 진행은 현재 실행 동안 유지됩니다.", muted,
-                  .7f);
+                  toastTime > 0 ? toast : L"직접 탐험하여 경로 개방 · F5 거점 기록 / F9 복원은 안전 마을에서 사용",
+                  muted, .7f);
 }

@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "source_stamp": "d191b8b055f5f041fb463a980a90443cb2f29735020ab4d5b6f8602e4ca6c5d0",
+  "source_stamp": "f0883aaf4e76398de61a0cf6d2830652cc4f2a847bbc7aa03bf328d93b6050e3",
   "source_count": 86,
   "asset_revision": "2026-10-26_environment",
   "authored_prefab_overrides": {
@@ -124,9 +124,9 @@
     "Textures/Timber_Normal.png": "b20b5a7fbf40c7a9af2410317eb5418a05efe97fbdf9f6ae12bab42af73f6695",
     "Textures/Timber_Roughness.png": "d16a21abac2b4f3075fe11b9c2165396c04dfa09fbe08619b037d06456ea57be"
   },
-  "cache_sha256": "a4679ba62fc92efead41f676b6a50f95726ada8199c5ecffc2623c5ee2f7cc6e",
-  "vertex_count": 318726,
-  "cache_bytes": 28138336,
+  "cache_sha256": "083dc80960b48d2735361274fe6123d2c7a10a156b919c2b6b71ae32fe5dce9e",
+  "vertex_count": 331038,
+  "cache_bytes": 29074152,
   "texture_layers": [
     "AshSoil",
     "Bark",
@@ -942,6 +942,19 @@
         1.4300000071525574,
         2.8,
         0.33500000834465027
+      ]
+    },
+    "Road_Path_12m": {
+      "vertices": 12312,
+      "bones": 0,
+      "clip_count": 0,
+      "bounds": [
+        -3.0,
+        -0.008890876546502113,
+        -6.0,
+        3.0,
+        0.07000000029802322,
+        6.0
       ]
     },
     "Road_Path_6m": {

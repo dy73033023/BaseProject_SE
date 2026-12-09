@@ -21,6 +21,8 @@ int main()
         if (std::abs(p[0] - 640 * scale) > .001 || std::abs(p[1] - 400 * scale) > .001)
             return EXIT_FAILURE;
     }
+    if (WindowInput::GameplayKey(GLFW_KEY_F5) != 128 || WindowInput::GameplayKey(GLFW_KEY_F9) != 129)
+        return EXIT_FAILURE;
     const auto minimized = WindowInput::FramebufferCursor(100, 100, 0, 0, 0, 0);
     if (minimized[0] != 0 || minimized[1] != 0)
         return EXIT_FAILURE;

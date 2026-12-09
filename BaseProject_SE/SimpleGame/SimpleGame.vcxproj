@@ -158,6 +158,7 @@
     <Text Include="ReadMe.txt" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="CheckpointStore.h" />
     <ClInclude Include="GameWindow.h" />
     <ClInclude Include="WindowInput.h" />
     <ClInclude Include="WindowsFont.h" />
@@ -245,6 +246,7 @@
       <DebugInformationFormat Condition="'$(Configuration)'=='Debug'">ProgramDatabase</DebugInformationFormat>
       <SupportJustMyCode Condition="'$(Configuration)'=='Debug'">false</SupportJustMyCode>
     </ClCompile>
+    <ClCompile Include="CheckpointStore.cpp" />
     <ClCompile Include="GameWindow.cpp" />
     <ClCompile Include="WindowsFont.cpp" />
     <ClCompile Include="SimpleGame.cpp" />

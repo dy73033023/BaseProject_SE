@@ -23,12 +23,12 @@
     },
     {
       "path": "../Resource/LowPoly_Blender_Kit/Runtime/meshes.bin",
-      "sha256": "a4679ba62fc92efead41f676b6a50f95726ada8199c5ecffc2623c5ee2f7cc6e",
+      "sha256": "083dc80960b48d2735361274fe6123d2c7a10a156b919c2b6b71ae32fe5dce9e",
       "usage": "active_resource_mesh"
     },
     {
       "path": "../Resource/LowPoly_Blender_Kit/Runtime/manifest.json",
-      "sha256": "9a31b1c8bd09c7023e3251121c32e8ee8389f9940ee22473985edf9b52553d7e",
+      "sha256": "83a72c739659db83cefaed7c74c2a87f76acaabeb049a477a7f3631c5a341472",
       "usage": "active_resource_mesh"
     },
     {

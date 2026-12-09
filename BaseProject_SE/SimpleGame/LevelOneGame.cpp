@@ -230,8 +230,10 @@ int LevelOneGame::SecuredOutposts() const
 bool LevelOneGame::InteractOutpost()
 {
     PROFILE_SCOPE("exploration.interact");
+    int index = 0;
     for (Outpost& outpost : outposts)
     {
+        const int slot = index++;
         if (Length(outpost.position - player) >= 110 || !scene.ClearLine(player, outpost.position))
         {
             continue;
@@ -257,6 +259,8 @@ bool LevelOneGame::InteractOutpost()
         if (!outpost.secured)
         {
             outpost.secured = true;
+            if (slot < int(activities.recoveredRelays.size()))
+                activities.recoveredRelays[slot] = true;
             activities.securedRelays = SecuredOutposts();
             GainExperience(80);
             reserve = std::min(240, reserve + 48);
@@ -818,6 +822,8 @@ void LevelOneGame::Interact()
 
     if (acquired)
     {
+        if (nearest->cacheIndex >= 0 && nearest->cacheIndex < int(activities.recoveredCaches.size()))
+            activities.recoveredCaches[nearest->cacheIndex] = true;
         items.erase(nearest);
     }
     else if (!InteractOutpost() && !InteractNpc())
@@ -1373,7 +1379,7 @@ void LevelOneGame::DrawHud()
         {
             renderer.Text(250, 250, dead ? L"타이투스가 쓰러졌습니다" : L"일시 정지", Gold, 1.3f);
             renderer.Text(250, 340, dead ? L"R · 마을로 후송 (경험치와 능력치 유지)" : L"Esc · 계속하기", White, .95f);
-            renderer.Text(250, 405, L"자유 탐사 · 의뢰와 성장 상태는 현재 실행 동안 유지됩니다.", Muted, .85f);
+            renderer.Text(250, 405, L"F5 거점 기록 · F9 복원 · 안전 마을에서 사용 / 귀환 시 자동 기록", Muted, .85f);
         }
     }
     if (journalOpen || shopOpen || craftOpen)

@@ -128,6 +128,16 @@ struct GameplayContractTests
         Require(game.level == 5 && game.power == 2 && game.totalExperience == totalExperience,
                 "Evacuation request lost progression");
         VerifyContracts();
+        game.items.clear();
+        auto& cache = game.items.push_back({game.player, LevelOneGame::ItemKind::Salvage});
+        cache.cacheIndex = 2;
+        auto saved = game.CaptureProgress();
+        saved.activities.recoveredCaches[2] = true;
+        saved.activities.recoveredRelays[0] = true;
+        saved.activities.securedRelays = 1;
+        game.ApplyProgress(saved, false);
+        Require(game.items.size() == 0 && game.outposts[0].secured,
+                "Exploration restore replayed a cache or relay reward");
     }
 
     static void VerifyContracts()
@@ -148,7 +158,7 @@ struct GameplayContractTests
 
     static void VerifyVillage(Renderer& renderer)
     {
-        GameSession session(renderer);
+        GameSession session(renderer, false);
         auto& village = session.village;
         Require(village.definition.safeVillage && village.map.Width == 155, "Game does not start in the expanded town");
         Require(village.npcs.size() == 100 && village.enemies.size() == 100, "Town population/safety contract differs");

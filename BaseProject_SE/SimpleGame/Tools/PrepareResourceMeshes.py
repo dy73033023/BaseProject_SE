@@ -220,6 +220,7 @@ def prefabs(models):
     models["Road_Path_6m"] = assemble([
         part("Ground_Path_2m"), part("Ground_Path_Edge_2m", -2),
         part("Ground_Path_Edge_2m", 2, yaw=math.pi)], models)
+    models["Road_Path_12m"] = assemble([part("Road_Path_6m", z=z) for z in range(-5, 6, 2)], models)
     return models
 
 

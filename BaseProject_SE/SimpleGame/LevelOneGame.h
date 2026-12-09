@@ -41,6 +41,20 @@ class LevelOneGame
     void UpdateResidents(float dt);
     bool ConsumeTravelRequest();
 
+    unsigned int MapSeed() const
+    {
+        return seed;
+    }
+
+    int RecordTown() const;
+    bool CanRestoreTown(int town) const;
+    bool RestoreTown(int town);
+
+    void StatusMessage(const std::wstring& text)
+    {
+        Notify(text);
+    }
+
   private:
     friend struct GameplayContractTests;
 
@@ -69,6 +83,7 @@ class LevelOneGame
     struct Item : Actor
     {
         ItemKind kind;
+        int cacheIndex = -1;
         float remaining = -1; // Authored exploration caches persist; combat drops expire.
 
         Item(Vec2 p, ItemKind kind) : Actor(p), kind(kind)
