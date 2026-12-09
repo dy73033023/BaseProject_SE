@@ -219,6 +219,7 @@
     </ClCompile>
     <ClCompile Include="LevelOneNpcs.cpp" />
     <ClCompile Include="LevelOneActivities.cpp" />
+    <ClCompile Include="MissionGuide.cpp" />
     <ClCompile Include="VillageEnvironment.cpp" />
     <ClCompile Include="WorldTravel.cpp" />
     <ClCompile Include="RegionPopulation.cpp" />

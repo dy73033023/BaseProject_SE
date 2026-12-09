@@ -429,15 +429,22 @@ void ResourceMeshes::Draw(const std::string& name, Vec2 origin, const ResourcePo
             fractions[slot] = sample - a;
         }
     }
-    glUseProgram(program);
-    glBindVertexArray(vao);
-    for (int map = 0; map < 3; ++map)
+    if (!bindingsValid)
     {
-        glActiveTexture(GL_TEXTURE0 + map);
-        glBindTexture(GL_TEXTURE_2D_ARRAY, textures[map]);
+        glUseProgram(program);
+        glBindVertexArray(vao);
+        for (int map = 0; map < 3; ++map)
+        {
+            glActiveTexture(GL_TEXTURE0 + map);
+            glBindTexture(GL_TEXTURE_2D_ARRAY, textures[map]);
+        }
+        glActiveTexture(GL_TEXTURE3);
+        glBindTexture(GL_TEXTURE_BUFFER, boneTexture);
+        bindingsValid = true;
+        PROFILE_COUNT("resource.binding_change_count", 1);
     }
-    glActiveTexture(GL_TEXTURE3);
-    glBindTexture(GL_TEXTURE_BUFFER, boneTexture);
+    else
+        PROFILE_COUNT("resource.binding_reuse_count", 1);
     glUniform4f(originLocation, origin.x, origin.y, screenOffset.x, screenOffset.y);
     glUniform4f(placementLocation, pose.units, pose.yaw, pose.height, pose.seconds);
     glUniform2f(stretchLocation, pose.stretch.x, pose.stretch.y);

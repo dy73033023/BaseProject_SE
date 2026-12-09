@@ -166,6 +166,17 @@ class LevelOneGame
     std::deque<RespawnTicket> respawnTickets;
     std::vector<Vec2> wildernessSpawns;
     WorldActivities activities;
+    int trackedActivity = 0;
+
+    struct GuideTarget
+    {
+        Vec2 position;
+        bool located = false;
+        std::wstring title, detail;
+    };
+
+    GuideTarget CurrentGuide() const;
+    void DrawObjectiveGuide();
     bool journalOpen = false, shopOpen = false;
     bool mapOpen = false, craftOpen = false;
     ActorId shopkeeper = 0;

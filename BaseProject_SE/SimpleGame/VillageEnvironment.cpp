@@ -27,20 +27,27 @@ namespace
                     Actor& ground = c.scene.Create("Village.Ground", ActorLayer::Ground,
                                                    {x * 480.f + 240, y * 480.f + 240}, c.root.Id());
                     ground.renderHalfSize = {420, 230};
-                    ground.draw = [this](const Actor& actor)
+                    const Vec2 p = ground.position;
+                    bool paved = false;
+                    for (int town = 0; town < VillageLayout::Count; ++town)
                     {
-                        const Vec2 p = actor.position;
-                        bool paved = false;
-                        for (int town = 0; town < VillageLayout::Count; ++town)
-                        {
-                            const Vec2 d = p - VillageLayout::Center(town);
-                            paved = paved || (std::abs(d.x) < 280 && std::abs(d.y) < 1200) ||
-                                    (std::abs(d.y) < 280 && std::abs(d.x) < 1200);
-                        }
+                        const Vec2 d = p - VillageLayout::Center(town);
+                        paved = paved || (std::abs(d.x) < 280 && std::abs(d.y) < 1200) ||
+                                (std::abs(d.y) < 280 && std::abs(d.x) < 1200);
+                    }
+                    const int town = VillageLayout::Find(p);
+                    const std::string model = paved       ? "Terrain_Stone"
+                                              : town == 4 ? "Terrain_AshSoil"
+                                                          : "Terrain_Meadow";
+                    const Color tone = town >= 0 ? VillageLayout::Tone(town) : Color(.85f, .95f, .85f);
+                    const Color tint(.65f + tone.r * .35f, .65f + tone.g * .35f, .65f + tone.b * .35f);
+                    ground.draw = [this, model, tint](const Actor& actor)
+                    {
                         ResourcePose pose;
                         pose.shadow = false;
                         pose.seconds = c.time;
-                        c.renderer.Mesh(paved ? "Terrain_Stone" : "Terrain_Meadow", Project(p), pose);
+                        pose.tint = tint;
+                        c.renderer.Mesh(model, Project(actor.position), pose);
                     };
                 }
             }
@@ -76,6 +83,19 @@ namespace
             for (int town = 0; town < VillageLayout::Count; ++town)
             {
                 tone = VillageLayout::Tone(town);
+                Actor& plaza =
+                    c.scene.Create("Village.Plaza", ActorLayer::GroundDetail, VillageLayout::Center(town), c.root.Id());
+                plaza.renderHalfSize = {340, 180};
+                const Color plazaTone = tone;
+                plaza.draw = [this, plazaTone](const Actor& actor)
+                {
+                    ResourcePose pose;
+                    pose.units = 32;
+                    pose.height = 8;
+                    pose.shadow = false;
+                    pose.tint = plazaTone;
+                    c.renderer.Mesh("Terrain_Stone", Project(actor.position), pose);
+                };
                 Road(VillageLayout::Command(town), VillageLayout::Center(town));
                 Road(VillageLayout::Scout(town), VillageLayout::Center(town));
                 Road(VillageLayout::Medical(town), VillageLayout::Center(town));

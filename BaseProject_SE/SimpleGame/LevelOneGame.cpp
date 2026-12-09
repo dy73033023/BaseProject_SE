@@ -154,6 +154,7 @@ void LevelOneGame::Reset()
     journalOpen = shopOpen = mapOpen = craftOpen = false;
     shopkeeper = 0;
     activities = WorldActivities{};
+    trackedActivity = 0;
     paused = statsOpen = dead = completed = false;
     ClearInput();
 
@@ -434,6 +435,11 @@ void LevelOneGame::Key(unsigned char key, bool down)
     else if (key == 'e')
     {
         Interact();
+    }
+    else if (key == 't')
+    {
+        trackedActivity = (trackedActivity + 1) % 4;
+        Notify(L"추적 목표 변경 · T로 의뢰/마을 탐험 선택 · Tab에서 세부 목표 확인");
     }
     else if (key == 'g')
     {
@@ -1273,6 +1279,8 @@ void LevelOneGame::DrawHud()
                             std::to_wstring(SecuredOutposts()) + L" / " + std::to_wstring(outposts.size()),
                   Gold, .7f);
 
+    DrawObjectiveGuide();
+
     renderer.Rect(1088, 12, 164, 187, Color(.018f, .03f, .03f, .96f));
     renderer.Rect(1088, 12, 164, 2, Gold.Shade(.6f));
     renderer.Text(1101, 173, definition.safeVillage ? L"마을 시설 / 출격장" : L"전장 생체 신호", Muted, .62f);
@@ -1315,7 +1323,7 @@ void LevelOneGame::DrawHud()
     renderer.Rect(535, 653, 1, 42, Color(.25f, .31f, .28f));
     renderer.Rect(970, 653, 1, 42, Color(.25f, .31f, .28f));
     renderer.Text(990, 653, L"타이투스", Gold, .9f);
-    renderer.Text(990, 684, L"볼터 · 전투 준비", Muted, .62f);
+    renderer.Text(990, 684, L"마을 F5 기록 · F9 복원", Muted, .62f);
     renderer.Text(38, 653, L"체력 " + std::to_wstring(int(health)) + L" / " + std::to_wstring(int(MaximumHealth())),
                   White, .8f);
     renderer.Rect(38, 685, 230, 7, Color(.18f, .12f, .12f));
@@ -1344,7 +1352,7 @@ void LevelOneGame::DrawHud()
     }
     renderer.Text(38, 750,
                   L"WASD 이동 · 마우스 사격 · F 근접 · C 패링 · Space 회피 · E 상호작용 · G 수류탄 · R 재장전 · I "
-                  L"능력치 · Tab 의뢰 수첩",
+                  L"능력치 · Tab 수첩 · T 목표",
                   Muted, .65f);
 
     if (toastTime > 0)

@@ -3,6 +3,7 @@
 #include "../GameSession.h"
 #include <stdexcept>
 #include <cmath>
+#include <fstream>
 
 // Exercise the public input path on both real maps; fixture access only arranges combat situations.
 struct GameplayContractTests
@@ -160,6 +161,19 @@ struct GameplayContractTests
     {
         GameSession session(renderer, false);
         auto& village = session.village;
+        Require(village.CurrentGuide().located, "Initial quest has no contact marker");
+        village.trackedActivity = 3;
+        Require(village.CurrentGuide().located, "Undiscovered towns have no exploration marker");
+        village.activities.discovered.fill(true);
+        Require(!village.CurrentGuide().located, "Completed exploration still points at a town");
+        village.activities.discovered.fill(false);
+        village.trackedActivity = 0;
+        village.activities.Accept(0, 0);
+        village.kills = 8;
+        Require(village.CurrentGuide().detail.find(L"보상 수령") != std::wstring::npos,
+                "Completed quest did not switch to report guidance");
+        village.activities = WorldActivities{};
+        village.kills = 0;
         Require(village.definition.safeVillage && village.map.Width == 155, "Game does not start in the expanded town");
         Require(village.npcs.size() == 100 && village.enemies.size() == 100, "Town population/safety contract differs");
         Require(village.navigation.Reachable(village.transportPosition), "Town transport is inaccessible");
@@ -278,6 +292,69 @@ struct GameplayContractTests
         session.Update(.02f);
         Require(session.inBattle && battle.seed == battleSeed && battle.activities.salvage == 5,
                 "Re-entry regenerated the battlefield or lost inventory");
+    }
+
+    static void VerifyPersistence(Renderer& renderer)
+    {
+        GameSession session(renderer, false);
+        wchar_t directory[MAX_PATH] = {}, file[MAX_PATH] = {};
+        GetTempPathW(MAX_PATH, directory);
+        Require(GetTempFileNameW(directory, L"kgs", 0, file) != 0, "Cannot create session fixture");
+        session.recordPath = file;
+        session.persistence = true;
+
+        struct Cleanup
+        {
+            bool& enabled;
+            std::wstring path;
+
+            ~Cleanup()
+            {
+                enabled = false;
+                DeleteFileW(path.c_str());
+                DeleteFileW((path + L".bak").c_str());
+                DeleteFileW((path + L".tmp").c_str());
+            }
+        } cleanup{session.persistence, file};
+
+        session.Update(.02f);
+        session.village.player = VillageLayout::Center(2);
+        session.Update(.02f);
+        session.village.activities.credits = 123;
+        session.village.activities.salvage = 4;
+        session.Key(128, true);
+        session.Key(128, false);
+        CheckpointRecord saved{};
+        bool recovered = false;
+        Require(CheckpointStore::Load(file, saved, recovered) && saved.town == 2, "F5 did not save the current town");
+        session.village.activities.credits = 999;
+        session.village.RestoreTown(0);
+        session.Key(129, true);
+        session.Key(129, false);
+        Require(session.village.activities.credits == 123 && session.village.activities.salvage == 4 &&
+                    session.village.RecordTown() == 2,
+                "F9 did not restore shared progress and town");
+        session.village.player = (VillageLayout::Center(0) + VillageLayout::Center(1)) * .5f;
+        session.village.activities.credits = 999;
+        session.Key(128, true);
+        session.Key(128, false);
+        Require(CheckpointStore::Load(file, saved, recovered) && saved.progress.activities.credits == 123,
+                "Wilderness save overwrote a valid safe checkpoint");
+        session.village.RestoreTown(2);
+        {
+            std::ofstream broken(file, std::ios::binary | std::ios::trunc);
+            broken << "bad";
+        }
+        session.Key(129, true);
+        session.Key(129, false);
+        Require(!session.autosaveEnabled && session.village.activities.credits == 999,
+                "Invalid session record changed live state or enabled automatic overwrite");
+        session.Update(31.f);
+        Require(!CheckpointStore::Load(file, saved, recovered), "Autosave overwrote a corrupt record");
+        session.Key(128, true);
+        session.Key(128, false);
+        Require(CheckpointStore::Load(file, saved, recovered) && saved.progress.activities.credits == 999,
+                "Explicit save did not recover from an invalid record");
     }
 
     static void VerifyOpenWorldActivities(LevelOneGame& game)

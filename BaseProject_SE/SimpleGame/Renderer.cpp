@@ -219,6 +219,8 @@ Vec2 Renderer::MousePosition(int x, int y) const
 
 void Renderer::Begin()
 {
+    if (resourceMeshes)
+        resourceMeshes->InvalidateBindings();
     PROFILE_SCOPE("render.begin");
     BeginGpuProfile();
     const auto now = std::chrono::steady_clock::now();
@@ -375,6 +377,8 @@ void Renderer::Flush()
     if (vertices.empty())
         return;
     StampVertices();
+    if (resourceMeshes)
+        resourceMeshes->InvalidateBindings();
     glUseProgram(program);
     glBindVertexArray(vao);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
@@ -565,6 +569,8 @@ bool Renderer::CreateTargets()
 
 void Renderer::SetTime(float time)
 {
+    if (resourceMeshes)
+        resourceMeshes->InvalidateBindings();
     Flush();
     glUseProgram(program);
     glUniform1f(clockLocation, time);
@@ -576,12 +582,16 @@ void Renderer::SetScreenOffset(Vec2 offset)
         return;
     Flush();
     screenOffset = offset;
+    if (resourceMeshes)
+        resourceMeshes->InvalidateBindings();
     glUseProgram(program);
     glUniform2f(screenOffsetLocation, offset.x, offset.y);
 }
 
 void Renderer::Fullscreen(GLuint source, GLuint bloom, int effect, Vec2 direction, float time, float injury)
 {
+    if (resourceMeshes)
+        resourceMeshes->InvalidateBindings();
     PROFILE_SCOPE("render.postprocess_pass");
     glUseProgram(postProgram);
     glBindVertexArray(vao);

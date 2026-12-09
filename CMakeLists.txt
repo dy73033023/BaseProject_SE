@@ -39,7 +39,7 @@ target_link_libraries(GamePlatform PUBLIC GameGlew glfw user32 gdi32 shell32)
 
 set(GAME_CORE
     Actor.cpp SceneGraph.cpp Renderer.cpp ResourceMeshes.cpp WindowsFont.cpp CheckpointStore.cpp
-    LevelOneGame.cpp LevelOneNpcs.cpp LevelOneActivities.cpp VillageEnvironment.cpp
+    LevelOneGame.cpp LevelOneNpcs.cpp LevelOneActivities.cpp MissionGuide.cpp VillageEnvironment.cpp
     WorldTravel.cpp RegionPopulation.cpp LevelMap.cpp NavigationGrid.cpp ModelCache.cpp)
 list(TRANSFORM GAME_CORE PREPEND "${GAME}/")
 add_library(GameCore STATIC ${GAME_CORE})
