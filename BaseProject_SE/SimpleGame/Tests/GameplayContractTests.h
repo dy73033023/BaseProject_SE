@@ -23,6 +23,7 @@ struct GameplayContractTests
     static void Verify(LevelOneGame& game)
     {
         game.Reset();
+        VerifyCombatFeedback(game);
         Require(game.magazine == 24 && game.reserve == 144 && game.grenades == 3, "Starting equipment differs");
         Require(!game.map.Floors().empty(), "No reachable spawn cells");
         Require(game.npcs.size() == 0, "Civilian NPCs leaked into the battlefield");
@@ -139,6 +140,36 @@ struct GameplayContractTests
         game.ApplyProgress(saved, false);
         Require(game.items.size() == 0 && game.outposts[0].secured,
                 "Exploration restore replayed a cache or relay reward");
+    }
+
+    static void VerifyCombatFeedback(LevelOneGame& game)
+    {
+        LevelOneGame::Enemy target;
+        target.position = game.player;
+        game.Hit(target, 12);
+        Require(target.health == 53 && game.hitReadouts[0].damage == 12 && !game.hitReadouts[0].lethal &&
+                    !game.hitConfirmLethal,
+                "Nonlethal hit feedback differs from actual damage");
+        const int kills = game.kills;
+        game.Hit(target, 1000);
+        Require(game.hitReadouts[1].damage == 53 && game.hitReadouts[1].lethal && game.hitConfirmLethal &&
+                    game.kills == kills + 1,
+                "Lethal feedback did not clamp overkill or confirm kill");
+        const size_t cursor = game.nextHitReadout;
+        game.Hit(target, 1000);
+        Require(game.nextHitReadout == cursor && game.kills == kills + 1,
+                "Dead target emitted duplicate hit or reward");
+        target.health = 10000;
+        for (int index = 0; index < 100; ++index)
+            game.Hit(target, 1);
+        Require(game.nextHitReadout < game.hitReadouts.size() && game.hitReadouts.size() == 24,
+                "Hit feedback storage grew during sustained combat");
+        game.intro = false;
+        game.UpdateGameplay(.8f);
+        for (const auto& readout : game.hitReadouts)
+            Require(readout.remaining == 0, "Expired hit feedback remained active");
+        Require(game.hitConfirmTime == 0, "Hit confirmation did not expire");
+        game.Reset();
     }
 
     static void VerifyContracts()

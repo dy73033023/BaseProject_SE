@@ -127,3 +127,32 @@ void LevelOneGame::DrawObjectiveGuide()
     renderer.Quad(marker + Vec2(0, -8), marker + Vec2(8, 0), marker + Vec2(0, 8), marker + Vec2(-8, 0), gold);
     renderer.Text(marker.x + 13, marker.y - 8, std::to_wstring(int(distance / 48)) + L" m", gold, .6f);
 }
+
+void LevelOneGame::DrawCombatFeedback()
+{
+    PROFILE_SCOPE("render.combat_feedback");
+    if (intro || paused || dead || statsOpen || journalOpen || shopOpen || mapOpen || craftOpen)
+        return;
+    int visible = 0;
+    for (const HitReadout& readout : hitReadouts)
+    {
+        if (readout.remaining <= 0)
+            continue;
+        Vec2 screen = CameraView::ToScreen(Project(readout.position, 100));
+        screen.y -= (1.f - readout.remaining / .7f) * 32;
+        if (screen.x < 20 || screen.x > 1240 || screen.y < 240 || screen.y > 670)
+            continue;
+        const float alpha = std::min(1.f, readout.remaining / .2f);
+        const Color tint = readout.lethal ? Color(1, .69f, .27f, alpha) : Color(.94f, .96f, .9f, alpha);
+        renderer.Text(screen.x - 12, screen.y, std::to_wstring(readout.damage), tint, .65f);
+        ++visible;
+    }
+    PROFILE_COUNT("render.combat_readout_visible_count", visible);
+    if (hitConfirmTime <= 0)
+        return;
+    const Color tint = hitConfirmLethal ? Color(1, .6f, .2f) : Color(.9f, .95f, .9f);
+    for (int x : {-1, 1})
+        for (int y : {-1, 1})
+            renderer.Line(aim + Vec2(float(x * 9), float(y * 9)), aim + Vec2(float(x * 16), float(y * 16)), 2, tint);
+    renderer.Text(aim.x + 20, aim.y + 16, hitConfirmLethal ? L"처치" : L"명중", tint, .6f);
+}

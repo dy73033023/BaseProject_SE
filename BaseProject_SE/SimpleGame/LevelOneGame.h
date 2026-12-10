@@ -177,6 +177,21 @@ class LevelOneGame
 
     GuideTarget CurrentGuide() const;
     void DrawObjectiveGuide();
+
+    // Bounded primitives owned by the scene HUD, not additional world actors.
+    struct HitReadout
+    {
+        Vec2 position;
+        float remaining = 0;
+        int damage = 0;
+        bool lethal = false;
+    };
+
+    std::array<HitReadout, 24> hitReadouts{};
+    size_t nextHitReadout = 0;
+    float hitConfirmTime = 0;
+    bool hitConfirmLethal = false;
+    void DrawCombatFeedback();
     bool journalOpen = false, shopOpen = false;
     bool mapOpen = false, craftOpen = false;
     ActorId shopkeeper = 0;

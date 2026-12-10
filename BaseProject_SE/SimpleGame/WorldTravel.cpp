@@ -57,6 +57,8 @@ void LevelOneGame::ApplyProgress(const PlayerProgress& progress, bool arrival)
         reserve = std::max(72, reserve);
         grenades = std::max(1, grenades);
     }
+    hitReadouts = {};
+    hitConfirmTime = 0;
     dead = false;
     paused = statsOpen = journalOpen = shopOpen = mapOpen = craftOpen = travelRequested = false;
     reloadTime = shotCooldown = meleeCooldown = parryTime = parryCooldown = dodgeTime = dodgeCooldown = injury = 0;

@@ -150,6 +150,10 @@ void LevelOneGame::Reset()
     grenades = 3;
     time = shotCooldown = meleeCooldown = reloadTime = parryTime = parryCooldown = 0;
     dodgeTime = dodgeCooldown = damageDelay = injury = spawnTime = navigationTime = 0;
+    hitReadouts = {};
+    nextHitReadout = 0;
+    hitConfirmTime = 0;
+    hitConfirmLethal = false;
     intro = false;
     journalOpen = shopOpen = mapOpen = craftOpen = false;
     shopkeeper = 0;
@@ -288,6 +292,8 @@ void LevelOneGame::Respawn()
     grenades = std::max(grenades, 1);
     dead = false;
     damageDelay = injury = reloadTime = dodgeTime = parryTime = 0;
+    hitReadouts = {};
+    hitConfirmTime = 0;
     enemies.RemoveIf(
         [&](const Enemy& enemy)
         {
@@ -603,7 +609,16 @@ void LevelOneGame::Hit(Enemy& enemy, float damage)
         return;
     }
 
+    if (!std::isfinite(damage) || damage <= 0)
+        return;
+    const int dealt = std::max(1, int(std::ceil(std::min(damage, enemy.health))));
     enemy.health -= damage;
+    hitReadouts[nextHitReadout] = {enemy.WorldPosition(), .7f, dealt, enemy.health <= 0};
+    nextHitReadout = (nextHitReadout + 1) % hitReadouts.size();
+    // Keep a lethal confirmation visible when a blast hits several targets at once.
+    hitConfirmLethal = (hitConfirmTime > 0 && hitConfirmLethal) || enemy.health <= 0;
+    hitConfirmTime = .18f;
+    PROFILE_COUNT("combat.confirmed_hit_count", 1);
     enemy.engaged = true;
     enemy.flash = .16f;
     if (enemy.health > 0)
@@ -932,6 +947,9 @@ void LevelOneGame::UpdateGameplay(float dt)
         return;
     }
 
+    hitConfirmTime = std::max(0.f, hitConfirmTime - dt);
+    for (HitReadout& readout : hitReadouts)
+        readout.remaining = std::max(0.f, readout.remaining - dt);
     time += dt;
     damageDelay += dt;
     for (float* timer :
@@ -1280,6 +1298,7 @@ void LevelOneGame::DrawHud()
                   Gold, .7f);
 
     DrawObjectiveGuide();
+    DrawCombatFeedback();
 
     renderer.Rect(1088, 12, 164, 187, Color(.018f, .03f, .03f, .96f));
     renderer.Rect(1088, 12, 164, 2, Gold.Shade(.6f));
