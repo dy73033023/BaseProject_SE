@@ -245,6 +245,7 @@ class LevelOneGame
     void Melee();
     void ThrowGrenade();
     void Interact();
+    bool CanAcquire(const Item& item) const;
     void Hit(Enemy& enemy, float damage);
     void Damage(float damage);
     void GainExperience(int amount);

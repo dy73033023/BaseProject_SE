@@ -111,6 +111,9 @@ int main(int argc, char** argv)
     GameplayContractTests::PrepareFeedbackCapture(level);
     level.Draw();
     Capture(prefix + "-combat.bmp");
+    GameplayContractTests::PrepareTacticalCapture(level);
+    level.Draw();
+    Capture(prefix + "-tactical.bmp");
     GameplayContractTests::VerifyOperation(level);
     GameplayContractTests::Verify(level);
     GameplayContractTests::Verify(alternate);

@@ -777,6 +777,24 @@ void LevelOneGame::ThrowGrenade()
     effects.push_back({player, target, .65f, true});
 }
 
+bool LevelOneGame::CanAcquire(const Item& item) const
+{
+    switch (item.kind)
+    {
+    case ItemKind::Health:
+        return health < MaximumHealth();
+    case ItemKind::Armor:
+        return armor < MaximumArmor();
+    case ItemKind::Ammo:
+        return reserve < 240;
+    case ItemKind::Grenade:
+        return grenades < 5;
+    case ItemKind::Salvage:
+        return true;
+    }
+    return false;
+}
+
 void LevelOneGame::Interact()
 {
     PROFILE_SCOPE("gameplay.interact");
@@ -795,21 +813,32 @@ void LevelOneGame::Interact()
     }
 
     auto nearest = items.end();
-    float distance = 95;
+    float distanceSquared = 95 * 95;
+    bool fullSupplyNearby = false;
     for (auto item = items.begin(); item != items.end(); ++item)
     {
-        const float current = Length(item->position - player);
-        if (current < distance && scene.ClearLine(player, item->position))
+        const Vec2 delta = item->WorldPosition() - player;
+        const float current = delta.x * delta.x + delta.y * delta.y;
+        if (current >= 95 * 95)
+            continue;
+        if (!CanAcquire(*item))
+        {
+            if (!fullSupplyNearby && scene.ClearLine(player, item->WorldPosition()))
+                fullSupplyNearby = true;
+            continue;
+        }
+        if (current < distanceSquared && scene.ClearLine(player, item->WorldPosition()))
         {
             nearest = item;
-            distance = current;
+            distanceSquared = current;
         }
     }
     if (nearest == items.end())
     {
         if (!InteractOutpost() && !InteractNpc())
         {
-            Notify(L"보급품, 약해진 적, 통신 거점 또는 NPC에 접근하십시오.");
+            Notify(fullSupplyNearby ? L"이미 가득 찬 보급품입니다. 필요한 품목만 회수하며 보급품은 바닥에 남습니다."
+                                    : L"보급품, 약해진 적, 통신 거점 또는 NPC에 접근하십시오.");
         }
         return;
     }
@@ -850,6 +879,7 @@ void LevelOneGame::Interact()
 
     if (acquired)
     {
+        PROFILE_COUNT("economy.pickup_acquired_count", 1);
         if (nearest->cacheIndex >= 0 && nearest->cacheIndex < int(activities.recoveredCaches.size()))
             activities.recoveredCaches[nearest->cacheIndex] = true;
         items.erase(nearest);
@@ -1122,7 +1152,10 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
         renderer.Mesh(supplies[kind], screen, pose);
         if (Length(item.position - player) < 95 && scene.ClearLine(player, item.position))
         {
-            renderer.Text(screen.x - 34, screen.y - 48, std::wstring(L"E · ") + names[kind], White, .65f);
+            const bool available = CanAcquire(item);
+            renderer.Text(screen.x - 34, screen.y - 48,
+                          available ? std::wstring(L"E · ") + names[kind] : std::wstring(names[kind]) + L" · 가득 참",
+                          available ? White : Muted, .65f);
         }
     }
     else if (kind == 2)
@@ -1139,7 +1172,7 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
         pose.seconds = time + float(enemy.Id() % 17) * .11f;
         const bool idle = enemy.stagger > 0 || (definition.linkedVillages && !enemy.engaged);
         pose.clip = idle ? "Q_Idle" : "Q_Run";
-        if (enemy.windup > 0)
+        if (enemy.windup > 0 && enemy.stagger <= 0)
         {
             pose.clip = "Q_Attack_Scythe_Bite";
             const float duration = enemy.elite ? .7f : .55f;
@@ -1150,20 +1183,39 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
                       pose);
         renderer.Rect(screen.x - 25, screen.y - 86, 50, 4, Color(.15f, .1f, .1f));
         renderer.Rect(screen.x - 25, screen.y - 86, 50 * enemy.health / enemy.maximumHealth, 4, Color(.7f, .2f, .12f));
-        if (enemy.windup > 0)
+        if (enemy.windup > 0 && enemy.stagger <= 0)
         {
+            PROFILE_SCOPE("render.attack_telegraph");
+            static const std::array<Vec2, 25> ring = []
+            {
+                std::array<Vec2, 25> points{};
+                for (int segment = 0; segment <= 24; ++segment)
+                {
+                    const float angle = segment * 6.2831853f / 24 - 1.5707963f;
+                    points[segment] = {std::cos(angle) * 37, std::sin(angle) * 17};
+                }
+                return points;
+            }();
+            const float duration = enemy.elite ? .7f : .55f;
+            const float progress = std::max(0.f, std::min(1.f, 1.f - enemy.windup / duration));
+            const Color active = progress > .75f ? Color(1.5f, .3f, .12f, .95f) : Color(1.2f, .78f, .18f, .9f);
             for (int segment = 0; segment < 24; ++segment)
             {
-                const float a = segment * 6.2831853f / 24;
-                const float b = (segment + 1) * 6.2831853f / 24;
-                renderer.Line(screen + Vec2(std::cos(a) * 37, std::sin(a) * 17),
-                              screen + Vec2(std::cos(b) * 37, std::sin(b) * 17), 1.5f, Color(1.2f, .4f, .08f, .8f));
+                const Vec2 from = screen + ring[segment], to = screen + ring[segment + 1];
+                renderer.Line(from, to, 1.5f, Color(.6f, .24f, .12f, .45f));
+                const float fill = std::min(1.f, progress * 24 - segment);
+                if (fill > 0)
+                    renderer.Line(from, from + (to - from) * fill, 3, active);
             }
-            renderer.Text(screen.x - 25, screen.y - 113, L"공격!", Gold, .7f);
+            renderer.Text(screen.x - 30, screen.y - 113, progress > .75f ? L"공격 임박" : L"공격 준비", active, .65f);
         }
         else if (enemy.health <= enemy.maximumHealth * .3f)
         {
             renderer.Text(screen.x - 29, screen.y - 110, L"E 처형", Gold, .7f);
+        }
+        else if (enemy.stagger > 0)
+        {
+            renderer.Text(screen.x - 20, screen.y - 110, L"경직", Color(.45f, .8f, 1), .65f);
         }
     }
     else if (kind == 4)

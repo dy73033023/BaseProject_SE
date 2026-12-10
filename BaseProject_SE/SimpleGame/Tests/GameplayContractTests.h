@@ -45,6 +45,8 @@ struct GameplayContractTests
             }
         }
         const Vec2 origin = game.player;
+        VerifyPickupSelection(game);
+        VerifyDefensiveTiming(game);
         for (unsigned char key : {'w', 'a', 's', 'd'})
         {
             game.player = origin;
@@ -143,6 +145,53 @@ struct GameplayContractTests
                 "Exploration restore replayed a cache or relay reward");
     }
 
+    static void VerifyPickupSelection(LevelOneGame& game)
+    {
+        game.items.push_back({game.player, LevelOneGame::ItemKind::Health});
+        game.items.push_back({game.player, LevelOneGame::ItemKind::Ammo});
+        auto& salvage = game.items.push_back({game.player, LevelOneGame::ItemKind::Salvage});
+        salvage.cacheIndex = 3;
+        Press(game, 'e');
+        Require(game.reserve == 192 && game.items.size() == 2 && game.health == game.MaximumHealth(),
+                "Full medical supply blocked overlapping ammunition pickup");
+        Press(game, 'e');
+        Require(game.activities.salvage == 1 && game.activities.credits == 5 && game.activities.recoveredCaches[3] &&
+                    game.items.size() == 1 && game.items[0].kind == LevelOneGame::ItemKind::Health,
+                "Full supply blocked salvage or consumed the unavailable supply");
+        Require(!game.CanAcquire(game.items[0]), "Full medical supply was marked usable");
+        game.items.clear();
+        game.activities = WorldActivities{};
+        game.reserve = 144;
+    }
+
+    static void VerifyDefensiveTiming(LevelOneGame& game)
+    {
+        LevelOneGame::Enemy target;
+        target.position = game.player;
+        target.windup = .1f;
+        auto& parried = game.enemies.push_back(target);
+        game.parryTime = .2f;
+        game.armor = 0;
+        game.UpdateEnemies(.11f);
+        Require(parried.stagger > 1 && parried.health == 43 && game.armor == 12 && game.health == 100,
+                "Parry damage, stagger or armor recovery changed");
+        game.enemies.clear();
+        game.parryTime = 0;
+        game.armor = 100;
+        game.enemies.push_back(target);
+        game.UpdateEnemies(.11f);
+        Require(game.armor == 82 && game.health == 100, "Normal attack timing or damage changed");
+        game.enemies.clear();
+        game.armor = 100;
+        game.dodgeTime = .2f;
+        game.enemies.push_back(target);
+        game.UpdateEnemies(.11f);
+        Require(game.armor == 100 && game.health == 100, "Dodge did not preserve immunity");
+        game.enemies.clear();
+        game.dodgeTime = game.injury = game.hitConfirmTime = 0;
+        game.hitReadouts = {};
+    }
+
     static void VerifyCombatFeedback(LevelOneGame& game)
     {
         LevelOneGame::Enemy target;
@@ -221,6 +270,21 @@ struct GameplayContractTests
         target.position = game.player + Vec2(-90, 0);
         target.health = 10;
         game.Hit(target, 22);
+    }
+
+    static void PrepareTacticalCapture(LevelOneGame& game)
+    {
+        game.enemies.clear();
+        LevelOneGame::Enemy target;
+        target.position = game.player + Vec2(-130, 100);
+        target.windup = .4f;
+        game.enemies.push_back(target);
+        target.position = game.player + Vec2(160, 0);
+        target.windup = .09f;
+        game.enemies.push_back(target);
+        target.position = game.player + Vec2(20, -150);
+        target.stagger = 1;
+        game.enemies.push_back(target);
     }
 
     static void PrepareMapCapture(LevelOneGame& game)

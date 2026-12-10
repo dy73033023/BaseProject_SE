@@ -138,7 +138,8 @@ void LevelOneGame::DrawCombatFeedback()
     {
         if (readout.remaining <= 0)
             continue;
-        Vec2 screen = CameraView::ToScreen(Project(readout.position, 100));
+        // Keep damage numbers above health bars and attack/execute labels.
+        Vec2 screen = CameraView::ToScreen(Project(readout.position, 142));
         screen.y -= (1.f - readout.remaining / .7f) * 32;
         if (screen.x < 20 || screen.x > 1240 || screen.y < 240 || screen.y > 670)
             continue;
