@@ -1,5 +1,9 @@
 ## 2026-12-10 개발 브랜치 보강 검증
 
+후속 `dev/combat-operation-20261210`: CMake Release x64 빌드와 CTest 6개 통과. 전투 피드백 검사(실제 피해/과잉 피해/사망 중복/100회 연속 타격의 24개 고정 저장소/0.7초 만료), 세 의뢰의 모든 보고 순서 6종(중복 보상 차단/완료 기록 보존/수첩 닫기)을 추가했다. 기존 콘텐츠 검사는 제거하지 않았다. `performance-combat.bmp`, `performance-operation.bmp`는 추가된 UI의 fixture 캡처이며 정상 플레이 전체 완료 증거는 아니다. 실제 이미지를 확인해 성능 표시창과 의뢰 진행도의 겹침을 해결했다. 최신 성능 수치와 실행 편차는 루트 개발계획의 후속 브랜치 항목을 따른다.
+
+최종 Visual Studio 솔루션 Debug/Release x64 빌드도 통과했다. 로그는 out/combat-debug.log, out/combat-release.log이며 기존 수치 변환 경고는 남아 있다. Win32와 다른 PC의 최종 실행은 이번 단계에서 검사하지 않았다.
+
 현재 CMake Release x64의 6개 CTest와 솔루션 Debug/Release x64 빌드가 통과했다. CheckpointTests는 체크섬·버전·수치·원자 교체·읽기 전용 백업 실패·손상 복구를 검사한다. GamePerformanceTests는 기존 콘텐츠와 더불어 실제 세션 F5/F9 복원, 안전 지역 제한, 손상 기록 보존, 목표 선택/보고 안내와 일회성 탐험 보상 복원을 검사한다. 사용자 저장 경로 대신 임시 파일을 쓰며 일반 게임 세션의 자동 기록은 검사에서 비활성화한다.
 
 원본 Resource 검사에는 반복 도로의 길이·높이·반복 정점 수 확인을 추가했으며 7개 Python 검사가 통과했다. RendererBatchTests는 캐시를 재사용하는 메시와 매번 상태를 갱신하는 참조 경로를 비교해 픽셀 차이 1/255 및 GL 오류 0을 유지했다. 기준/최종 성능과 제한 사항은 루트 오픈월드_RPG_개발계획.md를 따른다.

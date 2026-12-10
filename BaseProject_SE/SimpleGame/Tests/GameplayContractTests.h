@@ -172,6 +172,63 @@ struct GameplayContractTests
         game.Reset();
     }
 
+    static void VerifyOperation(LevelOneGame& game)
+    {
+        game.Reset();
+        std::array<int, 3> order{0, 1, 2};
+        do
+        {
+            game.activities = WorldActivities{};
+            game.kills = 0;
+            for (int index = 0; index < 3; ++index)
+                game.DiscussContract(index);
+            Require(game.trackedActivity == 2, "Accepted quest was not selected for tracking");
+            game.kills = 8;
+            game.activities.salvage = 5;
+            game.activities.securedRelays = 3;
+            const int experience = game.totalExperience;
+            for (int step = 0; step < 3; ++step)
+            {
+                game.DiscussContract(order[step]);
+                Require(game.activities.ReportedCount() == step + 1 && game.journalOpen == (step == 2),
+                        "Operation debrief opened before all reports or did not open at completion");
+            }
+            Require(game.activities.Finished() && game.activities.credits == 240 &&
+                        game.totalExperience == experience + 375 && game.activities.salvage == 0 && !game.firing,
+                    "Operation changed rewards, supply cost or input safety");
+            const auto progress = game.CaptureProgress();
+            game.ApplyProgress(progress, true);
+            Require(game.activities.ReportedCount() == 3 && game.activities.Finished(),
+                    "Travel lost the completed operation record");
+            game.journalOpen = true;
+            Press(game, 9);
+            Require(!game.journalOpen && !game.paused, "Debrief cannot return to free exploration");
+            game.DiscussContract(2);
+            Require(game.activities.credits == 240 && game.totalExperience == experience + 375 && !game.journalOpen,
+                    "Repeated report duplicated rewards or completion modal");
+        } while (std::next_permutation(order.begin(), order.end()));
+        game.Reset();
+    }
+
+    static void PrepareFeedbackCapture(LevelOneGame& game)
+    {
+        game.intro = game.dead = game.paused = false;
+        game.camera = game.player;
+        LevelOneGame::Enemy target;
+        target.position = game.player + Vec2(120, 0);
+        game.Hit(target, 22);
+        target.position = game.player + Vec2(-90, 0);
+        target.health = 10;
+        game.Hit(target, 22);
+    }
+
+    static void PrepareOperationCapture(LevelOneGame& game)
+    {
+        for (auto& contract : game.activities.contracts)
+            contract.accepted = contract.claimed = true;
+        game.journalOpen = true;
+    }
+
     static void VerifyContracts()
     {
         WorldActivities activity;

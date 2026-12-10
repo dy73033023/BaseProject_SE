@@ -108,12 +108,19 @@ int main(int argc, char** argv)
     Measure(level, renderer, prefix + "-level");
     LevelOneGame alternate(renderer, 9101426);
     Measure(alternate, renderer, prefix + "-alternate");
+    GameplayContractTests::PrepareFeedbackCapture(level);
+    level.Draw();
+    Capture(prefix + "-combat.bmp");
+    GameplayContractTests::VerifyOperation(level);
     GameplayContractTests::Verify(level);
     GameplayContractTests::Verify(alternate);
     GameplayContractTests::VerifyVillage(renderer);
     GameplayContractTests::VerifyPersistence(renderer);
     LevelOneGame village(renderer, 401021, MakeVillageDefinition());
     Measure(village, renderer, prefix + "-village");
+    GameplayContractTests::PrepareOperationCapture(village);
+    village.Draw();
+    Capture(prefix + "-operation.bmp");
     std::cout << "Shared gameplay contract: passed on two open-world seeds\n";
     return glGetError() == GL_NO_ERROR ? 0 : 1;
 }

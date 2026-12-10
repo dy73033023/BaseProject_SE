@@ -282,13 +282,13 @@ void Renderer::End()
     hasCompletedFrame = true;
 }
 
-void Renderer::DrawFrameStats()
+void Renderer::DrawFrameStats(Vec2 origin)
 {
     const std::wstring count = hasCompletedFrame ? std::to_wstring(LastFrameDrawCalls()) : L"--";
-    Rect(850, 208, 400, 58, {.02f, .035f, .04f, .88f});
-    Rect(850, 208, 3, 58, {.93f, .71f, .35f, 1});
-    Text(862, 214, L"직전 프레임 Draw Call: " + count, {.85f, .88f, .83f, 1}, .64f);
-    Text(862, 238, frameTimingText, {.75f, .83f, .8f, 1}, .64f);
+    Rect(origin.x, origin.y, 400, 58, {.02f, .035f, .04f, .88f});
+    Rect(origin.x, origin.y, 3, 58, {.93f, .71f, .35f, 1});
+    Text(origin.x + 12, origin.y + 6, L"직전 프레임 Draw Call: " + count, {.85f, .88f, .83f, 1}, .64f);
+    Text(origin.x + 12, origin.y + 30, frameTimingText, {.75f, .83f, .8f, 1}, .64f);
 }
 
 void Renderer::SubmitTriangles(GLsizei count, GLint first)

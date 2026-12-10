@@ -75,7 +75,8 @@ void LevelOneGame::DiscussContract(int index)
     if (!contract.accepted)
     {
         activities.Accept(index, kills);
-        Notify(std::wstring(L"의뢰 수락 · ") + WorldActivities::Title(index) + L" · Tab 수첩에서 목표 확인");
+        trackedActivity = index;
+        Notify(std::wstring(L"의뢰 수락 · ") + WorldActivities::Title(index) + L" · T 목표 전환 / Tab 작전 기록");
         return;
     }
     const int reward = activities.Claim(index, kills, activities.securedRelays, 3);
@@ -85,6 +86,13 @@ void LevelOneGame::DiscussContract(int index)
         Notify(activities.Finished() ? L"변경 작전 완료 · 보급과 통신이 돌아왔습니다. 자유 탐험을 계속할 수 있습니다."
                                      : std::wstring(L"의뢰 완료 · 경험치 ") + std::to_wstring(reward) +
                                            L" / 보급 증서 " + std::to_wstring(60 + index * 20) + L" 획득");
+        PROFILE_COUNT("quest.reported_count", activities.ReportedCount());
+        if (activities.Finished())
+        {
+            journalOpen = true;
+            ClearInput();
+            PROFILE_COUNT("quest.operation_completed_count", 1);
+        }
     }
     else if (contract.claimed)
     {
@@ -192,6 +200,9 @@ void LevelOneGame::DrawActivityPanel()
                               WorldActivities::Contact(index),
                           gold, .9f);
             renderer.Text(170, y + 32, objectives[index], white, .78f);
+            renderer.Text(170, y + 58,
+                          contract.claimed ? WorldActivities::Outcome(index) : WorldActivities::Purpose(index),
+                          contract.claimed ? Color(.45f, .8f, .68f) : muted, .63f);
             renderer.Text(940, y,
                           std::to_wstring(
                               contract.accepted ? activities.Progress(index, kills, activities.securedRelays, 3) : 0) +
@@ -204,7 +215,16 @@ void LevelOneGame::DrawActivityPanel()
                 std::to_wstring(activities.bountiesCompleted) +
                 (activities.bountyAccepted ? L"회 · 경비병에게 보고" : L"회 · 첫 토벌 완료 후 경비병에게 수락"),
             muted, .72f);
-        renderer.Text(170, 553, L"M 지역 지도 · B 제작·휴식 · I 능력치 · 마을에서 F5 기록 / F9 복원", muted, .7f);
+        renderer.Rect(160, 552, 960, 46, Color(.06f, .10f, .10f));
+        renderer.Text(170, 559,
+                      L"보고 " + std::to_wstring(activities.ReportedCount()) + L" / 3 · " +
+                          activities.OperationSummary(),
+                      gold, .67f);
+        renderer.Text(170, 580,
+                      activities.Finished()
+                          ? L"수첩을 닫고 자유 탐험 계속 · T 마을 탐험 / 경비병 E 반복 토벌 / F5 기록"
+                          : L"목표 달성 후 담당 주민에게 E 보고 · T 추적 전환 · M 지도 · F5 거점 기록",
+                      muted, .6f);
     }
     renderer.Text(170, 610, craftOpen ? L"B / Esc · 닫기" : L"Tab / J / Esc · 닫기", gold, .85f);
 }

@@ -77,7 +77,8 @@ LevelOneGame::LevelOneGame(Renderer& target, unsigned int fixedSeed, LevelDefini
     scene.Create("LevelOne.FrameStats", ActorLayer::Overlay).draw = [this](const Actor& actor)
     {
         renderer.SetScreenOffset(actor.WorldPosition());
-        renderer.DrawFrameStats();
+        const bool menuOpen = journalOpen || shopOpen || craftOpen || mapOpen || statsOpen || paused || dead;
+        renderer.DrawFrameStats(menuOpen ? Vec2(850, 20) : Vec2(850, 208));
         renderer.SetScreenOffset({});
     };
     if (this->definition.createEnvironment)
