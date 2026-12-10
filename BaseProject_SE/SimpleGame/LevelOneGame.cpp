@@ -160,6 +160,7 @@ void LevelOneGame::Reset()
     shopkeeper = 0;
     activities = WorldActivities{};
     trackedActivity = 0;
+    localMapOpen = false;
     paused = statsOpen = dead = completed = false;
     ClearInput();
 
@@ -384,6 +385,11 @@ void LevelOneGame::Key(unsigned char key, bool down)
         return;
     }
 
+    if (mapOpen && key == 'v')
+    {
+        localMapOpen = !localMapOpen;
+        return;
+    }
     if (mapOpen || craftOpen)
     {
         if (key >= '1' && key <= '5')
@@ -1301,42 +1307,7 @@ void LevelOneGame::DrawHud()
     DrawObjectiveGuide();
     DrawCombatFeedback();
 
-    renderer.Rect(1088, 12, 164, 187, Color(.018f, .03f, .03f, .96f));
-    renderer.Rect(1088, 12, 164, 2, Gold.Shade(.6f));
-    renderer.Text(1101, 173, definition.safeVillage ? L"마을 시설 / 출격장" : L"전장 생체 신호", Muted, .62f);
-    const float mini = 140.f / map.Width;
-    renderer.Rect(1100, 24, 140, 140, Color(.26f, .34f, .31f));
-    for (const auto& span : minimapWalls)
-    {
-        renderer.Rect(1100 + span.x * mini, 24 + span.y * mini, span.length * mini, mini, Color(.08f, .1f, .1f));
-    }
-    for (const Enemy& enemy : enemies)
-    {
-        renderer.Rect(1100 + enemy.position.x / map.CellSize * mini - 1,
-                      24 + enemy.position.y / map.CellSize * mini - 1, 3, 3, Color(1, .25f, .15f));
-    }
-    for (const Outpost& outpost : outposts)
-    {
-        renderer.Rect(1100 + outpost.position.x / map.CellSize * mini - 2,
-                      24 + outpost.position.y / map.CellSize * mini - 2, 5, 5,
-                      outpost.secured ? Color(.2f, .85f, .7f) : Gold);
-    }
-    for (const NpcActor& npc : npcs)
-    {
-        renderer.Rect(1100 + npc.position.x / map.CellSize * mini - 1, 24 + npc.position.y / map.CellSize * mini - 1, 2,
-                      2, Color(.4f, .8f, 1));
-    }
-    for (const Item& item : items)
-    {
-        if (item.kind == ItemKind::Salvage)
-            renderer.Rect(1100 + item.position.x / map.CellSize * mini - 1,
-                          24 + item.position.y / map.CellSize * mini - 1, 3, 3, Color(.85f, .5f, 1));
-    }
-    renderer.Ellipse({1100 + checkpoint.x / map.CellSize * mini, 24 + checkpoint.y / map.CellSize * mini}, 4, 4,
-                     Color(.3f, .7f, 1));
-    renderer.Ellipse({1100 + player.x / map.CellSize * mini, 24 + player.y / map.CellSize * mini}, 3, 3, White);
-    renderer.Rect(1100 + transportPosition.x / map.CellSize * mini - 3,
-                  24 + transportPosition.y / map.CellSize * mini - 3, 7, 7, Color(.2f, 1, 1));
+    DrawMinimap();
 
     renderer.Rect(20, 639, 1240, 144, Color(.025f, .045f, .05f, .95f));
     renderer.Rect(20, 639, 1240, 2, Gold.Shade(.5f));

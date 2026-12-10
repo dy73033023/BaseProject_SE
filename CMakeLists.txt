@@ -39,7 +39,7 @@ target_link_libraries(GamePlatform PUBLIC GameGlew glfw user32 gdi32 shell32)
 
 set(GAME_CORE
     Actor.cpp SceneGraph.cpp Renderer.cpp ResourceMeshes.cpp WindowsFont.cpp CheckpointStore.cpp
-    LevelOneGame.cpp LevelOneNpcs.cpp LevelOneActivities.cpp MissionGuide.cpp VillageEnvironment.cpp
+    LevelOneGame.cpp LevelOneNpcs.cpp LevelOneActivities.cpp MissionGuide.cpp WorldMapView.cpp VillageEnvironment.cpp
     WorldTravel.cpp RegionPopulation.cpp LevelMap.cpp NavigationGrid.cpp ModelCache.cpp)
 list(TRANSFORM GAME_CORE PREPEND "${GAME}/")
 add_library(GameCore STATIC ${GAME_CORE})
@@ -77,7 +77,8 @@ if(BUILD_TESTING)
     enable_testing()
     foreach(check IN ITEMS RendererBatchTests GamePerformanceTests SceneGraphTests ProfilerTests WindowInputTests CheckpointTests)
         add_executable(${check} "${GAME}/Tests/${check}.cpp")
-        target_compile_options(${check} PRIVATE /utf-8)
+        # Assertions are part of the test contract, including optimized Release checks.
+        target_compile_options(${check} PRIVATE /utf-8 /UNDEBUG)
         target_link_libraries(${check} PRIVATE GameCore)
         if(check STREQUAL "GamePerformanceTests")
             add_test(NAME ${check} COMMAND ${check} "$<TARGET_FILE_DIR:${check}>/performance")

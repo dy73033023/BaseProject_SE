@@ -118,6 +118,11 @@ int main(int argc, char** argv)
     GameplayContractTests::VerifyPersistence(renderer);
     LevelOneGame village(renderer, 401021, MakeVillageDefinition());
     Measure(village, renderer, prefix + "-village");
+    GameplayContractTests::PrepareMapCapture(village);
+    village.Draw();
+    Capture(prefix + "-local-map.bmp");
+    village.Key(27, true);
+    village.Key(27, false);
     GameplayContractTests::PrepareOperationCapture(village);
     village.Draw();
     Capture(prefix + "-operation.bmp");

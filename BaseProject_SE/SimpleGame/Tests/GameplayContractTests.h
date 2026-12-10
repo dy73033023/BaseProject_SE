@@ -1,6 +1,7 @@
 #pragma once
 #include "../LevelOneGame.h"
 #include "../GameSession.h"
+#include "../MapViewport.h"
 #include <stdexcept>
 #include <cmath>
 #include <fstream>
@@ -220,6 +221,12 @@ struct GameplayContractTests
         target.position = game.player + Vec2(-90, 0);
         target.health = 10;
         game.Hit(target, 22);
+    }
+
+    static void PrepareMapCapture(LevelOneGame& game)
+    {
+        game.player = game.camera = VillageLayout::Center(0);
+        game.mapOpen = game.localMapOpen = true;
     }
 
     static void PrepareOperationCapture(LevelOneGame& game)
@@ -453,6 +460,16 @@ struct GameplayContractTests
                 "Town discovery can be rewarded twice");
         Press(game, 'm');
         Require(game.mapOpen, "M did not open the region map");
+        Press(game, 'v');
+        Require(game.localMapOpen && game.mapOpen, "V did not open the local facility map");
+        const auto mapView = game.MapWindow(true, {}, {140, 140});
+        Require(mapView.Contains(game.player), "Local map lost the player");
+        int localResidents = 0;
+        for (const auto& npc : game.npcs)
+            localResidents += mapView.Contains(npc.WorldPosition()) ? 1 : 0;
+        Require(localResidents == 20, "Local map does not isolate the current town residents");
+        Press(game, 'v');
+        Require(!game.localMapOpen && game.mapOpen, "V did not restore the region map");
         Press(game, '2');
         Require(game.mapOpen && game.player.x == VillageLayout::Center(0).x, "Undiscovered town accepted fast travel");
         Press(game, 27);

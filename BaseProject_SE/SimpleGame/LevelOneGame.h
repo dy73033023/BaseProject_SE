@@ -8,6 +8,8 @@
 #include <map>
 #include <deque>
 
+struct MapViewport;
+
 class LevelOneGame
 {
   public:
@@ -220,6 +222,11 @@ class LevelOneGame
     void DiscussContract(int index);
     void BuySupply(int choice);
     void DrawActivityPanel();
+    bool localMapOpen = false;
+    MapViewport MapWindow(bool local, Vec2 origin, Vec2 extent) const;
+    void DrawMapLayer(const MapViewport& view, bool detailed);
+    void DrawMinimap();
+    void DrawLocalMapPanel();
     void DrawTravelPanel();
     void TravelToTown(int town);
     void CraftSupply(int choice);

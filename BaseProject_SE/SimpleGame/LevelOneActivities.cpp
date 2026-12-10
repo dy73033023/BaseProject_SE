@@ -302,7 +302,16 @@ void LevelOneGame::DrawTravelPanel()
     renderer.Rect(0, 0, 1280, 800, Color(0, 0, 0, .75f));
     renderer.Rect(110, 95, 1060, 610, Color(.035f, .055f, .06f, .98f));
     renderer.Rect(110, 95, 1060, 3, gold);
-    renderer.Text(140, 120, L"변경 수송망 · 탐험과 마을 발견", gold, 1.1f);
+    renderer.Text(140, 120, localMapOpen ? L"주변 상세 지도 · 주민과 시설" : L"변경 수송망 · 탐험과 마을 발견", gold,
+                  1.1f);
+    if (localMapOpen)
+    {
+        DrawLocalMapPanel();
+        renderer.Text(140, 630, L"V: 전체 수송망 / 주변 상세 전환 · 1~5: 기존 빠른 이동 · M / Esc: 닫기", gold, .7f);
+        renderer.Text(140, 670, L"표시는 관측된 실제 위치입니다. 시설에 접근해 E로 대화·보급·치료를 이용하십시오.",
+                      muted, .7f);
+        return;
+    }
     const auto point = [](Vec2 p)
     {
         return Vec2(180 + p.x / 40, 190 + p.y / 40);
@@ -330,7 +339,7 @@ void LevelOneGame::DrawTravelPanel()
     }
     else
         renderer.Text(140, 590, L"현재 공세 전장에 있습니다. 수송 관문에서 E로 마을에 귀환하십시오.", white, .75f);
-    renderer.Text(140, 630, L"안전 마을에서 1~5: 개방한 마을로 무료 이동 · M / Esc: 닫기", gold, .7f);
+    renderer.Text(140, 630, L"안전 마을에서 1~5: 빠른 이동 · V: 주변 상세 · M / Esc: 닫기", gold, .7f);
     renderer.Text(140, 670,
                   toastTime > 0 ? toast : L"직접 탐험하여 경로 개방 · F5 거점 기록 / F9 복원은 안전 마을에서 사용",
                   muted, .7f);
