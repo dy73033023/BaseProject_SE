@@ -42,6 +42,9 @@ namespace
         int relays = 0;
         for (bool secured : a.recoveredRelays)
             relays += secured ? 1 : 0;
+        for (size_t index = 0; index < a.defendedRelays.size(); ++index)
+            if (a.defendedRelays[index] && !a.recoveredRelays[index])
+                return false;
         if (a.securedRelays != relays)
             return false;
         for (const auto& contract : a.contracts)
@@ -106,8 +109,10 @@ bool CheckpointStore::Encode(const CheckpointRecord& r, std::string& bytes)
         out << value << ' ';
     for (bool value : a.recoveredCaches)
         out << value << ' ';
+    for (bool value : a.defendedRelays)
+        out << value << ' ';
     const std::string payload = out.str();
-    bytes = "KADAKU_CHECKPOINT 1\n" + std::to_string(payload.size()) + " " + std::to_string(Checksum(payload)) + "\n" +
+    bytes = "KADAKU_CHECKPOINT 2\n" + std::to_string(payload.size()) + " " + std::to_string(Checksum(payload)) + "\n" +
             payload;
     return true;
 }
@@ -121,8 +126,8 @@ bool CheckpointStore::Decode(const std::string& bytes, CheckpointRecord& record)
     std::string magic;
     unsigned int version = 0, hash = 0;
     size_t size = 0;
-    if (!(header >> magic >> version >> size >> hash) || magic != "KADAKU_CHECKPOINT" || version != 1 || size > 4000 ||
-        header.get() != '\n')
+    if (!(header >> magic >> version >> size >> hash) || magic != "KADAKU_CHECKPOINT" ||
+        (version != 1 && version != 2) || size > 4000 || header.get() != '\n')
         return false;
     const std::string payload((std::istreambuf_iterator<char>(header)), std::istreambuf_iterator<char>());
     if (payload.size() != size || Checksum(payload) != hash)
@@ -149,6 +154,11 @@ bool CheckpointStore::Decode(const std::string& bytes, CheckpointRecord& record)
     for (auto& value : a.recoveredCaches)
         if (!Boolean(in, value))
             return false;
+    // Version 1 has no defense rewards. Its existing progress remains unchanged.
+    if (version >= 2)
+        for (auto& value : a.defendedRelays)
+            if (!Boolean(in, value))
+                return false;
     in >> std::ws;
     if (!in.eof() || !Valid(next))
         return false;

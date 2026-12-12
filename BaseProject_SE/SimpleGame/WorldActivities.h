@@ -3,7 +3,7 @@
 #include <array>
 #include <string>
 
-// Per-expedition contracts, with inventory retained for the current game session.
+// Shared exploration and contract progress, retained across travel and checkpoints.
 struct WorldActivities
 {
     struct Contract
@@ -16,6 +16,7 @@ struct WorldActivities
     int credits = 0, salvage = 0, securedRelays = 0;
     std::array<bool, 5> discovered = {};
     std::array<bool, 3> recoveredRelays = {};
+    std::array<bool, 3> defendedRelays = {};
     std::array<bool, 12> recoveredCaches = {};
     bool bountyAccepted = false;
     int bountyBaseline = 0, bountiesCompleted = 0;

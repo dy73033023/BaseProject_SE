@@ -12,6 +12,15 @@ void Require(bool value, const char* message)
         throw std::runtime_error(message);
 }
 
+std::string Envelope(int version, const std::string& payload)
+{
+    unsigned int hash = 2166136261u;
+    for (unsigned char byte : payload)
+        hash = (hash ^ byte) * 16777619u;
+    return "KADAKU_CHECKPOINT " + std::to_string(version) + "\n" + std::to_string(payload.size()) + " " +
+           std::to_string(hash) + "\n" + payload;
+}
+
 int main()
 {
     wchar_t directory[MAX_PATH] = {}, filename[MAX_PATH] = {};
@@ -33,6 +42,7 @@ int main()
         p.activities.discovered[0] = true;
         p.activities.credits = 20;
         p.activities.recoveredRelays[1] = true;
+        p.activities.defendedRelays[1] = true;
         p.activities.securedRelays = 1;
         p.activities.recoveredCaches[11] = true;
         record.battleSeed = 0xffffffffu;
@@ -41,8 +51,23 @@ int main()
         CheckpointRecord decoded{};
         Require(CheckpointStore::Decode(bytes, decoded) && decoded.progress.health == p.health &&
                     decoded.battleSeed == record.battleSeed && decoded.progress.activities.recoveredCaches[11] &&
-                    decoded.progress.activities.recoveredRelays[1],
+                    decoded.progress.activities.recoveredRelays[1] && decoded.progress.activities.defendedRelays[1],
                 "Record round trip lost state");
+        const auto payloadStart = bytes.find('\n', bytes.find('\n') + 1) + 1;
+        const std::string payload = bytes.substr(payloadStart);
+        const std::string legacy = Envelope(1, payload.substr(0, payload.size() - 6));
+        Require(CheckpointStore::Decode(legacy, decoded) && decoded.progress.health == p.health &&
+                    decoded.progress.activities.credits == 20 && decoded.progress.activities.recoveredRelays[1] &&
+                    !decoded.progress.activities.defendedRelays[1],
+                "Version 1 migration lost progress or invented a defense reward");
+        Require(CheckpointStore::Decode(bytes, decoded), "Cannot restore version 2 fixture");
+        Require(!CheckpointStore::Decode(Envelope(2, payload.substr(0, payload.size() - 2)), decoded),
+                "Missing defense flags accepted with a valid checksum");
+        Require(!CheckpointStore::Decode(Envelope(2, payload + "0 "), decoded), "Trailing fields accepted");
+        p.activities.defendedRelays[0] = true;
+        Require(!CheckpointStore::Encode(record, bytes), "Unrecovered relay has a defense reward");
+        p.activities.defendedRelays[0] = false;
+        Require(CheckpointStore::Encode(record, bytes), "Cannot restore valid fixture");
         std::string damaged = bytes;
         damaged.back() ^= 1;
         Require(!CheckpointStore::Decode(damaged, decoded) && decoded.progress.health == p.health,
