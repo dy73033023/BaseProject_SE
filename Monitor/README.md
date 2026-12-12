@@ -22,6 +22,8 @@ Visual Studio에서 빌드 후 F5/Ctrl+F5로 실행하면 모니터 파일을 �
 
 ## 게임과 JSON 계약
 
+2026-12-12 선택형 거점 방어: 월드의 `exploration.relay_defense`에 `active`, `slot`(0~2, 비활성 -1), `held_seconds`, `remaining_seconds`, `kill_count`, `completed_count`를 추가한다. 진행 중 작전은 일시 상태이고 완료 수만 거점 기록에 보존한다. 기존 NPC 우선 화면과 읽기 전용 관측 범위는 유지하며, 이 부가 객체를 별도 웹 제어 명령으로 사용하지 않는다. 비활성일 때 remaining_seconds는 0이다.
+
 C++ 메인 스레드에서 읽은 스냅샷을 별도 쓰기 스레드가 실행 파일 옆 `Monitor/world-state.json`에 임시 파일 후 원자 교체한다. 단일 최신 스냅샷만 유지한다. 웹 조회는 `GET /api/state`, 다른 프로젝트의 JSON 수신은 `POST /api/snapshot`이다. `Content-Type: application/json`으로 전체 스냅샷을 보내며 부분 변경 메시지가 아니다. 허용 Host/Origin은 동일한 로컬 주소로 제한한다.
 
 필수 최상위 필드: `schema_version:1`, `type:"world_snapshot"`, `source_id`, `session_id`, 증가하는 `sequence`, `captured_at_unix_ms`, `worlds`.

@@ -72,6 +72,21 @@ struct WorldActivities
                                  }));
     }
 
+    int DefenseCount() const
+    {
+        return int(std::count(defendedRelays.begin(), defendedRelays.end(), true));
+    }
+
+    bool ClaimDefense(int slot)
+    {
+        if (slot < 0 || slot >= int(defendedRelays.size()) || !recoveredRelays[slot] || defendedRelays[slot])
+            return false;
+        defendedRelays[slot] = true;
+        credits += 50;
+        salvage += 2;
+        return true;
+    }
+
     const wchar_t* OperationSummary() const
     {
         return Finished()            ? L"변경 작전 완료 · 경계 지원, 물자 전달, 통신 복구를 모두 보고했습니다."

@@ -300,6 +300,121 @@ struct GameplayContractTests
         game.journalOpen = true;
     }
 
+    static void VerifyRelayDefense(LevelOneGame& game)
+    {
+        game.Reset();
+        game.enemies.clear();
+        game.items.clear();
+        auto& first = game.outposts[0];
+        game.player = game.camera = first.WorldPosition();
+        Require(!game.StartRelayDefense(first, 0), "Unrepaired relay accepted a defense");
+        Press(game, 'e');
+        Require(first.secured && game.activities.recoveredRelays[0], "E did not repair the defense prerequisite");
+        game.kills = 50;
+        Press(game, 'e');
+        Require(game.relayDefense.Active() && game.relayDefense.anchor == first.Id() && game.RelayDefenseKills() == 0 &&
+                    game.enemies.size() <= 56,
+                "E did not start defense safely or counted earlier kills");
+        const ActorId anchor = game.relayDefense.anchor;
+        Require(!game.StartRelayDefense(first, 0) && game.relayDefense.anchor == anchor,
+                "Duplicate activation restarted an active defense");
+        Require(game.CurrentGuide().located && game.CurrentGuide().position.x == first.WorldPosition().x,
+                "Defense did not override the objective marker");
+        Require(game.MonitorSnapshot(true).find("\"relay_defense\":{\"active\":true") != std::string::npos,
+                "Monitor omitted the active defense");
+        game.enemies.clear();
+        for (int step = 0; step < 320; ++step)
+            game.UpdateRelayDefense(.1f);
+        Require(game.relayDefense.Active() && game.activities.credits == 0,
+                "Holding alone awarded a defense without required kills");
+        game.kills += 5;
+        game.UpdateRelayDefense(.1f);
+        Require(game.relayDefense.Active(), "Five kills completed a six-kill defense");
+        LevelOneGame::Enemy victim;
+        victim.position = game.player;
+        victim.health = 1;
+        auto& enemy = game.enemies.push_back(victim);
+        game.Hit(enemy, 1);
+        const int experience = game.totalExperience;
+        game.UpdateRelayDefense(.1f);
+        Require(!game.relayDefense.Active() && game.activities.defendedRelays[0] && game.activities.credits == 50 &&
+                    game.activities.salvage == 2 && game.totalExperience == experience + 75,
+                "Defense completion reward differs");
+        game.UpdateRelayDefense(.1f);
+        Require(!game.StartRelayDefense(first, 0) && !game.activities.ClaimDefense(0) &&
+                    game.activities.credits == 50 && game.totalExperience == experience + 75,
+                "Defense completion reward can be repeated");
+        const auto saved = game.CaptureProgress();
+        game.ApplyProgress(saved, true);
+        Require(game.activities.DefenseCount() == 1 && !game.relayDefense.Active(),
+                "Travel lost defense completion or kept a temporary operation");
+        game.items.clear();
+        game.enemies.clear();
+        auto& second = game.outposts[1];
+        second.secured = game.activities.recoveredRelays[1] = true;
+        game.activities.securedRelays = 2;
+        game.player = second.WorldPosition();
+        Require(!game.StartRelayDefense(second, 0), "Mismatched relay ID and persistent slot accepted");
+        first.enabled = false;
+        Require(game.StartRelayDefense(second, 1), "Second relay cannot start an independent defense");
+        first.enabled = true;
+        game.journalOpen = true;
+        game.UpdateGameplay(.1f);
+        Require(game.relayDefense.remainingSeconds == 60 && game.relayDefense.heldSeconds == 0,
+                "Journal did not pause the defense timer");
+        game.journalOpen = false;
+        Actor& wall =
+            game.scene.Create("Defense.VisibilityFixture", ActorLayer::World, second.WorldPosition() + Vec2(50, 0));
+        game.scene.SetCollider(wall.Id(), {8, 48});
+        game.player = second.WorldPosition() + Vec2(100, 0);
+        game.UpdateRelayDefense(.1f);
+        Require(game.relayDefense.heldSeconds == 0 && game.relayDefense.outsideSeconds > 0,
+                "Defense progressed through an occluding wall");
+        game.scene.Destroy(wall.Id());
+        game.player = second.WorldPosition() + Vec2(600, 0);
+        for (int step = 0; step < 90; ++step)
+            game.UpdateRelayDefense(.1f);
+        Require(!game.relayDefense.Active() && !game.activities.defendedRelays[1] && game.activities.credits == 50,
+                "Leaving the zone did not cancel without reward");
+        game.player = second.WorldPosition();
+        Require(game.StartRelayDefense(second, 1), "Cancelled defense cannot be retried");
+        for (int step = 0; step < 620; ++step)
+            game.UpdateRelayDefense(.1f);
+        Require(!game.relayDefense.Active() && !game.activities.defendedRelays[1],
+                "Defense deadline did not expire without the kill goal");
+        Require(game.StartRelayDefense(second, 1), "Expired defense cannot be retried");
+        game.Damage(10000);
+        Require(game.dead && !game.relayDefense.Active() && !game.activities.defendedRelays[1],
+                "Death did not cancel the defense");
+        game.dead = false;
+        game.health = 100;
+        game.armor = 100;
+        Require(game.StartRelayDefense(second, 1), "Cannot arrange the travel fixture");
+        game.travelRequested = true;
+        Require(game.ConsumeTravelRequest() && !game.relayDefense.Active(), "Travel did not cancel the defense");
+        Require(game.StartRelayDefense(second, 1), "Cannot arrange the destroyed-anchor fixture");
+        game.scene.Destroy(second.Id());
+        game.UpdateRelayDefense(.1f);
+        Require(!game.relayDefense.Active() && game.activities.credits == 50,
+                "Deleted anchor retained defense state or awarded a reward");
+        game.Reset();
+    }
+
+    static void PrepareDefenseCapture(LevelOneGame& game)
+    {
+        game.Reset();
+        game.enemies.clear();
+        game.items.clear();
+        auto& outpost = game.outposts[0];
+        outpost.secured = game.activities.recoveredRelays[0] = true;
+        game.activities.securedRelays = 1;
+        game.player = game.camera = outpost.WorldPosition();
+        Require(game.StartRelayDefense(outpost, 0), "Cannot prepare the defense rendering fixture");
+        game.relayDefense.heldSeconds = 12;
+        game.relayDefense.remainingSeconds = 45;
+        game.kills = game.relayDefense.killsAtStart + 3;
+    }
+
     static void VerifyContracts()
     {
         WorldActivities activity;

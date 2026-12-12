@@ -8,6 +8,21 @@
 LevelOneGame::GuideTarget LevelOneGame::CurrentGuide() const
 {
     GuideTarget guide;
+    if (relayDefense.Active())
+    {
+        const Actor* anchor = scene.Find(relayDefense.anchor);
+        if (anchor)
+        {
+            guide.position = anchor->WorldPosition();
+            guide.located = true;
+            guide.title = L"선택 작전 · 통신 거점 방어";
+            guide.detail = L"범위 유지 " + std::to_wstring(int(relayDefense.heldSeconds)) + L" / 30초 · 토벌 " +
+                           std::to_wstring(RelayDefenseKills()) + L" / 6 · 남은 " +
+                           std::to_wstring(int(std::ceil(relayDefense.remainingSeconds))) + L"초" +
+                           (relayDefense.outsideSeconds > 0 ? L" · 거점 시야/범위로 복귀!" : L"");
+            return guide;
+        }
+    }
     float best = 1e30f;
     const auto offer = [&](Vec2 position)
     {
@@ -110,7 +125,7 @@ void LevelOneGame::DrawObjectiveGuide()
     renderer.Rect(20, 165, 720, 65, Color(.025f, .045f, .05f, .9f));
     renderer.Rect(20, 165, 3, 65, gold);
     renderer.Text(38, 173, guide.title, gold, .8f);
-    renderer.Text(592, 175, L"T 목표 전환", white, .62f);
+    renderer.Text(592, 175, relayDefense.Active() ? L"방어 목표 추적 중" : L"T 목표 전환", white, .62f);
     renderer.Text(38, 203, guide.detail, white, .64f);
     if (!guide.located || paused || dead || statsOpen || journalOpen || shopOpen || mapOpen || craftOpen)
         return;

@@ -52,9 +52,24 @@ LevelOneGame::LevelOneGame(Renderer& target, unsigned int fixedSeed, LevelDefini
     outposts.draw = [this](const Outpost& actor)
     {
         DrawActor(actor, 5);
+        const bool defended = actor.slot >= 0 && actor.slot < int(activities.defendedRelays.size()) &&
+                              activities.defendedRelays[actor.slot];
         const Vec2 screen = Project(actor.position);
-        renderer.Text(screen.x - 60, screen.y - 145, actor.secured ? L"통신 거점 · 확보" : L"통신 거점 · E 복구",
+        renderer.Text(screen.x - 60, screen.y - 145,
+                      relayDefense.anchor == actor.Id() ? L"통신 거점 · 방어 중"
+                      : defended                        ? L"통신 거점 · 방어 완료"
+                      : actor.secured                   ? L"통신 거점 · E 방어"
+                                                        : L"통신 거점 · E 복구",
                       actor.secured ? Muted : Gold, .65f);
+    };
+    outposts.added = [this](Outpost& outpost)
+    {
+        Actor& area = scene.Create("Exploration.RelayDefenseArea", ActorLayer::GroundDetail, {}, outpost.Id());
+        area.renderHalfSize = {500, 260};
+        area.draw = [this](const Actor& actor)
+        {
+            DrawRelayDefenseArea(actor);
+        };
     };
     npcs.draw = [this](const NpcActor& npc)
     {
@@ -160,6 +175,7 @@ void LevelOneGame::Reset()
     shopkeeper = 0;
     activities = WorldActivities{};
     trackedActivity = 0;
+    relayDefense = {};
     localMapOpen = false;
     paused = statsOpen = dead = completed = false;
     ClearInput();
@@ -219,7 +235,7 @@ void LevelOneGame::BuildOutposts()
         {
             break;
         }
-        outposts.push_back(Outpost(selected));
+        outposts.push_back(Outpost(selected, index));
     }
     PROFILE_COUNT("exploration.outpost_count", outposts.size());
 }
@@ -237,10 +253,9 @@ int LevelOneGame::SecuredOutposts() const
 bool LevelOneGame::InteractOutpost()
 {
     PROFILE_SCOPE("exploration.interact");
-    int index = 0;
     for (Outpost& outpost : outposts)
     {
-        const int slot = index++;
+        const int slot = outpost.slot;
         if (Length(outpost.position - player) >= 110 || !scene.ClearLine(player, outpost.position))
         {
             continue;
@@ -271,11 +286,11 @@ bool LevelOneGame::InteractOutpost()
             activities.securedRelays = SecuredOutposts();
             GainExperience(80);
             reserve = std::min(240, reserve + 48);
-            Notify(L"통신 복구 · 경험치 80 / 탄약 최대 48 보충 · 재출발 지점 등록 (I 성장 확인)");
+            Notify(L"통신 복구 · 경험치 80 / 탄약 최대 48 · 다시 E: 선택형 거점 방어 / I 성장 확인");
         }
         else
         {
-            Notify(L"재출발 지점을 이 통신 거점으로 변경했습니다. 복구 보상은 한 번만 지급됩니다.");
+            StartRelayDefense(outpost, slot);
         }
         return true;
     }
@@ -661,6 +676,7 @@ void LevelOneGame::Damage(float damage)
     {
         health = 0;
         dead = true;
+        CancelRelayDefense(false);
         ClearInput();
     }
 }
@@ -1062,6 +1078,7 @@ void LevelOneGame::UpdateGameplay(float dt)
         });
 
     UpdateEnemies(dt);
+    UpdateRelayDefense(dt);
     UpdateNpcs(dt);
     for (Item& item : items)
     {
@@ -1634,6 +1651,10 @@ std::string LevelOneGame::MonitorSnapshot(bool active) const
         << ",\"residents_simulating\":" << (definition.safeVillage ? "true" : "false")
         << ",\"wave\":" << (definition.safeVillage ? 0 : wave) << ",\"seed\":" << seed
         << ",\"exploration\":{\"outpost_count\":" << outposts.size() << ",\"secured_count\":" << SecuredOutposts()
+        << ",\"relay_defense\":{\"active\":" << (relayDefense.Active() ? "true" : "false")
+        << ",\"slot\":" << relayDefense.slot << ",\"held_seconds\":" << relayDefense.heldSeconds
+        << ",\"remaining_seconds\":" << (relayDefense.Active() ? relayDefense.remainingSeconds : 0)
+        << ",\"kill_count\":" << RelayDefenseKills() << ",\"completed_count\":" << activities.DefenseCount() << "}"
         << ",\"checkpoint\":{\"x\":" << checkpoint.x << ",\"y\":" << checkpoint.y
         << "}},\"activities\":{\"credits\":" << activities.credits << ",\"salvage\":" << activities.salvage
         << ",\"finished\":" << (activities.Finished() ? "true" : "false") << ",\"contracts\":[";

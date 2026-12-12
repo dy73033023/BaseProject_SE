@@ -4,6 +4,7 @@
 #include "ActorCollection.h"
 #include "NpcActor.h"
 #include "WorldActivities.h"
+#include "RelayDefense.h"
 #include <random>
 #include <map>
 #include <deque>
@@ -118,8 +119,9 @@ class LevelOneGame
     struct Outpost : Actor
     {
         bool secured = false;
+        int slot;
 
-        explicit Outpost(Vec2 position) : Actor(position)
+        Outpost(Vec2 position, int slot) : Actor(position), slot(slot)
         {
             renderHalfSize = {190, 180};
         }
@@ -168,6 +170,12 @@ class LevelOneGame
     std::deque<RespawnTicket> respawnTickets;
     std::vector<Vec2> wildernessSpawns;
     WorldActivities activities;
+    RelayDefenseState relayDefense;
+    bool StartRelayDefense(Outpost& outpost, int slot);
+    void CancelRelayDefense(bool notify);
+    void UpdateRelayDefense(float dt);
+    int RelayDefenseKills() const;
+    void DrawRelayDefenseArea(const Actor& area);
     int trackedActivity = 0;
 
     struct GuideTarget

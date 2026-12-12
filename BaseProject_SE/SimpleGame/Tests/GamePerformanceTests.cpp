@@ -114,6 +114,10 @@ int main(int argc, char** argv)
     GameplayContractTests::PrepareTacticalCapture(level);
     level.Draw();
     Capture(prefix + "-tactical.bmp");
+    GameplayContractTests::PrepareDefenseCapture(level);
+    Measure(level, renderer, prefix + "-relay-defense");
+    GameplayContractTests::VerifyRelayDefense(level);
+    GameplayContractTests::VerifyRelayDefense(alternate);
     GameplayContractTests::VerifyOperation(level);
     GameplayContractTests::Verify(level);
     GameplayContractTests::Verify(alternate);

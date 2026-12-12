@@ -32,12 +32,10 @@ void LevelOneGame::ApplyProgress(const PlayerProgress& progress, bool arrival)
     activities = progress.activities;
     if (explorationChanged || arrival)
     {
-        int index = 0;
         for (Outpost& outpost : outposts)
         {
-            if (index < int(activities.recoveredRelays.size()))
-                outpost.secured = activities.recoveredRelays[index];
-            ++index;
+            if (outpost.slot >= 0 && outpost.slot < int(activities.recoveredRelays.size()))
+                outpost.secured = activities.recoveredRelays[outpost.slot];
         }
         items.RemoveIf(
             [this](const Item& item)
@@ -59,6 +57,7 @@ void LevelOneGame::ApplyProgress(const PlayerProgress& progress, bool arrival)
     }
     hitReadouts = {};
     hitConfirmTime = 0;
+    CancelRelayDefense(false);
     dead = false;
     paused = statsOpen = journalOpen = shopOpen = mapOpen = craftOpen = travelRequested = false;
     reloadTime = shotCooldown = meleeCooldown = parryTime = parryCooldown = dodgeTime = dodgeCooldown = injury = 0;
@@ -94,7 +93,10 @@ bool LevelOneGame::ConsumeTravelRequest()
     const bool requested = travelRequested;
     travelRequested = false;
     if (requested)
+    {
+        CancelRelayDefense(false);
         effects.clear();
+    }
     return requested;
 }
 

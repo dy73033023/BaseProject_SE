@@ -170,6 +170,7 @@
     <ClInclude Include="RenderShaders.h" />
     <ClInclude Include="NavigationGrid.h" />
     <ClInclude Include="MapViewport.h" />
+    <ClInclude Include="RelayDefense.h" />
     <ClInclude Include="TutorialGame.h" />
     <ClInclude Include="GameSession.h" />
     <ClInclude Include="LevelOneGame.h" />
@@ -222,6 +223,7 @@
     <ClCompile Include="LevelOneActivities.cpp" />
     <ClCompile Include="MissionGuide.cpp" />
     <ClCompile Include="WorldMapView.cpp" />
+    <ClCompile Include="RelayDefense.cpp" />
     <ClCompile Include="VillageEnvironment.cpp" />
     <ClCompile Include="WorldTravel.cpp" />
     <ClCompile Include="RegionPopulation.cpp" />

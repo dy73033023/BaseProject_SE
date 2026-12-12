@@ -159,7 +159,8 @@ void LevelOneGame::DrawActivityPanel()
                   gold, 1.2f);
     renderer.Text(170, 172,
                   L"보급 증서 " + std::to_wstring(activities.credits) + L"   회수 물자 " +
-                      std::to_wstring(activities.salvage) + L"   성장 레벨 " + std::to_wstring(level),
+                      std::to_wstring(activities.salvage) + L"   성장 레벨 " + std::to_wstring(level) +
+                      L"   거점 방어 " + std::to_wstring(activities.DefenseCount()) + L" / 3",
                   white, .85f);
     if (craftOpen)
     {
