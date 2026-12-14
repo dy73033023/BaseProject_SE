@@ -100,6 +100,7 @@ class GameSession
 
     void ClearInput()
     {
+        saveHeld = loadHeld = false;
         village.ClearInput();
         if (battlefield)
             battlefield->ClearInput();

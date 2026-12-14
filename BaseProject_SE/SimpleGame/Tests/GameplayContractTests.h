@@ -629,6 +629,19 @@ struct GameplayContractTests
         session.Key(128, false);
         Require(CheckpointStore::Load(file, saved, recovered) && saved.progress.activities.credits == 999,
                 "Explicit save did not recover from an invalid record");
+        session.Key(128, true);
+        session.ClearInput(); // Focus can be lost before GLFW delivers key-up.
+        session.village.activities.credits = 321;
+        session.Key(128, true);
+        session.Key(128, false);
+        Require(CheckpointStore::Load(file, saved, recovered) && saved.progress.activities.credits == 321,
+                "F5 remained latched after focus input reset");
+        session.Key(129, true);
+        session.ClearInput();
+        session.village.activities.credits = 654;
+        session.Key(129, true);
+        session.Key(129, false);
+        Require(session.village.activities.credits == 321, "F9 remained latched after focus input reset");
     }
 
     static void VerifyOpenWorldActivities(LevelOneGame& game)

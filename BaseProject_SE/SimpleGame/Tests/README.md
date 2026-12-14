@@ -1,3 +1,11 @@
+## 2026-12-14 제출 전 검수
+
+새 out/release-20261214의 전체 소스 Release x64 빌드/CTest6개, 솔루션 Debug/Release x64, RunChecks.cmd all 직접 실행, 모니터 Python13개/JavaScript, Resource Python7개 및 동봉 소스/폰트/시각 해시 확인을 통과했다. GameSession 검사에 포커스 상실 뒤 F5/F9 key-up이 없어도 다음 입력으로 저장/복원할 수 있는 경우를 추가했다. 실제 사용자 기록은 사용하지 않는다.
+
+RunChecks.cmd all은 성능 검사를 포함한 전체 CTest를 실행한다. 기본 실행의 기존 성능 검사 제외 동작과 performance 모드는 유지한다. 해시 보조 스크립트 VerifyQualityBaseline.ps1은 .NET SHA256을 사용해 환경에 따라 Get-FileHash를 찾지 못하는 문제를 피한다. 실행 방법은 루트 README를 따른다.
+
+캡처의 FPS 오버레이에는 앞선 fixture 생성 시간도 포함될 수 있다. 성능은 LastTest.log의 워밍업 제외 고정 장면 CPU/GPU/프레임 측정값으로 평가하며, 장시간 실제 플레이나 다른 PC의 FPS 보장으로 보고하지 않는다. 실행 파일의 의존성은 Windows 기본 DLL만 확인했으며 Win32/다른 PC의 최종 실행 검사는 이번 범위에 포함하지 않았다.
+
 ## 2026-12-12 선택형 통신 거점 방어 검증
 
 `dev/relay-defense-20261212`: CMake Release x64 빌드와 CTest 6개 통과. CheckpointTests는 기록 형식2의 완료 비트 왕복, 형식1 호환, 누락/추가 필드·잘못된 완료 이력 거부와 기존 체크섬/원자 교체/백업을 검사한다. 실제 사용자 기록 대신 임시 파일을 사용한다.
