@@ -1,3 +1,39 @@
+## 2026-12-14 제출 전 검수
+
+새 out/release-20261214의 전체 소스 Release x64 빌드/CTest6개, 솔루션 Debug/Release x64, RunChecks.cmd all 직접 실행, 모니터 Python13개/JavaScript, Resource Python7개 및 동봉 소스/폰트/시각 해시 확인을 통과했다. GameSession 검사에 포커스 상실 뒤 F5/F9 key-up이 없어도 다음 입력으로 저장/복원할 수 있는 경우를 추가했다. 실제 사용자 기록은 사용하지 않는다.
+
+RunChecks.cmd all은 성능 검사를 포함한 전체 CTest를 실행한다. 기본 실행의 기존 성능 검사 제외 동작과 performance 모드는 유지한다. 해시 보조 스크립트 VerifyQualityBaseline.ps1은 .NET SHA256을 사용해 환경에 따라 Get-FileHash를 찾지 못하는 문제를 피한다. 실행 방법은 루트 README를 따른다.
+
+캡처의 FPS 오버레이에는 앞선 fixture 생성 시간도 포함될 수 있다. 성능은 LastTest.log의 워밍업 제외 고정 장면 CPU/GPU/프레임 측정값으로 평가하며, 장시간 실제 플레이나 다른 PC의 FPS 보장으로 보고하지 않는다. 실행 파일의 의존성은 Windows 기본 DLL만 확인했으며 Win32/다른 PC의 최종 실행 검사는 이번 범위에 포함하지 않았다.
+
+## 2026-12-12 선택형 통신 거점 방어 검증
+
+`dev/relay-defense-20261212`: CMake Release x64 빌드와 CTest 6개 통과. CheckpointTests는 기록 형식2의 완료 비트 왕복, 형식1 호환, 누락/추가 필드·잘못된 완료 이력 거부와 기존 체크섬/원자 교체/백업을 검사한다. 실제 사용자 기록 대신 임시 파일을 사용한다.
+
+GamePerformanceTests는 두 시드에서 실제 E 복구/방어 시작, 시작 전 처치 제외, 시간과 토벌의 결합 조건, 단일 작전·보상 중복 방지·진행 공유, 메뉴 일시 정지, 시야 차단·이탈·시간 초과·사망·귀환·거점 삭제 중단/재시도를 검사한다. 다른 거점 비활성화 시에도 생성 슬롯이 유지되는지 검사한다. 기존 콘텐츠 회귀 검사는 제거하지 않았다.
+
+방어 중 지형 원·진행 원·목표 카드의 실제 GL 캡처를 검토했다. `performance-relay-defense.bmp`는 fixture와 짧은 고정 시간 간격 측정이며 전체 전투 난이도·60FPS 보장·수동 작전 완료 증거가 아니다. 성능 조건과 수치는 루트 개발계획에 기록한다. Resource Python 7개와 동봉 소스/폰트/시각 해시 검사도 통과했다.
+
+최종 Visual Studio 솔루션 Debug/Release x64 빌드도 통과했다. 기존 수치 변환 경고는 남아 있다. Win32와 다른 PC의 최종 실행 검증은 이번 단계에서 수행하지 않았다.
+
+## 2026-12-10 주변 지도·보급·공격 예고 검증
+
+`dev/exploration-readability-20261210`: CMake Release 및 솔루션 Debug/Release x64 빌드, CTest 6개, Python Resource 검사 7개와 동봉 소스/시각 해시 검사를 통과했다. 지도 투영/가장자리/클리핑, V 상세 전환/주변 NPC 20명/기존 이동 제한, 겹친 보급품의 획득 가능 품목 선택과 상자 이력, 실제 AI 공격의 패링/피격/회피 판정을 추가 검사했다. 기존 회귀 검사는 유지했다.
+
+검사 실행 파일에만 /UNDEBUG를 적용해 Release에서도 assert를 실제 평가한다. 앞선 Release 실행의 assert 기반 검사는 생략됐을 수 있으며, 이 설정 이후 전체 CTest를 다시 통과했다. GameCore와 일반 게임 실행 파일의 최적화/매크로 정책은 바꾸지 않는다.
+
+`performance-local-map.bmp`와 `performance-tactical.bmp`를 직접 확인해 주민 목록/역할 표식, 공격 준비/임박/경직, 피해 숫자와 문구 분리를 검토했다. fixture 캡처이며 전체 수동 플레이 완료 증거는 아니다. 최신 성능과 실행 편차는 루트 개발계획을 따른다. Win32와 다른 PC의 최종 실행 검증은 이번 범위에 포함하지 않았다.
+
+## 2026-12-10 개발 브랜치 보강 검증
+
+후속 `dev/combat-operation-20261210`: CMake Release x64 빌드와 CTest 6개 통과. 전투 피드백 검사(실제 피해/과잉 피해/사망 중복/100회 연속 타격의 24개 고정 저장소/0.7초 만료), 세 의뢰의 모든 보고 순서 6종(중복 보상 차단/완료 기록 보존/수첩 닫기)을 추가했다. 기존 콘텐츠 검사는 제거하지 않았다. `performance-combat.bmp`, `performance-operation.bmp`는 추가된 UI의 fixture 캡처이며 정상 플레이 전체 완료 증거는 아니다. 실제 이미지를 확인해 성능 표시창과 의뢰 진행도의 겹침을 해결했다. 최신 성능 수치와 실행 편차는 루트 개발계획의 후속 브랜치 항목을 따른다.
+
+최종 Visual Studio 솔루션 Debug/Release x64 빌드도 통과했다. 로그는 out/combat-debug.log, out/combat-release.log이며 기존 수치 변환 경고는 남아 있다. Win32와 다른 PC의 최종 실행은 이번 단계에서 검사하지 않았다.
+
+현재 CMake Release x64의 6개 CTest와 솔루션 Debug/Release x64 빌드가 통과했다. CheckpointTests는 체크섬·버전·수치·원자 교체·읽기 전용 백업 실패·손상 복구를 검사한다. GamePerformanceTests는 기존 콘텐츠와 더불어 실제 세션 F5/F9 복원, 안전 지역 제한, 손상 기록 보존, 목표 선택/보고 안내와 일회성 탐험 보상 복원을 검사한다. 사용자 저장 경로 대신 임시 파일을 쓰며 일반 게임 세션의 자동 기록은 검사에서 비활성화한다.
+
+원본 Resource 검사에는 반복 도로의 길이·높이·반복 정점 수 확인을 추가했으며 7개 Python 검사가 통과했다. RendererBatchTests는 캐시를 재사용하는 메시와 매번 상태를 갱신하는 참조 경로를 비교해 픽셀 차이 1/255 및 GL 오류 0을 유지했다. 기준/최종 성능과 제한 사항은 루트 오픈월드_RPG_개발계획.md를 따른다.
+
 ## 2026-11-06 GLFW 전환
 
 창·입력·GPU 컨텍스트는 GLFW를 사용하며 기존 렌더링/게임 검사도 GameWindow를 공유한다. `RunChecks.cmd`는 루트 CMake를 통해 동봉한 GLFW/GLEW 소스를 정적으로 빌드한다. 네 빌드 구성, 폰트와 DPI 입력 확인, 빌드 명령은 루트 `GLFW_전환과_빌드.md`를 따른다. `WindowInputTests`는 기존 ASCII 키 매핑과 DPI 커서 변환을 확인한다. 2026-11-06 빌드 오류 수정 후 솔루션 네 구성과 CMake Release 빌드가 통과했고 WindowInputTests 실행도 통과했다. GPU/게임 검사 실행은 수행하지 않았다.

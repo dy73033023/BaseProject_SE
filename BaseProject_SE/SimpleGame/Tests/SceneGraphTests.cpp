@@ -1,6 +1,7 @@
 // Standalone regression checks; intentionally not part of the game executable.
 // Build with Actor.cpp and SceneGraph.cpp, /std:c++14 /EHsc /Y-.
 #include "../ActorCollection.h"
+#include "../MapViewport.h"
 #include <cassert>
 #include <cmath>
 #include <stdexcept>
@@ -14,6 +15,18 @@ struct TestActor : Actor
 
 int main()
 {
+    const MapViewport local = MapViewport::Around({40, 40}, 1000, 200, {10, 20}, {100, 100});
+    assert(local.minimum.x == 0 && local.minimum.y == 0);
+    assert(local.Project({100, 100}).x == 60 && local.Project({100, 100}).y == 70);
+    assert(!local.Contains({201, 100}) && !local.Contains({0, 0}, 2));
+    const MapViewport edgeMap = MapViewport::Around({990, 990}, 1000, 200, {}, {100, 100});
+    assert(edgeMap.maximum.x == 1000 && edgeMap.minimum.x == 800);
+    Vec2 clipped, extent;
+    assert(local.Clip({-20, -20}, {50, 50}, clipped, extent));
+    assert(clipped.x == 10 && clipped.y == 20 && extent.x == 25 && extent.y == 25);
+    assert(!local.Clip({201, 0}, {250, 50}, clipped, extent));
+    const MapViewport full = MapViewport::Around({}, 100, 300, {}, {140, 140});
+    assert(full.minimum.x == 0 && full.maximum.x == 100 && full.Project({100, 100}).x == 140);
     SceneGraph scene;
     Actor& parent = scene.Create("Parent", ActorLayer::World, {10, 20});
     Actor& child = scene.Create("Child", ActorLayer::World, {3, 4}, parent.Id());

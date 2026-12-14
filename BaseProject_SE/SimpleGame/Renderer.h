@@ -122,7 +122,7 @@ class Renderer
         return lastFrameDrawCalls;
     }
 
-    void DrawFrameStats();
+    void DrawFrameStats(Vec2 origin = {850, 208});
     void Triangle(Vec2 a, Vec2 b, Vec2 c, Color color);
     void Quad(Vec2 a, Vec2 b, Vec2 c, Vec2 d, Color color);
     void Rect(float x, float y, float width, float height, Color color);

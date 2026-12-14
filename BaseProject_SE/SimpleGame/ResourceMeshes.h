@@ -9,6 +9,12 @@ class ResourceMeshes
     explicit ResourceMeshes(const std::wstring& directory);
     ~ResourceMeshes();
     bool Ready() const;
+
+    void InvalidateBindings()
+    {
+        bindingsValid = false;
+    }
+
     ResourceBounds Bounds(const std::string& name) const;
     void Draw(const std::string& name, Vec2 origin, const ResourcePose& pose, Vec2 screenOffset, float viewScale,
               const std::function<void(GLsizei, GLint)>& submit);
@@ -33,5 +39,6 @@ class ResourceMeshes
     GLint originLocation = -1, placementLocation = -1, stretchLocation = -1, tintLocation = -1;
     GLint framesLocation = -1, blendLocation = -1, shadowLocation = -1, windLocation = -1, viewScaleLocation = -1;
     bool ready = false;
+    bool bindingsValid = false;
     unsigned int shadowStamp = 0;
 };

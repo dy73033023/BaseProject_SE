@@ -1,8 +1,10 @@
 #pragma once
 #include "../LevelOneGame.h"
 #include "../GameSession.h"
+#include "../MapViewport.h"
 #include <stdexcept>
 #include <cmath>
+#include <fstream>
 
 // Exercise the public input path on both real maps; fixture access only arranges combat situations.
 struct GameplayContractTests
@@ -22,6 +24,7 @@ struct GameplayContractTests
     static void Verify(LevelOneGame& game)
     {
         game.Reset();
+        VerifyCombatFeedback(game);
         Require(game.magazine == 24 && game.reserve == 144 && game.grenades == 3, "Starting equipment differs");
         Require(!game.map.Floors().empty(), "No reachable spawn cells");
         Require(game.npcs.size() == 0, "Civilian NPCs leaked into the battlefield");
@@ -42,6 +45,8 @@ struct GameplayContractTests
             }
         }
         const Vec2 origin = game.player;
+        VerifyPickupSelection(game);
+        VerifyDefensiveTiming(game);
         for (unsigned char key : {'w', 'a', 's', 'd'})
         {
             game.player = origin;
@@ -128,6 +133,286 @@ struct GameplayContractTests
         Require(game.level == 5 && game.power == 2 && game.totalExperience == totalExperience,
                 "Evacuation request lost progression");
         VerifyContracts();
+        game.items.clear();
+        auto& cache = game.items.push_back({game.player, LevelOneGame::ItemKind::Salvage});
+        cache.cacheIndex = 2;
+        auto saved = game.CaptureProgress();
+        saved.activities.recoveredCaches[2] = true;
+        saved.activities.recoveredRelays[0] = true;
+        saved.activities.securedRelays = 1;
+        game.ApplyProgress(saved, false);
+        Require(game.items.size() == 0 && game.outposts[0].secured,
+                "Exploration restore replayed a cache or relay reward");
+    }
+
+    static void VerifyPickupSelection(LevelOneGame& game)
+    {
+        game.items.push_back({game.player, LevelOneGame::ItemKind::Health});
+        game.items.push_back({game.player, LevelOneGame::ItemKind::Ammo});
+        auto& salvage = game.items.push_back({game.player, LevelOneGame::ItemKind::Salvage});
+        salvage.cacheIndex = 3;
+        Press(game, 'e');
+        Require(game.reserve == 192 && game.items.size() == 2 && game.health == game.MaximumHealth(),
+                "Full medical supply blocked overlapping ammunition pickup");
+        Press(game, 'e');
+        Require(game.activities.salvage == 1 && game.activities.credits == 5 && game.activities.recoveredCaches[3] &&
+                    game.items.size() == 1 && game.items[0].kind == LevelOneGame::ItemKind::Health,
+                "Full supply blocked salvage or consumed the unavailable supply");
+        Require(!game.CanAcquire(game.items[0]), "Full medical supply was marked usable");
+        game.items.clear();
+        game.activities = WorldActivities{};
+        game.reserve = 144;
+    }
+
+    static void VerifyDefensiveTiming(LevelOneGame& game)
+    {
+        LevelOneGame::Enemy target;
+        target.position = game.player;
+        target.windup = .1f;
+        auto& parried = game.enemies.push_back(target);
+        game.parryTime = .2f;
+        game.armor = 0;
+        game.UpdateEnemies(.11f);
+        Require(parried.stagger > 1 && parried.health == 43 && game.armor == 12 && game.health == 100,
+                "Parry damage, stagger or armor recovery changed");
+        game.enemies.clear();
+        game.parryTime = 0;
+        game.armor = 100;
+        game.enemies.push_back(target);
+        game.UpdateEnemies(.11f);
+        Require(game.armor == 82 && game.health == 100, "Normal attack timing or damage changed");
+        game.enemies.clear();
+        game.armor = 100;
+        game.dodgeTime = .2f;
+        game.enemies.push_back(target);
+        game.UpdateEnemies(.11f);
+        Require(game.armor == 100 && game.health == 100, "Dodge did not preserve immunity");
+        game.enemies.clear();
+        game.dodgeTime = game.injury = game.hitConfirmTime = 0;
+        game.hitReadouts = {};
+    }
+
+    static void VerifyCombatFeedback(LevelOneGame& game)
+    {
+        LevelOneGame::Enemy target;
+        target.position = game.player;
+        game.Hit(target, 12);
+        Require(target.health == 53 && game.hitReadouts[0].damage == 12 && !game.hitReadouts[0].lethal &&
+                    !game.hitConfirmLethal,
+                "Nonlethal hit feedback differs from actual damage");
+        const int kills = game.kills;
+        game.Hit(target, 1000);
+        Require(game.hitReadouts[1].damage == 53 && game.hitReadouts[1].lethal && game.hitConfirmLethal &&
+                    game.kills == kills + 1,
+                "Lethal feedback did not clamp overkill or confirm kill");
+        const size_t cursor = game.nextHitReadout;
+        game.Hit(target, 1000);
+        Require(game.nextHitReadout == cursor && game.kills == kills + 1,
+                "Dead target emitted duplicate hit or reward");
+        target.health = 10000;
+        for (int index = 0; index < 100; ++index)
+            game.Hit(target, 1);
+        Require(game.nextHitReadout < game.hitReadouts.size() && game.hitReadouts.size() == 24,
+                "Hit feedback storage grew during sustained combat");
+        game.intro = false;
+        game.UpdateGameplay(.8f);
+        for (const auto& readout : game.hitReadouts)
+            Require(readout.remaining == 0, "Expired hit feedback remained active");
+        Require(game.hitConfirmTime == 0, "Hit confirmation did not expire");
+        game.Reset();
+    }
+
+    static void VerifyOperation(LevelOneGame& game)
+    {
+        game.Reset();
+        std::array<int, 3> order{0, 1, 2};
+        do
+        {
+            game.activities = WorldActivities{};
+            game.kills = 0;
+            for (int index = 0; index < 3; ++index)
+                game.DiscussContract(index);
+            Require(game.trackedActivity == 2, "Accepted quest was not selected for tracking");
+            game.kills = 8;
+            game.activities.salvage = 5;
+            game.activities.securedRelays = 3;
+            const int experience = game.totalExperience;
+            for (int step = 0; step < 3; ++step)
+            {
+                game.DiscussContract(order[step]);
+                Require(game.activities.ReportedCount() == step + 1 && game.journalOpen == (step == 2),
+                        "Operation debrief opened before all reports or did not open at completion");
+            }
+            Require(game.activities.Finished() && game.activities.credits == 240 &&
+                        game.totalExperience == experience + 375 && game.activities.salvage == 0 && !game.firing,
+                    "Operation changed rewards, supply cost or input safety");
+            const auto progress = game.CaptureProgress();
+            game.ApplyProgress(progress, true);
+            Require(game.activities.ReportedCount() == 3 && game.activities.Finished(),
+                    "Travel lost the completed operation record");
+            game.journalOpen = true;
+            Press(game, 9);
+            Require(!game.journalOpen && !game.paused, "Debrief cannot return to free exploration");
+            game.DiscussContract(2);
+            Require(game.activities.credits == 240 && game.totalExperience == experience + 375 && !game.journalOpen,
+                    "Repeated report duplicated rewards or completion modal");
+        } while (std::next_permutation(order.begin(), order.end()));
+        game.Reset();
+    }
+
+    static void PrepareFeedbackCapture(LevelOneGame& game)
+    {
+        game.intro = game.dead = game.paused = false;
+        game.camera = game.player;
+        LevelOneGame::Enemy target;
+        target.position = game.player + Vec2(120, 0);
+        game.Hit(target, 22);
+        target.position = game.player + Vec2(-90, 0);
+        target.health = 10;
+        game.Hit(target, 22);
+    }
+
+    static void PrepareTacticalCapture(LevelOneGame& game)
+    {
+        game.enemies.clear();
+        LevelOneGame::Enemy target;
+        target.position = game.player + Vec2(-130, 100);
+        target.windup = .4f;
+        game.enemies.push_back(target);
+        target.position = game.player + Vec2(160, 0);
+        target.windup = .09f;
+        game.enemies.push_back(target);
+        target.position = game.player + Vec2(20, -150);
+        target.stagger = 1;
+        game.enemies.push_back(target);
+    }
+
+    static void PrepareMapCapture(LevelOneGame& game)
+    {
+        game.player = game.camera = VillageLayout::Center(0);
+        game.mapOpen = game.localMapOpen = true;
+    }
+
+    static void PrepareOperationCapture(LevelOneGame& game)
+    {
+        for (auto& contract : game.activities.contracts)
+            contract.accepted = contract.claimed = true;
+        game.journalOpen = true;
+    }
+
+    static void VerifyRelayDefense(LevelOneGame& game)
+    {
+        game.Reset();
+        game.enemies.clear();
+        game.items.clear();
+        auto& first = game.outposts[0];
+        game.player = game.camera = first.WorldPosition();
+        Require(!game.StartRelayDefense(first, 0), "Unrepaired relay accepted a defense");
+        Press(game, 'e');
+        Require(first.secured && game.activities.recoveredRelays[0], "E did not repair the defense prerequisite");
+        game.kills = 50;
+        Press(game, 'e');
+        Require(game.relayDefense.Active() && game.relayDefense.anchor == first.Id() && game.RelayDefenseKills() == 0 &&
+                    game.enemies.size() <= 56,
+                "E did not start defense safely or counted earlier kills");
+        const ActorId anchor = game.relayDefense.anchor;
+        Require(!game.StartRelayDefense(first, 0) && game.relayDefense.anchor == anchor,
+                "Duplicate activation restarted an active defense");
+        Require(game.CurrentGuide().located && game.CurrentGuide().position.x == first.WorldPosition().x,
+                "Defense did not override the objective marker");
+        Require(game.MonitorSnapshot(true).find("\"relay_defense\":{\"active\":true") != std::string::npos,
+                "Monitor omitted the active defense");
+        game.enemies.clear();
+        for (int step = 0; step < 320; ++step)
+            game.UpdateRelayDefense(.1f);
+        Require(game.relayDefense.Active() && game.activities.credits == 0,
+                "Holding alone awarded a defense without required kills");
+        game.kills += 5;
+        game.UpdateRelayDefense(.1f);
+        Require(game.relayDefense.Active(), "Five kills completed a six-kill defense");
+        LevelOneGame::Enemy victim;
+        victim.position = game.player;
+        victim.health = 1;
+        auto& enemy = game.enemies.push_back(victim);
+        game.Hit(enemy, 1);
+        const int experience = game.totalExperience;
+        game.UpdateRelayDefense(.1f);
+        Require(!game.relayDefense.Active() && game.activities.defendedRelays[0] && game.activities.credits == 50 &&
+                    game.activities.salvage == 2 && game.totalExperience == experience + 75,
+                "Defense completion reward differs");
+        game.UpdateRelayDefense(.1f);
+        Require(!game.StartRelayDefense(first, 0) && !game.activities.ClaimDefense(0) &&
+                    game.activities.credits == 50 && game.totalExperience == experience + 75,
+                "Defense completion reward can be repeated");
+        const auto saved = game.CaptureProgress();
+        game.ApplyProgress(saved, true);
+        Require(game.activities.DefenseCount() == 1 && !game.relayDefense.Active(),
+                "Travel lost defense completion or kept a temporary operation");
+        game.items.clear();
+        game.enemies.clear();
+        auto& second = game.outposts[1];
+        second.secured = game.activities.recoveredRelays[1] = true;
+        game.activities.securedRelays = 2;
+        game.player = second.WorldPosition();
+        Require(!game.StartRelayDefense(second, 0), "Mismatched relay ID and persistent slot accepted");
+        first.enabled = false;
+        Require(game.StartRelayDefense(second, 1), "Second relay cannot start an independent defense");
+        first.enabled = true;
+        game.journalOpen = true;
+        game.UpdateGameplay(.1f);
+        Require(game.relayDefense.remainingSeconds == 60 && game.relayDefense.heldSeconds == 0,
+                "Journal did not pause the defense timer");
+        game.journalOpen = false;
+        Actor& wall =
+            game.scene.Create("Defense.VisibilityFixture", ActorLayer::World, second.WorldPosition() + Vec2(50, 0));
+        game.scene.SetCollider(wall.Id(), {8, 48});
+        game.player = second.WorldPosition() + Vec2(100, 0);
+        game.UpdateRelayDefense(.1f);
+        Require(game.relayDefense.heldSeconds == 0 && game.relayDefense.outsideSeconds > 0,
+                "Defense progressed through an occluding wall");
+        game.scene.Destroy(wall.Id());
+        game.player = second.WorldPosition() + Vec2(600, 0);
+        for (int step = 0; step < 90; ++step)
+            game.UpdateRelayDefense(.1f);
+        Require(!game.relayDefense.Active() && !game.activities.defendedRelays[1] && game.activities.credits == 50,
+                "Leaving the zone did not cancel without reward");
+        game.player = second.WorldPosition();
+        Require(game.StartRelayDefense(second, 1), "Cancelled defense cannot be retried");
+        for (int step = 0; step < 620; ++step)
+            game.UpdateRelayDefense(.1f);
+        Require(!game.relayDefense.Active() && !game.activities.defendedRelays[1],
+                "Defense deadline did not expire without the kill goal");
+        Require(game.StartRelayDefense(second, 1), "Expired defense cannot be retried");
+        game.Damage(10000);
+        Require(game.dead && !game.relayDefense.Active() && !game.activities.defendedRelays[1],
+                "Death did not cancel the defense");
+        game.dead = false;
+        game.health = 100;
+        game.armor = 100;
+        Require(game.StartRelayDefense(second, 1), "Cannot arrange the travel fixture");
+        game.travelRequested = true;
+        Require(game.ConsumeTravelRequest() && !game.relayDefense.Active(), "Travel did not cancel the defense");
+        Require(game.StartRelayDefense(second, 1), "Cannot arrange the destroyed-anchor fixture");
+        game.scene.Destroy(second.Id());
+        game.UpdateRelayDefense(.1f);
+        Require(!game.relayDefense.Active() && game.activities.credits == 50,
+                "Deleted anchor retained defense state or awarded a reward");
+        game.Reset();
+    }
+
+    static void PrepareDefenseCapture(LevelOneGame& game)
+    {
+        game.Reset();
+        game.enemies.clear();
+        game.items.clear();
+        auto& outpost = game.outposts[0];
+        outpost.secured = game.activities.recoveredRelays[0] = true;
+        game.activities.securedRelays = 1;
+        game.player = game.camera = outpost.WorldPosition();
+        Require(game.StartRelayDefense(outpost, 0), "Cannot prepare the defense rendering fixture");
+        game.relayDefense.heldSeconds = 12;
+        game.relayDefense.remainingSeconds = 45;
+        game.kills = game.relayDefense.killsAtStart + 3;
     }
 
     static void VerifyContracts()
@@ -148,8 +433,21 @@ struct GameplayContractTests
 
     static void VerifyVillage(Renderer& renderer)
     {
-        GameSession session(renderer);
+        GameSession session(renderer, false);
         auto& village = session.village;
+        Require(village.CurrentGuide().located, "Initial quest has no contact marker");
+        village.trackedActivity = 3;
+        Require(village.CurrentGuide().located, "Undiscovered towns have no exploration marker");
+        village.activities.discovered.fill(true);
+        Require(!village.CurrentGuide().located, "Completed exploration still points at a town");
+        village.activities.discovered.fill(false);
+        village.trackedActivity = 0;
+        village.activities.Accept(0, 0);
+        village.kills = 8;
+        Require(village.CurrentGuide().detail.find(L"보상 수령") != std::wstring::npos,
+                "Completed quest did not switch to report guidance");
+        village.activities = WorldActivities{};
+        village.kills = 0;
         Require(village.definition.safeVillage && village.map.Width == 155, "Game does not start in the expanded town");
         Require(village.npcs.size() == 100 && village.enemies.size() == 100, "Town population/safety contract differs");
         Require(village.navigation.Reachable(village.transportPosition), "Town transport is inaccessible");
@@ -270,6 +568,82 @@ struct GameplayContractTests
                 "Re-entry regenerated the battlefield or lost inventory");
     }
 
+    static void VerifyPersistence(Renderer& renderer)
+    {
+        GameSession session(renderer, false);
+        wchar_t directory[MAX_PATH] = {}, file[MAX_PATH] = {};
+        GetTempPathW(MAX_PATH, directory);
+        Require(GetTempFileNameW(directory, L"kgs", 0, file) != 0, "Cannot create session fixture");
+        session.recordPath = file;
+        session.persistence = true;
+
+        struct Cleanup
+        {
+            bool& enabled;
+            std::wstring path;
+
+            ~Cleanup()
+            {
+                enabled = false;
+                DeleteFileW(path.c_str());
+                DeleteFileW((path + L".bak").c_str());
+                DeleteFileW((path + L".tmp").c_str());
+            }
+        } cleanup{session.persistence, file};
+
+        session.Update(.02f);
+        session.village.player = VillageLayout::Center(2);
+        session.Update(.02f);
+        session.village.activities.credits = 123;
+        session.village.activities.salvage = 4;
+        session.Key(128, true);
+        session.Key(128, false);
+        CheckpointRecord saved{};
+        bool recovered = false;
+        Require(CheckpointStore::Load(file, saved, recovered) && saved.town == 2, "F5 did not save the current town");
+        session.village.activities.credits = 999;
+        session.village.RestoreTown(0);
+        session.Key(129, true);
+        session.Key(129, false);
+        Require(session.village.activities.credits == 123 && session.village.activities.salvage == 4 &&
+                    session.village.RecordTown() == 2,
+                "F9 did not restore shared progress and town");
+        session.village.player = (VillageLayout::Center(0) + VillageLayout::Center(1)) * .5f;
+        session.village.activities.credits = 999;
+        session.Key(128, true);
+        session.Key(128, false);
+        Require(CheckpointStore::Load(file, saved, recovered) && saved.progress.activities.credits == 123,
+                "Wilderness save overwrote a valid safe checkpoint");
+        session.village.RestoreTown(2);
+        {
+            std::ofstream broken(file, std::ios::binary | std::ios::trunc);
+            broken << "bad";
+        }
+        session.Key(129, true);
+        session.Key(129, false);
+        Require(!session.autosaveEnabled && session.village.activities.credits == 999,
+                "Invalid session record changed live state or enabled automatic overwrite");
+        session.Update(31.f);
+        Require(!CheckpointStore::Load(file, saved, recovered), "Autosave overwrote a corrupt record");
+        session.Key(128, true);
+        session.Key(128, false);
+        Require(CheckpointStore::Load(file, saved, recovered) && saved.progress.activities.credits == 999,
+                "Explicit save did not recover from an invalid record");
+        session.Key(128, true);
+        session.ClearInput(); // Focus can be lost before GLFW delivers key-up.
+        session.village.activities.credits = 321;
+        session.Key(128, true);
+        session.Key(128, false);
+        Require(CheckpointStore::Load(file, saved, recovered) && saved.progress.activities.credits == 321,
+                "F5 remained latched after focus input reset");
+        session.Key(129, true);
+        session.ClearInput();
+        session.village.activities.credits = 654;
+        session.Key(129, true);
+        session.Key(129, false);
+        Require(session.village.activities.credits == 321, "F9 remained latched after focus input reset");
+    }
+
     static void VerifyOpenWorldActivities(LevelOneGame& game)
     {
         game.player = VillageLayout::Center(0);
@@ -278,6 +652,16 @@ struct GameplayContractTests
                 "Town discovery can be rewarded twice");
         Press(game, 'm');
         Require(game.mapOpen, "M did not open the region map");
+        Press(game, 'v');
+        Require(game.localMapOpen && game.mapOpen, "V did not open the local facility map");
+        const auto mapView = game.MapWindow(true, {}, {140, 140});
+        Require(mapView.Contains(game.player), "Local map lost the player");
+        int localResidents = 0;
+        for (const auto& npc : game.npcs)
+            localResidents += mapView.Contains(npc.WorldPosition()) ? 1 : 0;
+        Require(localResidents == 20, "Local map does not isolate the current town residents");
+        Press(game, 'v');
+        Require(!game.localMapOpen && game.mapOpen, "V did not restore the region map");
         Press(game, '2');
         Require(game.mapOpen && game.player.x == VillageLayout::Center(0).x, "Undiscovered town accepted fast travel");
         Press(game, 27);

@@ -16,6 +16,10 @@ namespace WindowInput
             return '0' + key - GLFW_KEY_0;
         switch (key)
         {
+        case GLFW_KEY_F5:
+            return 128;
+        case GLFW_KEY_F9:
+            return 129;
         case GLFW_KEY_ESCAPE:
             return 27;
         case GLFW_KEY_TAB:

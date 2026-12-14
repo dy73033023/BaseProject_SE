@@ -4,9 +4,12 @@
 #include "ActorCollection.h"
 #include "NpcActor.h"
 #include "WorldActivities.h"
+#include "RelayDefense.h"
 #include <random>
 #include <map>
 #include <deque>
+
+struct MapViewport;
 
 class LevelOneGame
 {
@@ -41,6 +44,20 @@ class LevelOneGame
     void UpdateResidents(float dt);
     bool ConsumeTravelRequest();
 
+    unsigned int MapSeed() const
+    {
+        return seed;
+    }
+
+    int RecordTown() const;
+    bool CanRestoreTown(int town) const;
+    bool RestoreTown(int town);
+
+    void StatusMessage(const std::wstring& text)
+    {
+        Notify(text);
+    }
+
   private:
     friend struct GameplayContractTests;
 
@@ -69,6 +86,7 @@ class LevelOneGame
     struct Item : Actor
     {
         ItemKind kind;
+        int cacheIndex = -1;
         float remaining = -1; // Authored exploration caches persist; combat drops expire.
 
         Item(Vec2 p, ItemKind kind) : Actor(p), kind(kind)
@@ -101,8 +119,9 @@ class LevelOneGame
     struct Outpost : Actor
     {
         bool secured = false;
+        int slot;
 
-        explicit Outpost(Vec2 position) : Actor(position)
+        Outpost(Vec2 position, int slot) : Actor(position), slot(slot)
         {
             renderHalfSize = {190, 180};
         }
@@ -151,6 +170,38 @@ class LevelOneGame
     std::deque<RespawnTicket> respawnTickets;
     std::vector<Vec2> wildernessSpawns;
     WorldActivities activities;
+    RelayDefenseState relayDefense;
+    bool StartRelayDefense(Outpost& outpost, int slot);
+    void CancelRelayDefense(bool notify);
+    void UpdateRelayDefense(float dt);
+    int RelayDefenseKills() const;
+    void DrawRelayDefenseArea(const Actor& area);
+    int trackedActivity = 0;
+
+    struct GuideTarget
+    {
+        Vec2 position;
+        bool located = false;
+        std::wstring title, detail;
+    };
+
+    GuideTarget CurrentGuide() const;
+    void DrawObjectiveGuide();
+
+    // Bounded primitives owned by the scene HUD, not additional world actors.
+    struct HitReadout
+    {
+        Vec2 position;
+        float remaining = 0;
+        int damage = 0;
+        bool lethal = false;
+    };
+
+    std::array<HitReadout, 24> hitReadouts{};
+    size_t nextHitReadout = 0;
+    float hitConfirmTime = 0;
+    bool hitConfirmLethal = false;
+    void DrawCombatFeedback();
     bool journalOpen = false, shopOpen = false;
     bool mapOpen = false, craftOpen = false;
     ActorId shopkeeper = 0;
@@ -179,6 +230,11 @@ class LevelOneGame
     void DiscussContract(int index);
     void BuySupply(int choice);
     void DrawActivityPanel();
+    bool localMapOpen = false;
+    MapViewport MapWindow(bool local, Vec2 origin, Vec2 extent) const;
+    void DrawMapLayer(const MapViewport& view, bool detailed);
+    void DrawMinimap();
+    void DrawLocalMapPanel();
     void DrawTravelPanel();
     void TravelToTown(int town);
     void CraftSupply(int choice);
@@ -197,6 +253,7 @@ class LevelOneGame
     void Melee();
     void ThrowGrenade();
     void Interact();
+    bool CanAcquire(const Item& item) const;
     void Hit(Enemy& enemy, float damage);
     void Damage(float damage);
     void GainExperience(int amount);

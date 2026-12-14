@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "LevelOneGame.h"
 #include "Profiler.h"
+#include "VillageEnvironment.h"
 #include <algorithm>
 #include <cmath>
 
@@ -26,7 +27,23 @@ void LevelOneGame::ApplyProgress(const PlayerProgress& progress, bool arrival)
     grenades = progress.grenades;
     health = progress.health;
     armor = progress.armor;
+    const bool explorationChanged = activities.recoveredRelays != progress.activities.recoveredRelays ||
+                                    activities.recoveredCaches != progress.activities.recoveredCaches;
     activities = progress.activities;
+    if (explorationChanged || arrival)
+    {
+        for (Outpost& outpost : outposts)
+        {
+            if (outpost.slot >= 0 && outpost.slot < int(activities.recoveredRelays.size()))
+                outpost.secured = activities.recoveredRelays[outpost.slot];
+        }
+        items.RemoveIf(
+            [this](const Item& item)
+            {
+                return item.cacheIndex >= 0 && item.cacheIndex < int(activities.recoveredCaches.size()) &&
+                       activities.recoveredCaches[item.cacheIndex];
+            });
+    }
     completed = level == 5 && points == 0;
     if (!arrival)
         return;
@@ -38,6 +55,9 @@ void LevelOneGame::ApplyProgress(const PlayerProgress& progress, bool arrival)
         reserve = std::max(72, reserve);
         grenades = std::max(1, grenades);
     }
+    hitReadouts = {};
+    hitConfirmTime = 0;
+    CancelRelayDefense(false);
     dead = false;
     paused = statsOpen = journalOpen = shopOpen = mapOpen = craftOpen = travelRequested = false;
     reloadTime = shotCooldown = meleeCooldown = parryTime = parryCooldown = dodgeTime = dodgeCooldown = injury = 0;
@@ -73,7 +93,10 @@ bool LevelOneGame::ConsumeTravelRequest()
     const bool requested = travelRequested;
     travelRequested = false;
     if (requested)
+    {
+        CancelRelayDefense(false);
         effects.clear();
+    }
     return requested;
 }
 
@@ -131,4 +154,25 @@ void LevelOneGame::BuildTransport()
                           definition.safeVillage ? L"E · 수송 관문 / 전장 출격" : L"E · 수송 관문 / 마을 귀환",
                           Color(.65f, .94f, 1), .8f);
     };
+}
+
+int LevelOneGame::RecordTown() const
+{
+    return definition.linkedVillages && !dead ? VillageLayout::Find(player) : -1;
+}
+
+bool LevelOneGame::CanRestoreTown(int town) const
+{
+    return definition.linkedVillages && town >= 0 && town < VillageLayout::Count &&
+           navigation.Reachable(VillageLayout::Center(town)) && !scene.Blocked(VillageLayout::Center(town), 18);
+}
+
+bool LevelOneGame::RestoreTown(int town)
+{
+    if (!CanRestoreTown(town))
+        return false;
+    player = camera = checkpoint = VillageLayout::Center(town);
+    navigation.UpdateTarget(player);
+    ClearInput();
+    return true;
 }

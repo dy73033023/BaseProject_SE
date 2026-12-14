@@ -207,6 +207,7 @@ void LevelOneGame::DrawNpc(const NpcActor& npc)
         renderer.Text(screen.x - 34, screen.y - 106,
                       npc.threatened                       ? L"주변 위험"
                       : contact                            ? L"E 의뢰 / 보고"
+                      : npc.role == NpcRole::Medic         ? (npc.serviceCooldown > 0 ? L"치료 준비 중" : L"E 치료")
                       : npc.role == NpcRole::Quartermaster ? L"E 상점"
                                                            : L"E 대화",
                       npc.Tint(), .55f);

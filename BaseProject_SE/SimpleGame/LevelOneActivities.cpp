@@ -40,7 +40,8 @@ void LevelOneGame::BuildActivities()
         if (best < 60 * 60)
             break;
         placed.push_back(chosen);
-        items.push_back({chosen, ItemKind::Salvage});
+        Item& cache = items.push_back({chosen, ItemKind::Salvage});
+        cache.cacheIndex = index;
     }
     PROFILE_COUNT("activities.salvage_cache_count", placed.size());
 }
@@ -74,7 +75,8 @@ void LevelOneGame::DiscussContract(int index)
     if (!contract.accepted)
     {
         activities.Accept(index, kills);
-        Notify(std::wstring(L"의뢰 수락 · ") + WorldActivities::Title(index) + L" · Tab 수첩에서 목표 확인");
+        trackedActivity = index;
+        Notify(std::wstring(L"의뢰 수락 · ") + WorldActivities::Title(index) + L" · T 목표 전환 / Tab 작전 기록");
         return;
     }
     const int reward = activities.Claim(index, kills, activities.securedRelays, 3);
@@ -84,6 +86,13 @@ void LevelOneGame::DiscussContract(int index)
         Notify(activities.Finished() ? L"변경 작전 완료 · 보급과 통신이 돌아왔습니다. 자유 탐험을 계속할 수 있습니다."
                                      : std::wstring(L"의뢰 완료 · 경험치 ") + std::to_wstring(reward) +
                                            L" / 보급 증서 " + std::to_wstring(60 + index * 20) + L" 획득");
+        PROFILE_COUNT("quest.reported_count", activities.ReportedCount());
+        if (activities.Finished())
+        {
+            journalOpen = true;
+            ClearInput();
+            PROFILE_COUNT("quest.operation_completed_count", 1);
+        }
     }
     else if (contract.claimed)
     {
@@ -150,7 +159,8 @@ void LevelOneGame::DrawActivityPanel()
                   gold, 1.2f);
     renderer.Text(170, 172,
                   L"보급 증서 " + std::to_wstring(activities.credits) + L"   회수 물자 " +
-                      std::to_wstring(activities.salvage) + L"   성장 레벨 " + std::to_wstring(level),
+                      std::to_wstring(activities.salvage) + L"   성장 레벨 " + std::to_wstring(level) +
+                      L"   거점 방어 " + std::to_wstring(activities.DefenseCount()) + L" / 3",
                   white, .85f);
     if (craftOpen)
     {
@@ -191,6 +201,9 @@ void LevelOneGame::DrawActivityPanel()
                               WorldActivities::Contact(index),
                           gold, .9f);
             renderer.Text(170, y + 32, objectives[index], white, .78f);
+            renderer.Text(170, y + 58,
+                          contract.claimed ? WorldActivities::Outcome(index) : WorldActivities::Purpose(index),
+                          contract.claimed ? Color(.45f, .8f, .68f) : muted, .63f);
             renderer.Text(940, y,
                           std::to_wstring(
                               contract.accepted ? activities.Progress(index, kills, activities.securedRelays, 3) : 0) +
@@ -203,7 +216,16 @@ void LevelOneGame::DrawActivityPanel()
                 std::to_wstring(activities.bountiesCompleted) +
                 (activities.bountyAccepted ? L"회 · 경비병에게 보고" : L"회 · 첫 토벌 완료 후 경비병에게 수락"),
             muted, .72f);
-        renderer.Text(170, 553, L"M 지역 지도 · B 제작·휴식 · I 능력치 · 진행은 현재 실행 동안 유지", muted, .7f);
+        renderer.Rect(160, 552, 960, 46, Color(.06f, .10f, .10f));
+        renderer.Text(170, 559,
+                      L"보고 " + std::to_wstring(activities.ReportedCount()) + L" / 3 · " +
+                          activities.OperationSummary(),
+                      gold, .67f);
+        renderer.Text(170, 580,
+                      activities.Finished()
+                          ? L"수첩을 닫고 자유 탐험 계속 · T 마을 탐험 / 경비병 E 반복 토벌 / F5 기록"
+                          : L"목표 달성 후 담당 주민에게 E 보고 · T 추적 전환 · M 지도 · F5 거점 기록",
+                      muted, .6f);
     }
     renderer.Text(170, 610, craftOpen ? L"B / Esc · 닫기" : L"Tab / J / Esc · 닫기", gold, .85f);
 }
@@ -281,7 +303,16 @@ void LevelOneGame::DrawTravelPanel()
     renderer.Rect(0, 0, 1280, 800, Color(0, 0, 0, .75f));
     renderer.Rect(110, 95, 1060, 610, Color(.035f, .055f, .06f, .98f));
     renderer.Rect(110, 95, 1060, 3, gold);
-    renderer.Text(140, 120, L"변경 수송망 · 탐험과 마을 발견", gold, 1.1f);
+    renderer.Text(140, 120, localMapOpen ? L"주변 상세 지도 · 주민과 시설" : L"변경 수송망 · 탐험과 마을 발견", gold,
+                  1.1f);
+    if (localMapOpen)
+    {
+        DrawLocalMapPanel();
+        renderer.Text(140, 630, L"V: 전체 수송망 / 주변 상세 전환 · 1~5: 기존 빠른 이동 · M / Esc: 닫기", gold, .7f);
+        renderer.Text(140, 670, L"표시는 관측된 실제 위치입니다. 시설에 접근해 E로 대화·보급·치료를 이용하십시오.",
+                      muted, .7f);
+        return;
+    }
     const auto point = [](Vec2 p)
     {
         return Vec2(180 + p.x / 40, 190 + p.y / 40);
@@ -309,8 +340,8 @@ void LevelOneGame::DrawTravelPanel()
     }
     else
         renderer.Text(140, 590, L"현재 공세 전장에 있습니다. 수송 관문에서 E로 마을에 귀환하십시오.", white, .75f);
-    renderer.Text(140, 630, L"안전 마을에서 1~5: 개방한 마을로 무료 이동 · M / Esc: 닫기", gold, .7f);
+    renderer.Text(140, 630, L"안전 마을에서 1~5: 빠른 이동 · V: 주변 상세 · M / Esc: 닫기", gold, .7f);
     renderer.Text(140, 670,
-                  toastTime > 0 ? toast : L"직접 탐험하여 경로를 개방합니다. 진행은 현재 실행 동안 유지됩니다.", muted,
-                  .7f);
+                  toastTime > 0 ? toast : L"직접 탐험하여 경로 개방 · F5 거점 기록 / F9 복원은 안전 마을에서 사용",
+                  muted, .7f);
 }

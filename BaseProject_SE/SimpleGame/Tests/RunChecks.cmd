@@ -11,7 +11,7 @@ if exist "%GameVS%\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.
     set "GameCmake=%GameVS%\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
     set "GameCtest=%GameVS%\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\ctest.exe"
 )
-powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $root=$env:GameCheckSource; $baseline=Get-Content (Join-Path $root 'Tests/QualityBaseline.json') -Raw | ConvertFrom-Json; foreach($asset in $baseline.assets) { $hash=(Get-FileHash -LiteralPath (Join-Path $root $asset.path) -Algorithm SHA256).Hash; if($hash -ne $asset.sha256) { throw ('Asset baseline mismatch: '+$asset.path) } }"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%GameCheckSource%\Tests\VerifyQualityBaseline.ps1" -SourceRoot "%GameCheckSource%"
 if errorlevel 1 exit /b 1
 set "GameCheckBuild=%GameRoot%\out\checks"
 "%GameCmake%" -S "%GameRoot%" -B "%GameCheckBuild%" -A x64 -DBUILD_TESTING=ON
@@ -19,7 +19,12 @@ if errorlevel 1 exit /b 1
 "%GameCmake%" --build "%GameCheckBuild%" --config %GameConfiguration%
 if errorlevel 1 exit /b 1
 if "%1"=="performance" goto performance
+if "%1"=="all" goto all
 "%GameCtest%" --test-dir "%GameCheckBuild%" -C %GameConfiguration% --output-on-failure -E GamePerformanceTests
+exit /b %errorlevel%
+
+:all
+"%GameCtest%" --test-dir "%GameCheckBuild%" -C %GameConfiguration% --output-on-failure
 exit /b %errorlevel%
 
 :performance

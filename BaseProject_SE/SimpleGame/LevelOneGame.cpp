@@ -52,9 +52,24 @@ LevelOneGame::LevelOneGame(Renderer& target, unsigned int fixedSeed, LevelDefini
     outposts.draw = [this](const Outpost& actor)
     {
         DrawActor(actor, 5);
+        const bool defended = actor.slot >= 0 && actor.slot < int(activities.defendedRelays.size()) &&
+                              activities.defendedRelays[actor.slot];
         const Vec2 screen = Project(actor.position);
-        renderer.Text(screen.x - 60, screen.y - 145, actor.secured ? L"통신 거점 · 확보" : L"통신 거점 · E 복구",
+        renderer.Text(screen.x - 60, screen.y - 145,
+                      relayDefense.anchor == actor.Id() ? L"통신 거점 · 방어 중"
+                      : defended                        ? L"통신 거점 · 방어 완료"
+                      : actor.secured                   ? L"통신 거점 · E 방어"
+                                                        : L"통신 거점 · E 복구",
                       actor.secured ? Muted : Gold, .65f);
+    };
+    outposts.added = [this](Outpost& outpost)
+    {
+        Actor& area = scene.Create("Exploration.RelayDefenseArea", ActorLayer::GroundDetail, {}, outpost.Id());
+        area.renderHalfSize = {500, 260};
+        area.draw = [this](const Actor& actor)
+        {
+            DrawRelayDefenseArea(actor);
+        };
     };
     npcs.draw = [this](const NpcActor& npc)
     {
@@ -77,7 +92,8 @@ LevelOneGame::LevelOneGame(Renderer& target, unsigned int fixedSeed, LevelDefini
     scene.Create("LevelOne.FrameStats", ActorLayer::Overlay).draw = [this](const Actor& actor)
     {
         renderer.SetScreenOffset(actor.WorldPosition());
-        renderer.DrawFrameStats();
+        const bool menuOpen = journalOpen || shopOpen || craftOpen || mapOpen || statsOpen || paused || dead;
+        renderer.DrawFrameStats(menuOpen ? Vec2(850, 20) : Vec2(850, 208));
         renderer.SetScreenOffset({});
     };
     if (this->definition.createEnvironment)
@@ -150,10 +166,17 @@ void LevelOneGame::Reset()
     grenades = 3;
     time = shotCooldown = meleeCooldown = reloadTime = parryTime = parryCooldown = 0;
     dodgeTime = dodgeCooldown = damageDelay = injury = spawnTime = navigationTime = 0;
+    hitReadouts = {};
+    nextHitReadout = 0;
+    hitConfirmTime = 0;
+    hitConfirmLethal = false;
     intro = false;
     journalOpen = shopOpen = mapOpen = craftOpen = false;
     shopkeeper = 0;
     activities = WorldActivities{};
+    trackedActivity = 0;
+    relayDefense = {};
+    localMapOpen = false;
     paused = statsOpen = dead = completed = false;
     ClearInput();
 
@@ -212,7 +235,7 @@ void LevelOneGame::BuildOutposts()
         {
             break;
         }
-        outposts.push_back(Outpost(selected));
+        outposts.push_back(Outpost(selected, index));
     }
     PROFILE_COUNT("exploration.outpost_count", outposts.size());
 }
@@ -232,6 +255,7 @@ bool LevelOneGame::InteractOutpost()
     PROFILE_SCOPE("exploration.interact");
     for (Outpost& outpost : outposts)
     {
+        const int slot = outpost.slot;
         if (Length(outpost.position - player) >= 110 || !scene.ClearLine(player, outpost.position))
         {
             continue;
@@ -257,14 +281,16 @@ bool LevelOneGame::InteractOutpost()
         if (!outpost.secured)
         {
             outpost.secured = true;
+            if (slot < int(activities.recoveredRelays.size()))
+                activities.recoveredRelays[slot] = true;
             activities.securedRelays = SecuredOutposts();
             GainExperience(80);
             reserve = std::min(240, reserve + 48);
-            Notify(L"통신 복구 · 경험치 80 / 탄약 최대 48 보충 · 재출발 지점 등록 (I 성장 확인)");
+            Notify(L"통신 복구 · 경험치 80 / 탄약 최대 48 · 다시 E: 선택형 거점 방어 / I 성장 확인");
         }
         else
         {
-            Notify(L"재출발 지점을 이 통신 거점으로 변경했습니다. 복구 보상은 한 번만 지급됩니다.");
+            StartRelayDefense(outpost, slot);
         }
         return true;
     }
@@ -283,6 +309,8 @@ void LevelOneGame::Respawn()
     grenades = std::max(grenades, 1);
     dead = false;
     damageDelay = injury = reloadTime = dodgeTime = parryTime = 0;
+    hitReadouts = {};
+    hitConfirmTime = 0;
     enemies.RemoveIf(
         [&](const Enemy& enemy)
         {
@@ -372,6 +400,11 @@ void LevelOneGame::Key(unsigned char key, bool down)
         return;
     }
 
+    if (mapOpen && key == 'v')
+    {
+        localMapOpen = !localMapOpen;
+        return;
+    }
     if (mapOpen || craftOpen)
     {
         if (key >= '1' && key <= '5')
@@ -430,6 +463,11 @@ void LevelOneGame::Key(unsigned char key, bool down)
     else if (key == 'e')
     {
         Interact();
+    }
+    else if (key == 't')
+    {
+        trackedActivity = (trackedActivity + 1) % 4;
+        Notify(L"추적 목표 변경 · T로 의뢰/마을 탐험 선택 · Tab에서 세부 목표 확인");
     }
     else if (key == 'g')
     {
@@ -593,7 +631,16 @@ void LevelOneGame::Hit(Enemy& enemy, float damage)
         return;
     }
 
+    if (!std::isfinite(damage) || damage <= 0)
+        return;
+    const int dealt = std::max(1, int(std::ceil(std::min(damage, enemy.health))));
     enemy.health -= damage;
+    hitReadouts[nextHitReadout] = {enemy.WorldPosition(), .7f, dealt, enemy.health <= 0};
+    nextHitReadout = (nextHitReadout + 1) % hitReadouts.size();
+    // Keep a lethal confirmation visible when a blast hits several targets at once.
+    hitConfirmLethal = (hitConfirmTime > 0 && hitConfirmLethal) || enemy.health <= 0;
+    hitConfirmTime = .18f;
+    PROFILE_COUNT("combat.confirmed_hit_count", 1);
     enemy.engaged = true;
     enemy.flash = .16f;
     if (enemy.health > 0)
@@ -629,6 +676,7 @@ void LevelOneGame::Damage(float damage)
     {
         health = 0;
         dead = true;
+        CancelRelayDefense(false);
         ClearInput();
     }
 }
@@ -745,6 +793,24 @@ void LevelOneGame::ThrowGrenade()
     effects.push_back({player, target, .65f, true});
 }
 
+bool LevelOneGame::CanAcquire(const Item& item) const
+{
+    switch (item.kind)
+    {
+    case ItemKind::Health:
+        return health < MaximumHealth();
+    case ItemKind::Armor:
+        return armor < MaximumArmor();
+    case ItemKind::Ammo:
+        return reserve < 240;
+    case ItemKind::Grenade:
+        return grenades < 5;
+    case ItemKind::Salvage:
+        return true;
+    }
+    return false;
+}
+
 void LevelOneGame::Interact()
 {
     PROFILE_SCOPE("gameplay.interact");
@@ -763,21 +829,32 @@ void LevelOneGame::Interact()
     }
 
     auto nearest = items.end();
-    float distance = 95;
+    float distanceSquared = 95 * 95;
+    bool fullSupplyNearby = false;
     for (auto item = items.begin(); item != items.end(); ++item)
     {
-        const float current = Length(item->position - player);
-        if (current < distance && scene.ClearLine(player, item->position))
+        const Vec2 delta = item->WorldPosition() - player;
+        const float current = delta.x * delta.x + delta.y * delta.y;
+        if (current >= 95 * 95)
+            continue;
+        if (!CanAcquire(*item))
+        {
+            if (!fullSupplyNearby && scene.ClearLine(player, item->WorldPosition()))
+                fullSupplyNearby = true;
+            continue;
+        }
+        if (current < distanceSquared && scene.ClearLine(player, item->WorldPosition()))
         {
             nearest = item;
-            distance = current;
+            distanceSquared = current;
         }
     }
     if (nearest == items.end())
     {
         if (!InteractOutpost() && !InteractNpc())
         {
-            Notify(L"보급품, 약해진 적, 통신 거점 또는 NPC에 접근하십시오.");
+            Notify(fullSupplyNearby ? L"이미 가득 찬 보급품입니다. 필요한 품목만 회수하며 보급품은 바닥에 남습니다."
+                                    : L"보급품, 약해진 적, 통신 거점 또는 NPC에 접근하십시오.");
         }
         return;
     }
@@ -818,6 +895,9 @@ void LevelOneGame::Interact()
 
     if (acquired)
     {
+        PROFILE_COUNT("economy.pickup_acquired_count", 1);
+        if (nearest->cacheIndex >= 0 && nearest->cacheIndex < int(activities.recoveredCaches.size()))
+            activities.recoveredCaches[nearest->cacheIndex] = true;
         items.erase(nearest);
     }
     else if (!InteractOutpost() && !InteractNpc())
@@ -920,6 +1000,9 @@ void LevelOneGame::UpdateGameplay(float dt)
         return;
     }
 
+    hitConfirmTime = std::max(0.f, hitConfirmTime - dt);
+    for (HitReadout& readout : hitReadouts)
+        readout.remaining = std::max(0.f, readout.remaining - dt);
     time += dt;
     damageDelay += dt;
     for (float* timer :
@@ -995,6 +1078,7 @@ void LevelOneGame::UpdateGameplay(float dt)
         });
 
     UpdateEnemies(dt);
+    UpdateRelayDefense(dt);
     UpdateNpcs(dt);
     for (Item& item : items)
     {
@@ -1085,7 +1169,10 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
         renderer.Mesh(supplies[kind], screen, pose);
         if (Length(item.position - player) < 95 && scene.ClearLine(player, item.position))
         {
-            renderer.Text(screen.x - 34, screen.y - 48, std::wstring(L"E · ") + names[kind], White, .65f);
+            const bool available = CanAcquire(item);
+            renderer.Text(screen.x - 34, screen.y - 48,
+                          available ? std::wstring(L"E · ") + names[kind] : std::wstring(names[kind]) + L" · 가득 참",
+                          available ? White : Muted, .65f);
         }
     }
     else if (kind == 2)
@@ -1102,7 +1189,7 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
         pose.seconds = time + float(enemy.Id() % 17) * .11f;
         const bool idle = enemy.stagger > 0 || (definition.linkedVillages && !enemy.engaged);
         pose.clip = idle ? "Q_Idle" : "Q_Run";
-        if (enemy.windup > 0)
+        if (enemy.windup > 0 && enemy.stagger <= 0)
         {
             pose.clip = "Q_Attack_Scythe_Bite";
             const float duration = enemy.elite ? .7f : .55f;
@@ -1113,20 +1200,39 @@ void LevelOneGame::DrawActor(const Actor& entry, int kind)
                       pose);
         renderer.Rect(screen.x - 25, screen.y - 86, 50, 4, Color(.15f, .1f, .1f));
         renderer.Rect(screen.x - 25, screen.y - 86, 50 * enemy.health / enemy.maximumHealth, 4, Color(.7f, .2f, .12f));
-        if (enemy.windup > 0)
+        if (enemy.windup > 0 && enemy.stagger <= 0)
         {
+            PROFILE_SCOPE("render.attack_telegraph");
+            static const std::array<Vec2, 25> ring = []
+            {
+                std::array<Vec2, 25> points{};
+                for (int segment = 0; segment <= 24; ++segment)
+                {
+                    const float angle = segment * 6.2831853f / 24 - 1.5707963f;
+                    points[segment] = {std::cos(angle) * 37, std::sin(angle) * 17};
+                }
+                return points;
+            }();
+            const float duration = enemy.elite ? .7f : .55f;
+            const float progress = std::max(0.f, std::min(1.f, 1.f - enemy.windup / duration));
+            const Color active = progress > .75f ? Color(1.5f, .3f, .12f, .95f) : Color(1.2f, .78f, .18f, .9f);
             for (int segment = 0; segment < 24; ++segment)
             {
-                const float a = segment * 6.2831853f / 24;
-                const float b = (segment + 1) * 6.2831853f / 24;
-                renderer.Line(screen + Vec2(std::cos(a) * 37, std::sin(a) * 17),
-                              screen + Vec2(std::cos(b) * 37, std::sin(b) * 17), 1.5f, Color(1.2f, .4f, .08f, .8f));
+                const Vec2 from = screen + ring[segment], to = screen + ring[segment + 1];
+                renderer.Line(from, to, 1.5f, Color(.6f, .24f, .12f, .45f));
+                const float fill = std::min(1.f, progress * 24 - segment);
+                if (fill > 0)
+                    renderer.Line(from, from + (to - from) * fill, 3, active);
             }
-            renderer.Text(screen.x - 25, screen.y - 113, L"공격!", Gold, .7f);
+            renderer.Text(screen.x - 30, screen.y - 113, progress > .75f ? L"공격 임박" : L"공격 준비", active, .65f);
         }
         else if (enemy.health <= enemy.maximumHealth * .3f)
         {
             renderer.Text(screen.x - 29, screen.y - 110, L"E 처형", Gold, .7f);
+        }
+        else if (enemy.stagger > 0)
+        {
+            renderer.Text(screen.x - 20, screen.y - 110, L"경직", Color(.45f, .8f, 1), .65f);
         }
     }
     else if (kind == 4)
@@ -1267,49 +1373,17 @@ void LevelOneGame::DrawHud()
                             std::to_wstring(SecuredOutposts()) + L" / " + std::to_wstring(outposts.size()),
                   Gold, .7f);
 
-    renderer.Rect(1088, 12, 164, 187, Color(.018f, .03f, .03f, .96f));
-    renderer.Rect(1088, 12, 164, 2, Gold.Shade(.6f));
-    renderer.Text(1101, 173, definition.safeVillage ? L"마을 시설 / 출격장" : L"전장 생체 신호", Muted, .62f);
-    const float mini = 140.f / map.Width;
-    renderer.Rect(1100, 24, 140, 140, Color(.26f, .34f, .31f));
-    for (const auto& span : minimapWalls)
-    {
-        renderer.Rect(1100 + span.x * mini, 24 + span.y * mini, span.length * mini, mini, Color(.08f, .1f, .1f));
-    }
-    for (const Enemy& enemy : enemies)
-    {
-        renderer.Rect(1100 + enemy.position.x / map.CellSize * mini - 1,
-                      24 + enemy.position.y / map.CellSize * mini - 1, 3, 3, Color(1, .25f, .15f));
-    }
-    for (const Outpost& outpost : outposts)
-    {
-        renderer.Rect(1100 + outpost.position.x / map.CellSize * mini - 2,
-                      24 + outpost.position.y / map.CellSize * mini - 2, 5, 5,
-                      outpost.secured ? Color(.2f, .85f, .7f) : Gold);
-    }
-    for (const NpcActor& npc : npcs)
-    {
-        renderer.Rect(1100 + npc.position.x / map.CellSize * mini - 1, 24 + npc.position.y / map.CellSize * mini - 1, 2,
-                      2, Color(.4f, .8f, 1));
-    }
-    for (const Item& item : items)
-    {
-        if (item.kind == ItemKind::Salvage)
-            renderer.Rect(1100 + item.position.x / map.CellSize * mini - 1,
-                          24 + item.position.y / map.CellSize * mini - 1, 3, 3, Color(.85f, .5f, 1));
-    }
-    renderer.Ellipse({1100 + checkpoint.x / map.CellSize * mini, 24 + checkpoint.y / map.CellSize * mini}, 4, 4,
-                     Color(.3f, .7f, 1));
-    renderer.Ellipse({1100 + player.x / map.CellSize * mini, 24 + player.y / map.CellSize * mini}, 3, 3, White);
-    renderer.Rect(1100 + transportPosition.x / map.CellSize * mini - 3,
-                  24 + transportPosition.y / map.CellSize * mini - 3, 7, 7, Color(.2f, 1, 1));
+    DrawObjectiveGuide();
+    DrawCombatFeedback();
+
+    DrawMinimap();
 
     renderer.Rect(20, 639, 1240, 144, Color(.025f, .045f, .05f, .95f));
     renderer.Rect(20, 639, 1240, 2, Gold.Shade(.5f));
     renderer.Rect(535, 653, 1, 42, Color(.25f, .31f, .28f));
     renderer.Rect(970, 653, 1, 42, Color(.25f, .31f, .28f));
     renderer.Text(990, 653, L"타이투스", Gold, .9f);
-    renderer.Text(990, 684, L"볼터 · 전투 준비", Muted, .62f);
+    renderer.Text(990, 684, L"마을 F5 기록 · F9 복원", Muted, .62f);
     renderer.Text(38, 653, L"체력 " + std::to_wstring(int(health)) + L" / " + std::to_wstring(int(MaximumHealth())),
                   White, .8f);
     renderer.Rect(38, 685, 230, 7, Color(.18f, .12f, .12f));
@@ -1338,7 +1412,7 @@ void LevelOneGame::DrawHud()
     }
     renderer.Text(38, 750,
                   L"WASD 이동 · 마우스 사격 · F 근접 · C 패링 · Space 회피 · E 상호작용 · G 수류탄 · R 재장전 · I "
-                  L"능력치 · Tab 의뢰 수첩",
+                  L"능력치 · Tab 수첩 · T 목표",
                   Muted, .65f);
 
     if (toastTime > 0)
@@ -1373,7 +1447,7 @@ void LevelOneGame::DrawHud()
         {
             renderer.Text(250, 250, dead ? L"타이투스가 쓰러졌습니다" : L"일시 정지", Gold, 1.3f);
             renderer.Text(250, 340, dead ? L"R · 마을로 후송 (경험치와 능력치 유지)" : L"Esc · 계속하기", White, .95f);
-            renderer.Text(250, 405, L"자유 탐사 · 의뢰와 성장 상태는 현재 실행 동안 유지됩니다.", Muted, .85f);
+            renderer.Text(250, 405, L"F5 거점 기록 · F9 복원 · 안전 마을에서 사용 / 귀환 시 자동 기록", Muted, .85f);
         }
     }
     if (journalOpen || shopOpen || craftOpen)
@@ -1577,6 +1651,10 @@ std::string LevelOneGame::MonitorSnapshot(bool active) const
         << ",\"residents_simulating\":" << (definition.safeVillage ? "true" : "false")
         << ",\"wave\":" << (definition.safeVillage ? 0 : wave) << ",\"seed\":" << seed
         << ",\"exploration\":{\"outpost_count\":" << outposts.size() << ",\"secured_count\":" << SecuredOutposts()
+        << ",\"relay_defense\":{\"active\":" << (relayDefense.Active() ? "true" : "false")
+        << ",\"slot\":" << relayDefense.slot << ",\"held_seconds\":" << relayDefense.heldSeconds
+        << ",\"remaining_seconds\":" << (relayDefense.Active() ? relayDefense.remainingSeconds : 0)
+        << ",\"kill_count\":" << RelayDefenseKills() << ",\"completed_count\":" << activities.DefenseCount() << "}"
         << ",\"checkpoint\":{\"x\":" << checkpoint.x << ",\"y\":" << checkpoint.y
         << "}},\"activities\":{\"credits\":" << activities.credits << ",\"salvage\":" << activities.salvage
         << ",\"finished\":" << (activities.Finished() ? "true" : "false") << ",\"contracts\":[";

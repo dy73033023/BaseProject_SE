@@ -37,7 +37,7 @@ class ResourceCacheTests(unittest.TestCase):
 
     def test_cache_matches_supplied_sources(self):
         PREPARE.prepare(check=True)
-        self.assertEqual(len(self.models), len(list((PREPARE.KIT/"Exports").rglob("*.glb"))) + 15)
+        self.assertEqual(len(self.models), len(list((PREPARE.KIT/"Exports").rglob("*.glb"))) + 16)
         self.assertEqual(self.palette_offset+self.texel_count*16, len(self.data))
         first = 0
         for model in self.models.values():
@@ -45,6 +45,12 @@ class ResourceCacheTests(unittest.TestCase):
             self.assertEqual(model["count"] % 3, 0)
             first += model["count"]
         self.assertEqual(first, self.vertex_count)
+
+    def test_repeated_road_keeps_detail_and_bounded_length(self):
+        road, tile = self.models["Road_Path_12m"], self.models["Road_Path_6m"]
+        self.assertEqual(road["count"], tile["count"] * 6)
+        self.assertAlmostEqual(road["bounds"][5] - road["bounds"][2], 12, delta=.001)
+        self.assertAlmostEqual(road["bounds"][4], tile["bounds"][4], delta=.001)
 
     def test_skin_and_clip_ranges(self):
         clip_count = 0
@@ -75,7 +81,7 @@ class ResourceCacheTests(unittest.TestCase):
                 start = self.vertex_offset + model["first"] * 76
                 return self.data[start:start + model["count"] * 76]
             self.assertEqual(geometry(actual), geometry(authored), alias)
-        for terrain in ("Terrain_Meadow", "Road_Path_6m", "Ground_Blend_Patch_8m"):
+        for terrain in ("Terrain_Meadow", "Road_Path_6m", "Road_Path_12m", "Ground_Blend_Patch_8m"):
             self.assertIn(terrain, self.models)
         self.assertAlmostEqual(self.models["Terrain_Meadow"]["bounds"][3] -
                                self.models["Terrain_Meadow"]["bounds"][0], 10, delta=.001)
